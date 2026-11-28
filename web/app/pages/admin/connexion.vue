@@ -43,7 +43,7 @@ async function submit() {
       <img src="/images/admin-cover.jpg" alt="">
       <div class="visual__veil" />
       <div class="visual__text">
-        <span class="eyebrow">GlowUp</span>
+        <span class="visual__brand"><AppLogo :size="44" animate /><span>GlowUp</span></span>
         <p class="visual__quote">Des salons fiables, des clientes rassurées.</p>
       </div>
     </section>
@@ -74,7 +74,7 @@ async function submit() {
 .visual img { width: 100%; height: 100%; object-fit: cover; }
 .visual__veil { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in oklab, var(--color-primary) 85%, transparent), transparent 60%); }
 .visual__text { position: absolute; left: var(--space-12); right: var(--space-12); bottom: var(--space-12); color: var(--color-on-primary); }
-.visual__text .eyebrow { color: var(--color-on-primary); }
+.visual__brand { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-display); font-size: var(--step-2); }
 .visual__quote { font-family: var(--font-display); font-size: var(--step-4); line-height: 1.1; margin: var(--space-3) 0 0; max-width: 16ch; }
 .form-side { display: grid; place-items: center; padding: var(--space-8) var(--gutter); }
 .form { width: min(400px, 100%); display: grid; gap: var(--space-4); }

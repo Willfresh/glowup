@@ -103,6 +103,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: const _DriftingWall(),
             ),
           ),
+          // Marque
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + AppSpacing.xs,
+            left: AppSpacing.screen,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
+              decoration: BoxDecoration(color: c.surface.withValues(alpha: .9), borderRadius: AppRadius.pill),
+              child: GlowLockup(size: 26, style: t.titleLarge),
+            ),
+          ),
           // Passer
           Positioned(
             top: MediaQuery.paddingOf(context).top + AppSpacing.xs,

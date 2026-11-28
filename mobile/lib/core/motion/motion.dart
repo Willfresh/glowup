@@ -26,6 +26,9 @@ class AppDurations {
   static const Duration heroRotation = Duration(seconds: 5);
   static const Duration splashHold = Duration(milliseconds: 2200);
 
+  /// Lever du logo : dents qui montent une à une puis halo.
+  static const Duration logoRise = Duration(milliseconds: 1500);
+
   /// Défilement lent des colonnes de photos (onboarding).
   static const Duration drift = Duration(seconds: 38);
 

@@ -69,9 +69,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   semanticLabel: 'Retour',
                   onTap: () => context.canPop() ? context.pop() : context.go('/home'),
                 ),
-                Expanded(
-                  child: Center(child: Text(AppConfig.appName, style: t.headlineSmall)),
-                ),
+                Expanded(child: const Center(child: GlowLockup(size: 30))),
                 const SizedBox(width: 42),
               ],
             ),

@@ -76,7 +76,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       },
     );
 
-    Widget wordmark = Column(
+    // Le logo s'anime seul (lever des dents) ; le nom arrive ensuite en fondu.
+    Widget name = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(AppConfig.appName, style: t.displayLarge?.copyWith(color: c.onPrimary)),
@@ -85,11 +86,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       ],
     );
     if (animate) {
-      wordmark = wordmark
-          .animate(delay: AppDurations.slow)
+      name = name
+          .animate(delay: AppDurations.logoRise * .6)
           .fadeIn(duration: AppDurations.slow, curve: AppCurves.enter)
           .slideY(begin: .2, end: 0, duration: AppDurations.slow, curve: AppCurves.enter);
     }
+    final wordmark = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlowLogo(size: 112, color: c.onPrimary, animate: animate, glow: true),
+        const SizedBox(height: AppSpacing.md),
+        name,
+      ],
+    );
 
     return Scaffold(
       backgroundColor: c.primary,

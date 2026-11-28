@@ -52,7 +52,7 @@ async function logout() {
   <div class="shell">
     <aside class="side">
       <NuxtLink to="/admin" class="brand">
-        <span class="brand__name">GlowUp</span>
+        <span class="brand__row"><AppLogo :size="34" /><span class="brand__name">GlowUp</span></span>
         <span class="eyebrow">Administration</span>
       </NuxtLink>
       <nav class="nav" aria-label="Administration">
@@ -85,6 +85,7 @@ async function logout() {
   padding: var(--space-8) var(--space-4); border-right: 1px solid var(--color-line); background: var(--color-bg);
 }
 .brand { display: grid; gap: var(--space-1); padding: 0 var(--space-3); text-decoration: none; }
+.brand__row { display: flex; align-items: center; gap: var(--space-2); }
 .brand__name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--step-3); line-height: 1; }
 .nav { display: grid; gap: var(--space-1); }
 .nav__item {
@@ -117,7 +118,8 @@ async function logout() {
   .side { position: sticky; z-index: 10; height: auto; flex-direction: row; align-items: center; gap: var(--space-3);
     padding: var(--space-3) var(--space-4); border-right: 0; border-bottom: 1px solid var(--color-line); overflow-x: auto; }
   .brand .eyebrow, .me__name, .nav__item span:not(.nav__badge) { display: none; }
-  .brand__name { font-size: var(--step-1); }
+  .brand__row { display: flex; align-items: center; gap: var(--space-2); }
+.brand__name { font-size: var(--step-1); }
   .nav { display: flex; gap: var(--space-1); }
   .me { margin: 0 0 0 auto; padding: 0; }
   .me .btn { font-size: 0; gap: 0; padding: 0 var(--space-3); }
