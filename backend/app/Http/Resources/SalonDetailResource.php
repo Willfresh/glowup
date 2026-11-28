@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Support\Media;
+use Illuminate\Http\Request;
+
+/** Fiche salon complète. @mixin \App\Models\Salon */
+class SalonDetailResource extends SalonResource
+{
+    public function toArray(Request $request): array
+    {
+        return array_merge(parent::toArray($request), [
+            'description' => $this->description,
+            'phone' => $this->phone,
+            'address' => $this->address,
+            'seats' => $this->seats,
+            // Route publique : on lit le jeton s'il est fourni, sans l'exiger.
+            'is_favorite' => ($user = auth('sanctum')->user())
+                ? $user->favorites()->whereKey($this->id)->exists()
+                : false,
+            'price_from' => $this->services->min('price'),
+            'photos' => $this->photos->map(fn ($p) => Media::url($p->path))->values(),
+            'opening_hours' => $this->openingHours->map(fn ($h) => [
+                'weekday' => $h->weekday,
+                'opens_at' => $h->opens_at,
+                'closes_at' => $h->closes_at,
+            ])->values(),
+            'services' => $this->services->map(fn ($s) => [
+                'id' => $s->id,
+                'name' => $s->name,
+                'description' => $s->description,
+                'price' => $s->price,
+                'duration_min' => $s->duration_min,
+                'image' => Media::url($s->image),
+                'category' => $s->category?->only(['id', 'name', 'slug']),
+            ])->values(),
+            'reviews' => $this->reviews->map(fn ($r) => [
+                'id' => $r->id,
+                'rating' => $r->rating,
+                'comment' => $r->comment,
+                'author' => $r->user?->name,
+                'created_at' => $r->created_at?->toIso8601ZuluString(),
+            ])->values(),
+        ]);
+    }
+}

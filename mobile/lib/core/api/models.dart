@@ -1,0 +1,305 @@
+/// Modèles de l'API GlowUp (lecture seule, construits depuis le JSON).
+library;
+
+int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+double _double(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
+
+class AppUser {
+  const AppUser({required this.id, required this.name, this.email, this.phone, required this.role, this.photo});
+
+  final int id;
+  final String name;
+  final String? email;
+  final String? phone;
+  final String role;
+  final String? photo;
+
+  bool get isSalon => role == 'salon';
+  String get firstName => name.split(' ').first;
+
+  factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
+        id: _int(j['id']),
+        name: '${j['name'] ?? ''}',
+        email: j['email'] as String?,
+        phone: j['phone'] as String?,
+        role: '${j['role'] ?? 'client'}',
+        photo: j['photo'] as String?,
+      );
+}
+
+class Category {
+  const Category({required this.id, required this.name, required this.slug, this.icon});
+
+  final int id;
+  final String name;
+  final String slug;
+  final String? icon;
+
+  factory Category.fromJson(Map<String, dynamic> j) =>
+      Category(id: _int(j['id']), name: '${j['name']}', slug: '${j['slug']}', icon: j['icon'] as String?);
+}
+
+class SalonSummary {
+  const SalonSummary({
+    required this.id,
+    required this.slug,
+    required this.name,
+    required this.type,
+    required this.city,
+    this.district,
+    this.cover,
+    required this.ratingAvg,
+    required this.ratingCount,
+    this.priceFrom,
+    this.distanceKm,
+  });
+
+  final int id;
+  final String slug;
+  final String name;
+  final String type;
+  final String city;
+  final String? district;
+  final String? cover;
+  final double ratingAvg;
+  final int ratingCount;
+  final int? priceFrom;
+  final double? distanceKm;
+
+  /// « Institut », « Barbier »… pour les eyebrows.
+  String get typeLabel => switch (type) {
+        'coiffure' => 'Coiffure',
+        'institut' => 'Institut',
+        'barbier' => 'Barbier',
+        'independant' => 'Indépendant',
+        _ => type,
+      };
+
+  String get place => [if (district != null && district!.isNotEmpty) district, city].join(', ');
+
+  factory SalonSummary.fromJson(Map<String, dynamic> j) => SalonSummary(
+        id: _int(j['id']),
+        slug: '${j['slug']}',
+        name: '${j['name']}',
+        type: '${j['type']}',
+        city: '${j['city'] ?? ''}',
+        district: j['district'] as String?,
+        cover: j['cover'] as String?,
+        ratingAvg: _double(j['rating_avg']),
+        ratingCount: _int(j['rating_count']),
+        priceFrom: j['price_from'] == null ? null : _int(j['price_from']),
+        distanceKm: j['distance_km'] == null ? null : _double(j['distance_km']),
+      );
+}
+
+class ServiceItem {
+  const ServiceItem({
+    required this.id,
+    required this.name,
+    this.description,
+    required this.price,
+    required this.durationMin,
+    this.categoryName,
+  });
+
+  final int id;
+  final String name;
+  final String? description;
+  final int price;
+  final int durationMin;
+  final String? categoryName;
+
+  /// « 1 h 30 », « 45 min ».
+  String get durationLabel {
+    final h = durationMin ~/ 60;
+    final m = durationMin % 60;
+    if (h == 0) return '$m min';
+    return m == 0 ? '$h h' : '$h h ${m.toString().padLeft(2, '0')}';
+  }
+
+  factory ServiceItem.fromJson(Map<String, dynamic> j) => ServiceItem(
+        id: _int(j['id']),
+        name: '${j['name']}',
+        description: j['description'] as String?,
+        price: _int(j['price']),
+        durationMin: _int(j['duration_min']),
+        categoryName: (j['category'] as Map?)?['name'] as String?,
+      );
+}
+
+class OpeningHours {
+  const OpeningHours({required this.weekday, required this.opensAt, required this.closesAt});
+
+  final int weekday;
+  final String opensAt;
+  final String closesAt;
+
+  factory OpeningHours.fromJson(Map<String, dynamic> j) =>
+      OpeningHours(weekday: _int(j['weekday']), opensAt: '${j['opens_at']}', closesAt: '${j['closes_at']}');
+}
+
+class ReviewItem {
+  const ReviewItem({required this.id, required this.rating, this.comment, this.author});
+
+  final int id;
+  final int rating;
+  final String? comment;
+  final String? author;
+
+  factory ReviewItem.fromJson(Map<String, dynamic> j) => ReviewItem(
+        id: _int(j['id']),
+        rating: _int(j['rating']),
+        comment: j['comment'] as String?,
+        author: j['author'] as String?,
+      );
+}
+
+class SalonDetail {
+  const SalonDetail({
+    required this.summary,
+    this.description,
+    this.phone,
+    this.address,
+    required this.photos,
+    required this.hours,
+    required this.services,
+    required this.reviews,
+    this.isFavorite = false,
+  });
+
+  final bool isFavorite;
+  final SalonSummary summary;
+  final String? description;
+  final String? phone;
+  final String? address;
+  final List<String> photos;
+  final List<OpeningHours> hours;
+  final List<ServiceItem> services;
+  final List<ReviewItem> reviews;
+
+  factory SalonDetail.fromJson(Map<String, dynamic> j) => SalonDetail(
+        summary: SalonSummary.fromJson(j),
+        isFavorite: j['is_favorite'] == true,
+        description: j['description'] as String?,
+        phone: j['phone'] as String?,
+        address: j['address'] as String?,
+        photos: [for (final p in (j['photos'] as List? ?? const [])) '$p'],
+        hours: [for (final h in (j['opening_hours'] as List? ?? const [])) OpeningHours.fromJson(h as Map<String, dynamic>)],
+        services: [for (final s in (j['services'] as List? ?? const [])) ServiceItem.fromJson(s as Map<String, dynamic>)],
+        reviews: [for (final r in (j['reviews'] as List? ?? const [])) ReviewItem.fromJson(r as Map<String, dynamic>)],
+      );
+}
+
+class PaymentInfo {
+  const PaymentInfo({
+    required this.id,
+    required this.status,
+    required this.amount,
+    this.method,
+    this.instructions,
+    required this.isDemo,
+  });
+
+  final int id;
+  final String status; // pending | succeeded | failed
+  final int amount;
+  final String? method;
+  final String? instructions;
+  final bool isDemo;
+
+  factory PaymentInfo.fromJson(Map<String, dynamic> j) => PaymentInfo(
+        id: _int(j['id']),
+        status: '${j['status']}',
+        amount: _int(j['amount']),
+        method: j['method'] as String?,
+        instructions: j['instructions'] as String?,
+        isDemo: j['is_demo'] == true,
+      );
+}
+
+class Booking {
+  const Booking({
+    required this.reference,
+    required this.status,
+    required this.paymentStatus,
+    required this.price,
+    required this.startsAt,
+    required this.endsAt,
+    this.expiresAt,
+    required this.canCancel,
+    required this.salonSlug,
+    required this.salonName,
+    required this.salonPlace,
+    this.salonCover,
+    this.salonPhone,
+    this.salonAddress,
+    required this.serviceName,
+    required this.durationMin,
+    this.payment,
+  });
+
+  final String reference;
+  final String status; // pending_payment | confirmed | completed | cancelled | no_show | expired
+  final String paymentStatus; // unpaid | paid | refund_due | refunded
+  final int price;
+  final DateTime startsAt;
+  final DateTime endsAt;
+  final DateTime? expiresAt;
+  final bool canCancel;
+  final String salonSlug;
+  final String salonName;
+  final String salonPlace;
+  final String? salonCover;
+  final String? salonPhone;
+  final String? salonAddress;
+  final String serviceName;
+  final int durationMin;
+  final PaymentInfo? payment;
+
+  bool get isUpcoming => endsAt.isAfter(DateTime.now()) && (status == 'confirmed' || status == 'pending_payment');
+
+  /// Libellé client du statut.
+  String get statusLabel => switch (status) {
+        'pending_payment' => 'À payer',
+        'confirmed' => 'Confirmé',
+        'completed' => 'Terminé',
+        'cancelled' => 'Annulé',
+        'no_show' => 'Absent',
+        'expired' => 'Expiré',
+        _ => status,
+      };
+
+  factory Booking.fromJson(Map<String, dynamic> j) {
+    final salon = (j['salon'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final service = (j['service'] as Map?)?.cast<String, dynamic>() ?? const {};
+    return Booking(
+      reference: '${j['reference']}',
+      status: '${j['status']}',
+      paymentStatus: '${j['payment_status']}',
+      price: _int(j['price']),
+      startsAt: DateTime.parse('${j['starts_at']}'),
+      endsAt: DateTime.parse('${j['ends_at']}'),
+      expiresAt: j['expires_at'] == null ? null : DateTime.parse('${j['expires_at']}'),
+      canCancel: j['can_cancel'] == true,
+      salonSlug: '${salon['slug'] ?? ''}',
+      salonName: '${salon['name'] ?? ''}',
+      salonPlace: [salon['district'], salon['city']].whereType<String>().where((s) => s.isNotEmpty).join(', '),
+      salonCover: salon['cover'] as String?,
+      salonPhone: salon['phone'] as String?,
+      salonAddress: salon['address'] as String?,
+      serviceName: '${service['name'] ?? ''}',
+      durationMin: _int(service['duration_min']),
+      payment: j['payment'] == null ? null : PaymentInfo.fromJson((j['payment'] as Map).cast<String, dynamic>()),
+    );
+  }
+}
+
+class Slot {
+  const Slot({required this.time, required this.startsAt});
+
+  final String time;
+  final DateTime startsAt;
+
+  factory Slot.fromJson(Map<String, dynamic> j) =>
+      Slot(time: '${j['time']}', startsAt: DateTime.parse('${j['starts_at']}'));
+}

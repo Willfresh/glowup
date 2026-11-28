@@ -1,0 +1,653 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
+import 'package:intl/intl.dart';
+
+import '../../core/api/api_client.dart';
+import '../../core/api/models.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/ui.dart';
+import '../auth/auth_controller.dart';
+import '../bookings/booking_repository.dart';
+import 'salon_repository.dart';
+import 'salon_widgets.dart';
+
+/// Fiche salon : photo héros plein écran, panneau qui remonte, barre basse
+/// « prix + Réserver » (même grammaire que la fiche produit de référence).
+class SalonDetailScreen extends ConsumerStatefulWidget {
+  const SalonDetailScreen({super.key, required this.slug});
+
+  final String slug;
+
+  @override
+  ConsumerState<SalonDetailScreen> createState() => _SalonDetailScreenState();
+}
+
+class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
+  int? _serviceId;
+
+  /// État local du cœur (optimiste) ; `null` = valeur venue de l'API.
+  bool? _favorite;
+
+  Future<void> _toggleFavorite(SalonDetail salon) async {
+    if (ref.read(authProvider).valueOrNull == null) {
+      context.push('/login?from=/salon/${widget.slug}');
+      return;
+    }
+    final next = !(_favorite ?? salon.isFavorite);
+    AppHaptics.select();
+    setState(() => _favorite = next);
+    try {
+      await ref.read(bookingRepositoryProvider).setFavorite(widget.slug, next);
+      ref.invalidate(myFavoritesProvider);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _favorite = !next);
+      GlowSnack.error(context, '$e');
+    }
+  }
+
+  static const _days = [
+    'Lundi',
+    'Mardi',
+    'Mercredi',
+    'Jeudi',
+    'Vendredi',
+    'Samedi',
+    'Dimanche',
+  ];
+
+  void _book(SalonDetail salon) {
+    final user = ref.read(authProvider).valueOrNull;
+    if (user == null) {
+      context.push('/login?from=/salon/${widget.slug}');
+      return;
+    }
+    final service = salon.services.firstWhere((s) => s.id == _serviceId);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _BookingSheet(slug: widget.slug, service: service),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final async = ref.watch(salonDetailProvider(widget.slug));
+
+    return Scaffold(
+      backgroundColor: c.surface,
+      body: async.when(
+        data: (salon) => _content(context, salon),
+        loading: () => const GlowLoaderCentered(),
+        error: (e, _) => SafeArea(
+          child: GlowErrorState(
+            message: '$e',
+            onRetry: () => ref.invalidate(salonDetailProvider(widget.slug)),
+          ),
+        ),
+      ),
+      bottomNavigationBar: async.valueOrNull == null
+          ? null
+          : _bottomBar(context, async.value!),
+    );
+  }
+
+  Widget _content(BuildContext context, SalonDetail salon) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final s = salon.summary;
+    final heroHeight = MediaQuery.sizeOf(context).height * .46;
+    final top = MediaQuery.paddingOf(context).top;
+
+    // Photo et panneau dans le MÊME sliver : le panneau qui remonte sur la
+    // photo n'est pas rogné par la limite entre deux slivers.
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: heroHeight,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Hero(
+                      tag: 'salon-${s.slug}',
+                      child: SalonImage(
+                        name: s.name,
+                        url:
+                            s.cover ??
+                            (salon.photos.isEmpty ? null : salon.photos.first),
+                      ),
+                    ),
+                    Positioned(
+                      top: top + AppSpacing.xs,
+                      left: AppSpacing.screen,
+                      child: GlowRoundButton(
+                        icon: IconsaxPlusLinear.arrow_left,
+                        semanticLabel: 'Retour',
+                        onTap: () => context.canPop()
+                            ? context.pop()
+                            : context.go('/home'),
+                      ),
+                    ),
+                    Positioned(
+                      top: top + AppSpacing.xs,
+                      right: AppSpacing.screen,
+                      child: GlowRoundButton(
+                        icon: (_favorite ?? salon.isFavorite)
+                            ? IconsaxPlusBold.heart
+                            : IconsaxPlusLinear.heart,
+                        iconColor: (_favorite ?? salon.isFavorite) ? c.decor : null,
+                        semanticLabel: 'Favori',
+                        onTap: () => _toggleFavorite(salon),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -AppRadius.sheetValue),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    borderRadius: AppRadius.sheet,
+                  ),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    AppSpacing.xl,
+                    AppSpacing.screen,
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${s.typeLabel} · ${s.place}'.toUpperCase(),
+                        style: t.labelSmall,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(s.name, style: t.displaySmall),
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          RatingStars(rating: s.ratingAvg),
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(
+                            '${s.ratingAvg.toStringAsFixed(1).replaceAll('.', ',')} · ${s.ratingCount} avis',
+                            style: t.bodySmall,
+                          ),
+                        ],
+                      ),
+                      if (salon.description != null) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          salon.description!,
+                          style: t.bodyMedium?.copyWith(color: c.inkMuted),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.xl),
+                      Text('Prestations', style: t.headlineSmall),
+                      const SizedBox(height: AppSpacing.sm),
+                      for (final service in salon.services) ...[
+                        _ServiceRow(
+                          service: service,
+                          selected: service.id == _serviceId,
+                          onTap: () {
+                            AppHaptics.select();
+                            setState(() => _serviceId = service.id);
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                      ],
+                      const SizedBox(height: AppSpacing.xl),
+                      Text('Horaires', style: t.headlineSmall),
+                      const SizedBox(height: AppSpacing.sm),
+                      for (var d = 1; d <= 7; d++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxs,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(_days[d - 1], style: t.bodyMedium),
+                              ),
+                              Text(
+                                salon.hours
+                                    .where((h) => h.weekday == d)
+                                    .map((h) => '${h.opensAt} – ${h.closesAt}')
+                                    .join(', ')
+                                    .ifEmpty('Fermé'),
+                                style: t.bodyMedium?.copyWith(
+                                  color: c.inkMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (salon.address != null) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            Icon(
+                              IconsaxPlusLinear.location,
+                              size: 18,
+                              color: c.inkMuted,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(
+                              child: Text(salon.address!, style: t.bodyMedium),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.xl),
+                      Text('Avis', style: t.headlineSmall),
+                      const SizedBox(height: AppSpacing.sm),
+                      if (salon.reviews.isEmpty)
+                        Text(
+                          'Pas encore d\'avis écrit. Les avis apparaissent après un rendez-vous honoré.',
+                          style: t.bodyMedium?.copyWith(color: c.inkMuted),
+                        )
+                      else
+                        for (final r in salon.reviews) _ReviewRow(review: r),
+                      const SizedBox(height: AppSpacing.xxl),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _bottomBar(BuildContext context, SalonDetail salon) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final selected = salon.services
+        .where((s) => s.id == _serviceId)
+        .firstOrNull;
+    final price =
+        selected?.price ??
+        salon.services
+            .map((s) => s.price)
+            .fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.sm,
+        AppSpacing.screen,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                (selected == null ? 'À partir de' : selected.durationLabel)
+                    .toUpperCase(),
+                style: t.labelSmall,
+              ),
+              // Prix en Poppins : les chiffres « elzéviriens » de Playfair se lisent mal.
+              if (price != null)
+                Text(
+                  MoneyFormatter().format(price),
+                  style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+            ],
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: PillButton(
+              label: selected == null ? 'Choisir une prestation' : 'Réserver',
+              trailing: selected == null ? null : IconsaxPlusLinear.arrow_right,
+              onPressed: selected == null ? null : () => _book(salon),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+extension on String {
+  String ifEmpty(String other) => isEmpty ? other : this;
+}
+
+class _ServiceRow extends StatelessWidget {
+  const _ServiceRow({
+    required this.service,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ServiceItem service;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    return AnimatedContainer(
+      duration: AppDurations.micro,
+      curve: AppCurves.standard,
+      decoration: BoxDecoration(
+        color: selected ? c.primarySoft : c.bg,
+        borderRadius: AppRadius.content,
+        border: Border.all(color: selected ? c.primary : c.bg, width: 1.5),
+      ),
+      child: InkWell(
+        borderRadius: AppRadius.content,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(service.name, style: t.titleSmall),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Row(
+                      children: [
+                        Icon(
+                          IconsaxPlusLinear.clock,
+                          size: 14,
+                          color: c.inkMuted,
+                        ),
+                        const SizedBox(width: AppSpacing.xxs),
+                        Text(service.durationLabel, style: t.bodySmall),
+                        if (service.categoryName != null)
+                          Text(
+                            ' · ${service.categoryName}',
+                            style: t.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                MoneyFormatter().format(service.price),
+                style: t.titleSmall?.copyWith(color: c.primary),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(
+                selected
+                    ? IconsaxPlusBold.tick_circle
+                    : IconsaxPlusLinear.add_circle,
+                color: selected ? c.primary : c.inkMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewRow extends StatelessWidget {
+  const _ReviewRow({required this.review});
+
+  final ReviewItem review;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GlowAvatar(name: review.author ?? '?', size: 36),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        review.author ?? 'Client',
+                        style: t.titleSmall,
+                      ),
+                    ),
+                    RatingStars(rating: review.rating.toDouble(), size: 12),
+                  ],
+                ),
+                if (review.comment != null) ...[
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(review.comment!, style: t.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Choix du jour et du créneau (créneaux calculés par l'API).
+class _BookingSheet extends ConsumerStatefulWidget {
+  const _BookingSheet({required this.slug, required this.service});
+
+  final String slug;
+  final ServiceItem service;
+
+  @override
+  ConsumerState<_BookingSheet> createState() => _BookingSheetState();
+}
+
+class _BookingSheetState extends ConsumerState<_BookingSheet> {
+  late final List<DateTime> _dates = List.generate(
+    14,
+    (i) => DateUtils.dateOnly(DateTime.now()).add(Duration(days: i)),
+  );
+  late DateTime _date = _dates.first;
+  Slot? _slot;
+  bool _busy = false;
+
+  /// Bloque le créneau côté serveur (15 min) puis ouvre le paiement.
+  Future<void> _reserve(SlotKey key) async {
+    setState(() => _busy = true);
+    try {
+      final booking = await ref.read(bookingRepositoryProvider).create(
+            salonSlug: widget.slug,
+            serviceId: widget.service.id,
+            startsAt: _slot!.startsAt,
+          );
+      if (!mounted) return;
+      ref.invalidate(myBookingsProvider);
+      final router = GoRouter.of(context);
+      Navigator.pop(context);
+      router.push('/booking/${booking.reference}/checkout');
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      // Créneau pris entre-temps (409) : on rafraîchit la grille.
+      ref.invalidate(slotsProvider(key));
+      setState(() => _slot = null);
+      GlowSnack.error(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final key = (
+      slug: widget.slug,
+      serviceId: widget.service.id,
+      date: DateFormat('yyyy-MM-dd').format(_date),
+    );
+    final slots = ref.watch(slotsProvider(key));
+
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.md,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GlowSheetTitle(
+            widget.service.name,
+            subtitle:
+                '${widget.service.durationLabel} · ${MoneyFormatter().format(widget.service.price)}',
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.sm,
+              AppSpacing.screen,
+              AppSpacing.xs,
+            ),
+            child: Text('Jour'.toUpperCase(), style: t.labelSmall),
+          ),
+          SizedBox(
+            height: 76,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screen,
+              ),
+              itemCount: _dates.length,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
+              itemBuilder: (_, i) {
+                final d = _dates[i];
+                final selected = d == _date;
+                return GestureDetector(
+                  onTap: () => setState(() {
+                    _date = d;
+                    _slot = null;
+                  }),
+                  child: AnimatedContainer(
+                    duration: AppDurations.micro,
+                    width: 58,
+                    decoration: BoxDecoration(
+                      color: selected ? c.ink : c.bg,
+                      borderRadius: AppRadius.content,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          DateFormat.E(
+                            'fr',
+                          ).format(d).replaceAll('.', '').toUpperCase(),
+                          style: t.labelSmall?.copyWith(
+                            color: selected ? c.onInk : c.inkMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          '${d.day}',
+                          // Chiffres en Poppins (alignés), pas en Playfair.
+                          style: t.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: selected ? c.onInk : c.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.lg,
+              AppSpacing.screen,
+              AppSpacing.xs,
+            ),
+            child: Text('Créneau'.toUpperCase(), style: t.labelSmall),
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * .3,
+              minHeight: 80,
+            ),
+            child: slots.when(
+              data: (list) => list.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.screen,
+                      ),
+                      child: Text(
+                        'Aucun créneau libre ce jour-là. Essayez une autre date.',
+                        style: t.bodyMedium?.copyWith(color: c.inkMuted),
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.screen,
+                      ),
+                      child: Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          for (final s in list)
+                            GlowChip(
+                              label: s.time,
+                              selected: s.time == _slot?.time,
+                              onTap: () => setState(() => _slot = s),
+                            ),
+                        ],
+                      ),
+                    ),
+              loading: () => const GlowLoaderCentered(),
+              error: (e, _) => Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screen,
+                ),
+                child: Text(
+                  '$e',
+                  style: t.bodyMedium?.copyWith(color: c.danger),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.lg,
+              AppSpacing.screen,
+              0,
+            ),
+            child: PillButton(
+              label: _busy
+                  ? 'Réservation…'
+                  : _slot == null
+                  ? 'Choisissez un créneau'
+                  : 'Continuer · ${_slot!.time}',
+              trailing: _slot == null ? null : IconsaxPlusLinear.arrow_right,
+              onPressed: _slot == null || _busy ? null : () => _reserve(key),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,174 @@
+# GlowUp — Dossier de conception
+
+> Version 0.1 — 27/11/2026. Document vivant : à mettre à jour à chaque décision.
+> Source : `Cahier_des_charges_GlowUp.pdf` + décisions prises avec Wilfried.
+
+Ordre de travail suivi pour chaque module :
+**besoins → architecture → risques → tests → fonctionnalité → sécurité → déploiement.**
+
+---
+
+## 1. Besoins
+
+### Acteurs
+| Acteur | Ce qu'il veut faire |
+|---|---|
+| **Client** (18–45 ans, H/F) | Trouver un salon près de lui, voir photos/prix/avis, réserver un créneau, payer, retrouver ses RDV, noter |
+| **Salon** (coiffure, institut, barbier, indépendant) | Être visible, gérer ses prestations et horaires, accepter/suivre les RDV, voir ses revenus |
+| **Admin** | Valider les salons, modérer les avis, régler les litiges, voir les chiffres globaux |
+
+### Parcours client (MVP)
+1. S'inscrire / se connecter (téléphone ou e-mail), profil.
+2. Chercher : par ville, par proximité (GPS), par catégorie (coiffure femme, barbier, ongles, soins visage…).
+3. Fiche salon : photos, prestations (prix, durée), horaires, adresse sur carte, note moyenne, avis.
+4. Réserver : choisir prestation → jour → créneau libre → récapitulatif.
+5. Payer : mobile money (T-Money, Flooz via PayGate) ou carte (Flutterwave). Option « payer sur place » à confirmer (Q3).
+6. Recevoir confirmation (push + e-mail), rappel la veille et 2 h avant.
+7. Historique, annulation selon la politique du salon, avis après la prestation.
+
+### Parcours salon (MVP)
+1. Créer un compte pro → dossier envoyé à validation admin.
+2. Renseigner salon : photos, description, adresse/carte, horaires, jours de fermeture, nombre de postes.
+3. Gérer les prestations (nom, catégorie, prix, durée, photo).
+4. Agenda : RDV du jour/semaine, confirmer, marquer « terminé » ou « absent ».
+5. Revenus et statistiques (RDV, CA, prestations les plus demandées, note).
+
+### Parcours admin (MVP — web uniquement)
+Validation des salons, gestion des utilisateurs (suspendre), modération des avis signalés, litiges, tableaux de bord.
+
+### Hors MVP (évolutions)
+Chat client ↔ salon, abonnements premium salons, marketplace cosmétiques, fidélité, statistiques avancées.
+
+### Questions ouvertes (à trancher avec Wilfried)
+- **Q1 Modèle économique** : commission par réservation (%), abonnement salon, ou les deux ? Impacte le flux de paiement.
+- **Q2 Reversement aux salons** : la plateforme encaisse puis reverse (qui, quand, comment) ou paiement direct au salon ?
+- **Q3 Paiement sur place** autorisé ? (fréquent au Togo, réduit la friction, mais augmente les absences)
+  → *Défaut appliqué (28/11) : paiement en ligne obligatoire (T-Money / Flooz ; carte plus tard).*
+- **Q4 Politique d'annulation** : délai gratuit (ex. 24 h) ? remboursement ? acompte ?
+  → *Défaut appliqué (28/11) : annulation gratuite jusqu'à 24 h avant (`glowup.free_cancellation_hours`), paiement marqué « à rembourser » ; remboursement manuel au MVP (dépend de Q2).*
+- **Q5 Employés** : un salon gère-t-il plusieurs coiffeurs nommés (choix du coiffeur par le client) ? MVP proposé : non, seulement un nombre de postes.
+
+---
+
+## 2. Architecture
+
+```
+glowup/
+├── backend/   Laravel (API REST + Sanctum, files d'attente, planificateur)
+├── mobile/    Flutter (Riverpod, Dio, go_router, FCM, Google Maps) — kit flutter-design-kit
+├── web/       Nuxt 4 (SSR : pages salons indexables ; espace salon + admin en pages privées) — kit web-design-kit
+└── docs/      Conception, décisions, captures
+```
+
+- **Une seule API** (`/api/v1`) consommée par le mobile et le web. Auth par jeton Sanctum (mobile) et cookie Sanctum (web).
+- **Laravel** : dernière version stable (le CDC cite Laravel 11, dont le support de sécurité est terminé — on prend la version actuelle, même API).
+- **Base** : MySQL en production, SQLite en développement local (migrations compatibles avec les deux).
+- **Images** : stockage Laravel (disque `public`, puis S3/Cloudinary si besoin), redimensionnées à l'envoi.
+- **Paiements** : un contrat `PaymentGateway` avec deux implémentations (`PayGateGateway`, `FlutterwaveGateway`) + un faux (`FakeGateway`) pour le dev et les tests.
+- **Notifications** : Laravel Notifications → canaux FCM + mail. Rappels via le planificateur (`schedule:run` chaque minute).
+- **Heure** : tout stocké en UTC, affiché en `Africa/Lome` (UTC+0, pas d'heure d'été — mais on garde la règle pour l'Afrique de l'Ouest).
+- **Argent** : montants en **entiers XOF** (pas de centimes, jamais de float).
+
+### Modèle de données (enrichi par rapport au CDC)
+| Table | Champs clés | Pourquoi l'ajout |
+|---|---|---|
+| `users` | name, email, phone, password, role (client/salon/admin), photo, status | `status` pour suspendre |
+| `salons` | user_id, name, slug, type, description, city, district, address, lat, lng, cover, **seats**, **status** (pending/approved/suspended/rejected), rating_avg, rating_count | `slug` pour les URL web, `seats` pour la capacité, `status` pour la validation |
+| `salon_photos` | salon_id, path, position | galerie |
+| `opening_hours` | salon_id, weekday, opens_at, closes_at | calcul des créneaux |
+| `closures` | salon_id, date, reason | congés, fériés |
+| `categories` | name, slug, icon | recherche par catégorie |
+| `services` | salon_id, category_id, name, description, price, duration_min, image, is_active | |
+| `bookings` | reference, user_id, salon_id, service_id, **starts_at, ends_at**, **price** (copie), status, payment_status, cancelled_at, cancel_reason | `price` figé au moment de la réservation ; `ends_at` pour détecter les chevauchements |
+| `payments` | booking_id, provider, provider_ref, amount, status, payload, paid_at | traçabilité + idempotence des webhooks |
+| `reviews` | booking_id (unique), user_id, salon_id, rating, comment, status (visible/hidden), reported_at | 1 avis = 1 RDV réellement honoré |
+| `disputes` | booking_id, opened_by, reason, status, resolution | litiges |
+| `device_tokens` | user_id, token, platform | push FCM |
+
+**Statuts d'une réservation** : `pending_payment` → `confirmed` → `completed` | `cancelled` | `no_show` | `expired` (non payée après 15 min).
+
+---
+
+## 3. Risques
+
+| # | Risque | Conséquence | Parade |
+|---|---|---|---|
+| R1 | **Double réservation** d'un même créneau (deux clients en même temps) | Client mécontent, salon débordé | Transaction + verrou (`lockForUpdate`) sur le salon ; on compte les RDV qui chevauchent et on refuse si `>= seats` |
+| R2 | **Créneau bloqué par un impayé** | Créneaux perdus | Réservation `pending_payment` expire après 15 min (tâche planifiée) |
+| R3 | **Webhook de paiement falsifié ou reçu deux fois** | Réservation confirmée sans paiement, ou double crédit | Vérifier signature / re-vérifier le statut auprès du prestataire ; `provider_ref` unique ; traitement idempotent |
+| R4 | **Faux salons / arnaques** | Perte de confiance | Validation admin obligatoire avant visibilité ; signalements |
+| R5 | **Faux avis** | Notes truquées | Avis possible seulement après RDV `completed`, un seul par RDV ; modération |
+| R6 | **Absences (no-show)** | Perte de CA salon | Rappels push ; statut `no_show` ; acompte possible plus tard (Q4) |
+| R7 | **Réseau mobile lent / coupé** | App inutilisable | Images compressées + cache, états vides/erreur soignés, requêtes reprises |
+| R8 | **Fuseaux/heures** | RDV décalés | UTC en base, conversion unique côté API |
+| R9 | **Données perso** (téléphone, position) | Fuite | Téléphone du client visible par le salon seulement pour ses RDV ; position non stockée côté client |
+| R10 | **Dépendance paiement** (PayGate indisponible) | Plus de réservations | Deux prestataires derrière la même interface ; message clair si indisponible |
+
+---
+
+## 4. Stratégie de tests
+
+**Règle** : pour les modules critiques (créneaux, réservation, paiement, avis), les tests sont écrits **avant** le code.
+
+### Backend (PHPUnit, base SQLite en mémoire)
+- **Créneaux** : horaires d'ouverture respectés ; jours de fermeture exclus ; créneaux passés exclus ; durée de la prestation respectée (pas de créneau qui déborde la fermeture) ; capacité `seats` respectée.
+- **Réservation** : succès ; refus si créneau plein ; refus si salon non validé ; prix figé ; expiration après 15 min ; annulation dans/hors délai.
+- **Paiement** : webhook valide confirme ; webhook rejoué n'a aucun effet ; signature invalide rejetée ; montant différent rejeté.
+- **Avis** : impossible sans RDV terminé ; un seul par RDV ; recalcul de la note moyenne.
+- **Droits** : un salon ne voit/modifie que ses données ; un client que ses RDV ; routes admin interdites aux autres.
+- **Recherche** : par ville, par catégorie, par distance (tri).
+
+### Mobile (flutter test)
+- Palette (contrastes clair/sombre), `MoneyFormatter`, parsing des modèles API, logique d'état Riverpod de la réservation.
+- `tool/check_design_rules.sh` doit passer.
+
+### Web (Vitest + vérification visuelle)
+- Pages salon rendues côté serveur avec balises SEO/partage.
+
+### Vérification visuelle
+Chaque écran capturé en clair et en sombre (émulateur + navigateur) avant d'être déclaré fini.
+
+---
+
+## 5. Fonctionnalités — ordre de livraison
+
+1. **Socle** : auth (inscription, connexion, mot de passe oublié), rôles, profil.
+2. **Salons** : création pro, validation admin, prestations, horaires, photos.
+3. **Recherche** : ville, catégorie, proximité.
+4. **Réservation** : créneaux + réservation + expiration.
+5. **Paiement** : FakeGateway → PayGate → Flutterwave.
+6. **Notifications** : push + e-mails + rappels.
+7. **Avis** + modération.
+8. **Tableaux de bord** salon et admin, litiges.
+
+---
+
+## 6. Sécurité
+
+- Sanctum, mots de passe hachés, limitation de débit sur connexion / OTP / réservation.
+- Politiques Laravel (`Policy`) sur chaque ressource ; tests de droits systématiques.
+- Validation stricte des entrées (`FormRequest`), uploads limités (type, taille), noms de fichiers générés.
+- Webhooks : signature + re-vérification serveur à serveur, journalisation.
+- Aucun secret dans le dépôt (`.env` ignoré), clés de prod uniquement sur le serveur.
+- HTTPS obligatoire, en-têtes de sécurité, CORS limité aux domaines GlowUp.
+- Revue de sécurité avant chaque mise en production.
+
+---
+
+## 7. Déploiement
+
+- VPS Ubuntu 22.04/24.04 : Nginx, PHP-FPM, MySQL, Supervisor (files d'attente), cron (`schedule:run`), Node pour Nuxt (PM2).
+- Domaines : `api.` (Laravel), domaine principal (Nuxt).
+- Environnements : local → préproduction (`staging.`) → production.
+- Sauvegarde quotidienne MySQL + fichiers.
+- Mobile : Android d'abord (APK/AAB Play Store), iOS ensuite.
+
+---
+
+## 8. Design
+
+- Kits `flutter-design-kit` (mobile) et `web-design-kit` (web, porté en Vue/Nuxt comme pour AHOE).
+- **Couleur principale** : Café `#7B4B2A` (toute la palette en dérive). Fond beige `#F5EBDC`, encre noir doux `#2B2B2B`, blanc.
+- **Écart assumé au kit** : une couleur **secondaire décorative** rose poudré (≈ `#D9A99B`), jamais pour une action (boutons, navigation, texte). Usages : favoris, étoiles, badges promo/nouveau, catégorie soins, touches d'illustration.
+- Ton : chaleureux, haut de gamme, neutre homme/femme. Photos des salons en héros.
+- Devise XOF, locale `fr_TG`, Poppins embarquée.

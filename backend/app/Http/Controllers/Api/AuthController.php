@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\UserResource;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+
+class AuthController extends Controller
+{
+    public function register(Request $request): JsonResponse
+    {
+        $request->merge(['phone' => $this->normalizePhone($request->input('phone'))]);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:190', 'unique:users,email'],
+            'phone' => ['nullable', 'required_without:email', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users,phone'],
+            'password' => ['required', 'string', 'min:8', 'max:120'],
+            // Seuls les comptes client et professionnel sont ouverts à l'inscription.
+            'account_type' => ['nullable', 'in:client,salon'],
+            'device_name' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $user = new User([
+            'name' => $data['name'],
+            'email' => $data['email'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'password' => $data['password'],
+        ]);
+        $user->role = ($data['account_type'] ?? 'client') === 'salon' ? User::ROLE_SALON : User::ROLE_CLIENT;
+        $user->save();
+
+        return $this->tokenResponse($user, $data['device_name'] ?? 'app', 201);
+    }
+
+    public function login(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'login' => ['required', 'string', 'max:190'],
+            'password' => ['required', 'string'],
+            'device_name' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $login = trim($data['login']);
+        $user = str_contains($login, '@')
+            ? User::where('email', $login)->first()
+            : User::where('phone', $this->normalizePhone($login))->first();
+
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages(['login' => 'Identifiants incorrects.']);
+        }
+
+        abort_unless($user->isActive(), 403, 'Ce compte est suspendu.');
+
+        return $this->tokenResponse($user, $data['device_name'] ?? 'app');
+    }
+
+    public function logout(Request $request): Response
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->noContent();
+    }
+
+    public function me(Request $request): UserResource
+    {
+        return new UserResource($request->user());
+    }
+
+    public function updateMe(Request $request): UserResource
+    {
+        $user = $request->user();
+        $request->merge(['phone' => $this->normalizePhone($request->input('phone', $user->phone))]);
+
+        $data = $request->validate([
+            'name' => ['sometimes', 'string', 'max:120'],
+            'email' => ['sometimes', 'nullable', 'email', 'max:190', 'unique:users,email,'.$user->id],
+            'phone' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users,phone,'.$user->id],
+        ]);
+        $user->update($data);
+
+        return new UserResource($user);
+    }
+
+    private function tokenResponse(User $user, string $device, int $status = 200): JsonResponse
+    {
+        return response()->json([
+            'data' => [
+                'token' => $user->createToken($device)->plainTextToken,
+                'user' => new UserResource($user),
+            ],
+        ], $status);
+    }
+
+    /** « +228 90 00 00 01 » → « +22890000001 ». */
+    private function normalizePhone(?string $phone): ?string
+    {
+        if ($phone === null || trim($phone) === '') {
+            return null;
+        }
+
+        return preg_replace('/[\s.\-()]/', '', $phone);
+    }
+}

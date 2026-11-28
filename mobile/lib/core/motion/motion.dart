@@ -1,0 +1,65 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+/// Durées d'animation. Valeurs de départ, à ajuster au ressenti sur appareil réel.
+class AppDurations {
+  const AppDurations._();
+
+  static const Duration micro = Duration(milliseconds: 180);
+  static const Duration enter = Duration(milliseconds: 400);
+  static const Duration page = Duration(milliseconds: 380);
+  static const Duration nav = Duration(milliseconds: 300);
+  static const Duration toastIn = Duration(milliseconds: 350);
+  static const Duration toastOut = Duration(milliseconds: 250);
+  static const Duration stagger = Duration(milliseconds: 60);
+  static const Duration toastVisible = Duration(seconds: 2);
+
+  // Ajouts (hors kit) : animations d'ambiance longues.
+  static const Duration slow = Duration(milliseconds: 500);
+  static const Duration loader = Duration(milliseconds: 1100);
+  static const Duration pulse = Duration(milliseconds: 1600);
+  static const Duration crossFade = Duration(milliseconds: 900);
+  static const Duration kenBurns = Duration(seconds: 9);
+  static const Duration heroRotation = Duration(seconds: 5);
+  static const Duration splashHold = Duration(milliseconds: 1400);
+}
+
+class AppCurves {
+  const AppCurves._();
+
+  static const Curve standard = Curves.easeOut;
+  static const Curve enter = Curves.easeOutCubic;
+  static const Curve page = Curves.easeInOutCubic;
+  static const Curve exit = Curves.easeIn;
+  static const Curve bounce = Curves.easeOutBack; // tab bar et toast uniquement
+}
+
+class AppHaptics {
+  const AppHaptics._();
+
+  static void select() => HapticFeedback.selectionClick();
+  static void impact() => HapticFeedback.lightImpact();
+}
+
+/// Anime une liste de widgets en cascade (fondu + glissement vertical).
+/// Au-delà de 8 éléments, le décalage cesse d'augmenter.
+extension CascadeX on List<Widget> {
+  List<Widget> cascade({
+    Duration step = AppDurations.stagger,
+    double slide = .08,
+  }) {
+    return [
+      for (var i = 0; i < length; i++)
+        this[i]
+            .animate(delay: step * math.min(i, 8))
+            .fadeIn(duration: AppDurations.enter, curve: AppCurves.enter)
+            .slideY(begin: slide, end: 0, duration: AppDurations.enter, curve: AppCurves.enter),
+    ];
+  }
+}
+
+/// Vrai si l'utilisateur demande de réduire les animations.
+bool reduceMotion(BuildContext context) => MediaQuery.disableAnimationsOf(context);

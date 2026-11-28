@@ -1,0 +1,94 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Category;
+use App\Models\Salon;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
+
+/**
+ * Données de démonstration (développement uniquement).
+ *
+ * Comptes de démo — mot de passe commun : « glowup2026 »
+ *   client : client@glowup.test
+ *   salon  : salon@glowup.test   (propriétaire de « Maison Akossiwa »)
+ *   admin  : admin@glowup.test
+ */
+class DatabaseSeeder extends Seeder
+{
+    private const PASSWORD = 'glowup2026';
+
+    public function run(): void
+    {
+        $categories = collect([
+            ['Tresses', 'tresses', 'brush'],
+            ['Coupe & coiffure', 'coiffure', 'scissor'],
+            ['Barbier', 'barbier', 'man'],
+            ['Ongles', 'ongles', 'magic_star'],
+            ['Soins visage', 'soins-visage', 'emoji_happy'],
+            ['Maquillage', 'maquillage', 'brush_2'],
+            ['Massage & spa', 'spa', 'drop'],
+        ])->mapWithKeys(fn ($c, $i) => [$c[1] => Category::create([
+            'name' => $c[0], 'slug' => $c[1], 'icon' => $c[2], 'position' => $i,
+        ])]);
+
+        $client = User::factory()->create(['name' => 'Ama Mensah', 'email' => 'client@glowup.test', 'phone' => '+22890000001', 'password' => self::PASSWORD]);
+        $admin = User::factory()->admin()->create(['name' => 'Admin GlowUp', 'email' => 'admin@glowup.test', 'password' => self::PASSWORD]);
+        $owner = User::factory()->salonOwner()->create(['name' => 'Akossiwa Ahadji', 'email' => 'salon@glowup.test', 'phone' => '+22890000002', 'password' => self::PASSWORD]);
+
+        $salons = [
+            ['Maison Akossiwa', 'institut', 'Bè', 6.1319, 1.2391, 2, 'Institut de beauté chaleureux : tresses, soins du visage et ongles, dans un cadre calme.', [
+                ['tresses', 'Tresses box braids', 15000, 240], ['tresses', 'Nattes collées', 6000, 90],
+                ['soins-visage', 'Soin hydratant visage', 10000, 60], ['ongles', 'Pose vernis semi-permanent', 5000, 45],
+            ]],
+            ['Kossi Barber Club', 'barbier', 'Tokoin', 6.1520, 1.2160, 3, 'Coupes nettes, dégradés et taille de barbe à l\'ancienne.', [
+                ['barbier', 'Coupe dégradé', 2500, 30], ['barbier', 'Taille de barbe', 1500, 20], ['barbier', 'Coupe + barbe', 3500, 45],
+            ]],
+            ['Élégance by Dédé', 'coiffure', 'Adidogomé', 6.1650, 1.1700, 2, 'Salon de coiffure femme : défrisage, brushing, coiffures de cérémonie.', [
+                ['coiffure', 'Brushing', 4000, 45], ['coiffure', 'Coiffure de mariage', 25000, 120], ['maquillage', 'Maquillage soirée', 12000, 60],
+            ]],
+            ['Nail Studio Lomé', 'institut', 'Agoè', 6.2280, 1.2050, 1, 'Spécialiste des ongles : gel, capsules, nail art.', [
+                ['ongles', 'Gel complet', 12000, 90], ['ongles', 'Nail art (par ongle)', 1000, 15],
+            ]],
+            ['Zen Spa Baguida', 'institut', 'Baguida', 6.1640, 1.3200, 2, 'Massages relaxants et soins du corps face à la mer.', [
+                ['spa', 'Massage relaxant 1 h', 18000, 60], ['soins-visage', 'Gommage visage', 8000, 45],
+            ]],
+            ['Chez Yao Coiffure', 'independant', 'Nyékonakpoè', 6.1330, 1.2050, 1, 'Coiffeur indépendant, sur rendez-vous.', [
+                ['barbier', 'Coupe homme', 2000, 30], ['tresses', 'Tresses homme', 5000, 90],
+            ]],
+            ['Beauté Royale Kara', 'institut', 'Kara centre', 9.5511, 1.1861, 2, 'Institut complet au cœur de Kara.', [
+                ['soins-visage', 'Soin éclat', 9000, 60], ['maquillage', 'Maquillage jour', 7000, 45],
+            ]],
+        ];
+
+        foreach ($salons as $i => [$name, $type, $district, $lat, $lng, $seats, $desc, $services]) {
+            $salon = new Salon([
+                'name' => $name, 'slug' => Str::slug($name), 'type' => $type, 'description' => $desc,
+                'phone' => '+2289100000'.$i, 'city' => $lat > 9 ? 'Kara' : 'Lomé', 'district' => $district,
+                'address' => $district.', '.($lat > 9 ? 'Kara' : 'Lomé'), 'latitude' => $lat, 'longitude' => $lng, 'seats' => $seats,
+            ]);
+            $salon->user_id = $i === 0 ? $owner->id : User::factory()->salonOwner()->create()->id;
+            $salon->status = 'approved';
+            $salon->approved_at = now();
+            $salon->rating_avg = [4.8, 4.6, 4.5, 4.9, 4.7, 4.3, 4.4][$i];
+            $salon->rating_count = [126, 89, 54, 37, 61, 12, 20][$i];
+            $salon->save();
+
+            foreach (range(1, 6) as $day) {
+                $salon->openingHours()->create(['weekday' => $day, 'opens_at' => '08:30', 'closes_at' => $day === 6 ? '20:00' : '19:00']);
+            }
+            foreach ($services as [$cat, $sName, $price, $duration]) {
+                $salon->services()->create([
+                    'category_id' => $categories[$cat]->id, 'name' => $sName, 'price' => $price, 'duration_min' => $duration,
+                ]);
+            }
+        }
+
+        // Un salon en attente de validation (visible seulement par l'admin).
+        $pending = new Salon(['name' => 'Glam House', 'slug' => 'glam-house', 'type' => 'coiffure', 'city' => 'Lomé', 'district' => 'Bè Kpota', 'latitude' => 6.14, 'longitude' => 1.25]);
+        $pending->user_id = User::factory()->salonOwner()->create()->id;
+        $pending->save();
+    }
+}
