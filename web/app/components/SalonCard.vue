@@ -1,0 +1,35 @@
+<script setup lang="ts">
+/** Carte salon du site public : photo en héros, encart blanc posé dessus (comme l'app). */
+const props = defineProps<{ salon: any; size?: 'large' | 'normal' }>()
+const place = computed(() => [props.salon.district, props.salon.city].filter(Boolean).join(', '))
+</script>
+
+<template>
+  <NuxtLink :to="`/salons/${salon.slug}`" class="card-salon" :class="`card-salon--${size ?? 'normal'}`">
+    <img v-if="salon.cover" :src="salon.cover" :alt="`Salon ${salon.name}`" loading="lazy" class="card-salon__img">
+    <span v-else class="card-salon__img card-salon__img--empty" aria-hidden="true">{{ salon.name.charAt(0) }}</span>
+    <span class="card-salon__panel">
+      <span class="eyebrow">{{ salonTypes[salon.type] ?? salon.type }} · {{ place }}</span>
+      <span class="card-salon__name">{{ salon.name }}</span>
+      <span class="card-salon__meta">
+        <span v-if="salon.rating_count" class="rating"><span class="star" aria-hidden="true">★</span> {{ String(salon.rating_avg).replace('.', ',') }} <span class="muted">({{ salon.rating_count }})</span></span>
+        <span v-else class="muted">Nouveau</span>
+        <span v-if="salon.price_from" class="price num">dès {{ formatMoney(salon.price_from) }}</span>
+      </span>
+    </span>
+  </NuxtLink>
+</template>
+
+<style scoped>
+.card-salon { position: relative; display: block; border-radius: var(--radius-lg); overflow: hidden; text-decoration: none; aspect-ratio: 4 / 5; background: var(--color-primary-soft); isolation: isolate; }
+.card-salon--large { aspect-ratio: 4 / 4.6; }
+.card-salon__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform calc(var(--motion-base) * 2) var(--ease-out); }
+.card-salon:hover .card-salon__img { transform: scale(1.04); }
+.card-salon__img--empty { display: grid; place-items: center; font-family: var(--font-display); font-size: var(--step-5); color: var(--color-primary); }
+.card-salon__panel { position: absolute; left: var(--space-3); right: var(--space-3); bottom: var(--space-3); display: grid; gap: var(--space-1);
+  background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-4); }
+.card-salon__name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--step-2); line-height: 1.1; }
+.card-salon__meta { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-size: var(--step--1); margin-top: var(--space-1); }
+.star { color: var(--color-decor); }
+.price { color: var(--color-primary); font-weight: 500; }
+</style>

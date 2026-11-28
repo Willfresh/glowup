@@ -1,0 +1,275 @@
+<script setup lang="ts">
+/**
+ * Fiche salon : rendue côté serveur pour Google (données structurées BeautySalon),
+ * réservation sur la page (prestation → jour → créneau) puis paiement.
+ */
+const config = useRuntimeConfig()
+const route = useRoute()
+const router = useRouter()
+const { user } = useSession()
+const { error: toastError } = useToast()
+
+const slug = String(route.params.slug)
+const { data, error } = await useFetch<{ data: any }>(`/salons/${slug}`, { baseURL: config.public.apiBase, key: `salon-${slug}` })
+if (error.value || !data.value) throw createError({ statusCode: 404, statusMessage: 'Salon introuvable', fatal: true })
+const salon = computed(() => data.value!.data)
+const place = computed(() => [salon.value.district, salon.value.city].filter(Boolean).join(', '))
+const gallery = computed(() => [salon.value.cover, ...salon.value.photos].filter(Boolean).slice(0, 5))
+
+// ---------- SEO ----------
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+useSeoMeta({
+  title: () => `${salon.value.name} · ${salonTypes[salon.value.type] ?? 'Salon'} à ${place.value} · GlowUp`,
+  description: () => `${salon.value.description ?? ''} Réservez en ligne${salon.value.price_from ? `, dès ${formatMoney(salon.value.price_from)}` : ''}. Paiement T-Money ou Flooz.`.trim(),
+  ogTitle: () => salon.value.name,
+  ogImage: () => salon.value.cover,
+  ogType: 'website',
+})
+useHead(() => ({
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BeautySalon',
+      name: salon.value.name,
+      description: salon.value.description,
+      image: gallery.value,
+      telephone: salon.value.phone,
+      address: { '@type': 'PostalAddress', streetAddress: salon.value.address, addressLocality: salon.value.city, addressCountry: 'TG' },
+      geo: salon.value.latitude ? { '@type': 'GeoCoordinates', latitude: salon.value.latitude, longitude: salon.value.longitude } : undefined,
+      priceRange: salon.value.price_from ? `${formatMoney(salon.value.price_from)} et plus` : undefined,
+      aggregateRating: salon.value.rating_count ? { '@type': 'AggregateRating', ratingValue: salon.value.rating_avg, reviewCount: salon.value.rating_count } : undefined,
+      openingHoursSpecification: salon.value.opening_hours.map((h: any) => ({
+        '@type': 'OpeningHoursSpecification', dayOfWeek: days[h.weekday - 1], opens: h.opens_at, closes: h.closes_at,
+      })),
+    }),
+  }],
+}))
+
+// ---------- Réservation ----------
+const serviceId = ref<number | null>(Number(route.query.prestation) || null)
+const service = computed(() => salon.value.services.find((s: any) => s.id === serviceId.value))
+const openDays = computed(() => new Set(salon.value.opening_hours.map((h: any) => h.weekday)))
+
+/** 14 prochains jours (dates de Lomé, UTC+0). */
+const dayList = computed(() => Array.from({ length: 14 }, (_, i) => {
+  const d = new Date()
+  d.setUTCHours(12, 0, 0, 0)
+  d.setUTCDate(d.getUTCDate() + i)
+  const iso = d.toISOString().slice(0, 10)
+  const weekday = ((d.getUTCDay() + 6) % 7) + 1
+  return {
+    iso,
+    open: openDays.value.has(weekday),
+    label: i === 0 ? 'Auj.' : new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' }).format(d).replace('.', ''),
+    day: d.getUTCDate(),
+  }
+}))
+const date = ref<string>(String(route.query.jour ?? '') || dayList.value.find((d) => d.open)?.iso || dayList.value[0].iso)
+const slots = ref<{ time: string; starts_at: string }[] | null>(null)
+const slot = ref<string>(String(route.query.heure ?? ''))
+const loadingSlots = ref(false)
+const booking = ref(false)
+
+async function loadSlots() {
+  if (!serviceId.value) return
+  loadingSlots.value = true
+  slots.value = null
+  try {
+    const res = await $fetch<{ data: { slots: any[] } }>(`/salons/${slug}/slots`, {
+      baseURL: config.public.apiBase, query: { service_id: serviceId.value, date: date.value },
+    })
+    slots.value = res.data.slots
+    if (!slots.value.some((s) => s.starts_at === slot.value)) slot.value = ''
+  } catch {
+    slots.value = []
+  } finally {
+    loadingSlots.value = false
+  }
+}
+watch([serviceId, date], loadSlots)
+onMounted(() => { if (serviceId.value) loadSlots() })
+
+const panel = ref<HTMLElement>()
+function choose(id: number) {
+  serviceId.value = id
+  panel.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+async function reserve() {
+  if (!service.value || !slot.value) return
+  if (!user.value) {
+    // On revient ici après connexion, avec la même sélection.
+    const back = router.resolve({ path: route.path, query: { prestation: serviceId.value, jour: date.value, heure: slot.value } }).fullPath
+    return navigateTo({ path: '/connexion', query: { retour: back } })
+  }
+  booking.value = true
+  try {
+    const res = await api<{ data: { reference: string } }>('/bookings', {
+      method: 'POST', body: { salon: slug, service_id: serviceId.value, starts_at: slot.value },
+    })
+    await navigateTo(`/rdv/${res.data.reference}/paiement`)
+  } catch (e: any) {
+    toastError(e.message)
+    if (e.status === 409) loadSlots()
+  } finally {
+    booking.value = false
+  }
+}
+const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`)
+</script>
+
+<template>
+  <div class="page">
+    <!-- Galerie : grande photo + mosaïque -->
+    <section class="gallery" :class="`gallery--${Math.min(gallery.length, 5)}`">
+      <img v-for="(src, i) in gallery" :key="src" :src="src" :alt="i === 0 ? `Salon ${salon.name}` : ''" :loading="i ? 'lazy' : 'eager'">
+      <span v-if="!gallery.length" class="gallery__empty">{{ salon.name.charAt(0) }}</span>
+    </section>
+
+    <div class="layout">
+      <article class="info">
+        <span class="eyebrow">{{ salonTypes[salon.type] }} · {{ place }}</span>
+        <h1>{{ salon.name }}</h1>
+        <p class="rating">
+          <template v-if="salon.rating_count"><span class="star" aria-hidden="true">★</span> {{ String(salon.rating_avg).replace('.', ',') }} · {{ salon.rating_count }} avis</template>
+          <template v-else>Nouveau sur GlowUp</template>
+        </p>
+        <p v-if="salon.description" class="desc">{{ salon.description }}</p>
+
+        <h2>Prestations</h2>
+        <ul class="services">
+          <li v-for="s in salon.services" :key="s.id">
+            <button class="service" :class="{ 'is-selected': serviceId === s.id }" :aria-pressed="serviceId === s.id" @click="choose(s.id)">
+              <span>
+                <span class="service__name">{{ s.name }}</span>
+                <span class="muted small">{{ durationLabel(s.duration_min) }}<template v-if="s.category"> · {{ s.category.name }}</template></span>
+              </span>
+              <span class="service__price num">{{ formatMoney(s.price) }}</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="practical">
+          <div>
+            <h2>Horaires</h2>
+            <dl class="hours">
+              <template v-for="(name, i) in weekdays" :key="name">
+                <dt>{{ name }}</dt>
+                <dd class="num">
+                  <template v-if="salon.opening_hours.find((h: any) => h.weekday === i + 1)">
+                    {{ salon.opening_hours.find((h: any) => h.weekday === i + 1).opens_at }} – {{ salon.opening_hours.find((h: any) => h.weekday === i + 1).closes_at }}
+                  </template>
+                  <span v-else class="muted">Fermé</span>
+                </dd>
+              </template>
+            </dl>
+          </div>
+          <div>
+            <h2>Adresse</h2>
+            <p>{{ salon.address ?? place }}</p>
+            <a v-if="salon.latitude" class="link" target="_blank" rel="noopener"
+               :href="`https://www.google.com/maps/search/?api=1&query=${salon.latitude},${salon.longitude}`">Voir sur la carte →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Panneau de réservation -->
+      <aside ref="panel" class="book" aria-labelledby="book-title">
+        <h2 id="book-title">Réserver</h2>
+        <p v-if="!service" class="muted">Choisissez une prestation pour voir les créneaux libres.</p>
+        <template v-else>
+          <p class="book__service"><strong>{{ service.name }}</strong> · {{ durationLabel(service.duration_min) }} · <span class="num">{{ formatMoney(service.price) }}</span></p>
+          <div class="days" role="listbox" aria-label="Jour">
+            <button v-for="d in dayList" :key="d.iso" role="option" class="day" :class="{ 'is-selected': date === d.iso, 'is-closed': !d.open }"
+                    :aria-selected="date === d.iso" :disabled="!d.open" @click="date = d.iso">
+              <span class="day__label">{{ d.label }}</span><span class="day__num num">{{ d.day }}</span>
+            </button>
+          </div>
+          <div class="slots" aria-live="polite">
+            <template v-if="loadingSlots"><span v-for="i in 8" :key="i" class="skeleton slot-skel" /></template>
+            <p v-else-if="slots && !slots.length" class="muted">Plus de créneau ce jour-là. Essayez un autre jour.</p>
+            <button v-for="s in slots ?? []" v-else :key="s.starts_at" class="slot num" :class="{ 'is-selected': slot === s.starts_at }" @click="slot = s.starts_at">{{ s.time }}</button>
+          </div>
+        </template>
+        <button class="btn book__cta" :disabled="!slot || booking" @click="reserve">
+          {{ booking ? 'Réservation…' : slot ? `Réserver à ${slots?.find((s) => s.starts_at === slot)?.time ?? ''}` : 'Choisir un créneau' }}
+        </button>
+        <p class="muted small">Paiement T-Money ou Flooz à l'étape suivante. Annulation gratuite jusqu'à 24 h avant.</p>
+      </aside>
+    </div>
+
+    <!-- Barre mobile -->
+    <div class="mobile-bar">
+      <span><span class="muted small">dès</span> <strong class="num">{{ salon.price_from ? formatMoney(salon.price_from) : '' }}</strong></span>
+      <button class="btn" @click="panel?.scrollIntoView({ behavior: 'smooth' })">Réserver</button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.page { max-width: var(--container); margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) 0; }
+.small { font-size: var(--step--1); }
+.gallery { display: grid; gap: var(--space-2); grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, 220px); border-radius: var(--radius-lg); overflow: hidden; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; }
+.gallery img:first-child { grid-row: span 2; }
+.gallery--1 { grid-template-columns: 1fr; }
+.gallery--2 { grid-template-columns: 2fr 1fr; }
+.gallery--2 img:nth-child(2) { grid-row: span 2; }
+.gallery--4 img:nth-child(4) { grid-column: span 2; }
+.gallery__empty { grid-column: 1 / -1; grid-row: span 2; display: grid; place-items: center; background: var(--color-primary-soft); color: var(--color-primary); font-family: var(--font-display); font-size: var(--step-5); }
+
+.layout { display: grid; grid-template-columns: 1fr 400px; gap: var(--space-12); margin-top: var(--space-8); align-items: start; }
+.info h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1; margin: var(--space-2) 0 var(--space-3); }
+.info h2 { font-size: var(--step-2); margin: var(--space-12) 0 var(--space-4); }
+.rating { margin: 0; }
+.star { color: var(--color-decor); }
+.desc { font-size: var(--step-1); color: var(--color-ink-muted); margin: var(--space-6) 0 0; }
+
+.services { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.service { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); text-align: left; cursor: pointer;
+  padding: var(--space-4) var(--space-6); border-radius: var(--radius-md); border: 1px solid var(--color-line); background: var(--color-surface);
+  transition: border-color var(--motion-base) var(--ease-out), background var(--motion-base) var(--ease-out); }
+.service:hover { border-color: var(--color-ink); }
+.service.is-selected { border-color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.service > span:first-child { display: grid; gap: var(--space-1); }
+.service__name { font-weight: 500; }
+.service__price { font-weight: 600; color: var(--color-primary); white-space: nowrap; }
+
+.practical { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+.hours { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-6); margin: 0; }
+.hours dd { margin: 0; text-align: right; }
+.link { color: var(--color-primary); font-weight: 500; text-decoration: none; }
+
+.book { position: sticky; top: calc(var(--space-16) + var(--space-8)); display: grid; gap: var(--space-4); background: var(--color-surface);
+  border-radius: var(--radius-lg); padding: var(--space-6); box-shadow: var(--shadow-soft); scroll-margin-top: calc(var(--space-16) + var(--space-8)); }
+.book h2 { font-size: var(--step-2); }
+.book p { margin: 0; }
+.days { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-1); }
+.day { flex: none; width: 52px; display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2) 0; cursor: pointer;
+  border-radius: var(--radius-md); border: 1px solid var(--color-line); background: var(--color-bg); }
+.day__label { font-size: var(--step--2); text-transform: uppercase; letter-spacing: .08em; }
+.day__num { font-weight: 600; }
+.day.is-selected { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
+.day.is-closed { opacity: .35; cursor: not-allowed; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); max-height: 248px; overflow-y: auto; }
+.slots p { grid-column: 1 / -1; }
+.slot { padding: var(--space-2) 0; border-radius: var(--radius-pill); border: 1px solid var(--color-line); background: var(--color-surface); cursor: pointer; }
+.slot:hover { border-color: var(--color-ink); }
+.slot.is-selected { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
+.slot-skel { height: 36px; border-radius: var(--radius-pill); }
+.book__cta { width: 100%; min-height: 52px; }
+.mobile-bar { display: none; }
+
+@media (max-width: 960px) {
+  .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 260px 140px; margin: 0 calc(var(--gutter) * -1); border-radius: var(--radius-sm) var(--radius-sm) var(--radius-lg) var(--radius-lg); }
+  .gallery img:first-child { grid-column: 1 / -1; grid-row: auto; }
+  .gallery img:nth-child(n+4) { display: none; }
+  .layout { grid-template-columns: 1fr; }
+  .book { position: static; }
+  .practical { grid-template-columns: 1fr; }
+  .page { padding-bottom: var(--space-16); }
+  .mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; align-items: center; justify-content: space-between;
+    padding: var(--space-3) var(--gutter); background: var(--color-surface); box-shadow: 0 -1px 0 var(--color-line); }
+}
+</style>

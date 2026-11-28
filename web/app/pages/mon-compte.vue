@@ -1,0 +1,99 @@
+<script setup lang="ts">
+/** Espace client : rendez-vous à venir / passés, déconnexion. */
+definePageMeta({ middleware: 'client' })
+useSeoMeta({ title: 'Mes rendez-vous · GlowUp', robots: 'noindex' })
+
+const { user, logout } = useSession()
+const bookings = ref<any[] | null>(null)
+const tab = ref<'upcoming' | 'past'>('upcoming')
+
+onMounted(async () => {
+  try {
+    bookings.value = (await api<{ data: any[] }>('/bookings')).data
+  } catch {
+    bookings.value = []
+  }
+})
+
+const list = computed(() => {
+  const now = Date.now()
+  const all = bookings.value ?? []
+  const upcoming = all
+    .filter((b) => new Date(b.starts_at).getTime() > now && ['confirmed', 'pending_payment'].includes(b.status))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+  return tab.value === 'upcoming' ? upcoming : all.filter((b) => !upcoming.includes(b))
+})
+
+const statuses: Record<string, { label: string; tone: string }> = {
+  confirmed: { label: 'Confirmé', tone: 'success' },
+  pending_payment: { label: 'À payer', tone: 'warning' },
+  cancelled: { label: 'Annulé', tone: 'danger' },
+  completed: { label: 'Terminé', tone: 'neutral' },
+  no_show: { label: 'Absent', tone: 'danger' },
+  expired: { label: 'Expiré', tone: 'neutral' },
+}
+const part = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('fr-FR', { ...opts, timeZone: 'Africa/Lome' }).format(new Date(iso)).replace('.', '')
+
+async function signOut() {
+  await logout()
+  await navigateTo('/')
+}
+</script>
+
+<template>
+  <div class="page">
+    <header class="head">
+      <div>
+        <span class="eyebrow">Bonjour {{ user?.name?.split(' ')[0] }}</span>
+        <h1>Mes rendez-vous</h1>
+      </div>
+      <button class="btn btn--secondary btn--small" @click="signOut"><AppIcon name="logout" /> Se déconnecter</button>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab" :class="{ 'is-active': tab === 'upcoming' }" :aria-selected="tab === 'upcoming'" @click="tab = 'upcoming'">À venir</button>
+      <button role="tab" class="tab" :class="{ 'is-active': tab === 'past' }" :aria-selected="tab === 'past'" @click="tab = 'past'">Passés</button>
+    </div>
+
+    <div v-if="bookings === null" class="list"><div v-for="i in 3" :key="i" class="skeleton skel" /></div>
+    <div v-else-if="!list.length" class="empty">
+      <h2>{{ tab === 'upcoming' ? 'Aucun rendez-vous à venir' : 'Aucun rendez-vous passé' }}</h2>
+      <NuxtLink v-if="tab === 'upcoming'" to="/salons" class="btn">Trouver un salon</NuxtLink>
+    </div>
+    <div v-else class="list">
+      <NuxtLink v-for="(b, i) in list" :key="b.reference" :to="`/rdv/${b.reference}`" class="item reveal" :style="{ '--i': i }">
+        <span class="date">
+          <span class="date__month">{{ part(b.starts_at, { month: 'short' }) }}</span>
+          <span class="date__day num">{{ part(b.starts_at, { day: 'numeric' }) }}</span>
+          <span class="date__time num">{{ part(b.starts_at, { hour: '2-digit', minute: '2-digit' }) }}</span>
+        </span>
+        <span class="item__body">
+          <strong>{{ b.salon.name }}</strong>
+          <span class="muted">{{ b.service.name }} · {{ formatMoney(b.price) }}</span>
+        </span>
+        <StatusPill :tone="statuses[b.status]?.tone ?? 'neutral'" :label="statuses[b.status]?.label ?? b.status" />
+      </NuxtLink>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.page { max-width: 820px; margin: 0 auto; padding: calc(var(--space-24) + var(--space-4)) var(--gutter) 0; display: grid; gap: var(--space-6); }
+.head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
+.head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.tabs { display: flex; gap: var(--space-2); }
+.tab { border: 1px solid var(--color-line); background: var(--color-surface); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); cursor: pointer; }
+.tab.is-active { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
+.list { display: grid; gap: var(--space-3); }
+.skel { height: 96px; border-radius: var(--radius-lg); }
+.item { display: grid; grid-template-columns: 72px 1fr auto; gap: var(--space-4); align-items: center; padding: var(--space-3); border-radius: var(--radius-lg);
+  background: var(--color-surface); text-decoration: none; transition: transform var(--motion-base) var(--ease-out); }
+.item:hover { transform: translateY(-2px); }
+.date { display: grid; justify-items: center; padding: var(--space-2) 0; border-radius: var(--radius-md); background: var(--color-ink); color: var(--color-on-ink); }
+.date__month { font-size: var(--step--2); text-transform: uppercase; letter-spacing: .1em; }
+.date__day { font-size: var(--step-2); font-weight: 600; line-height: 1.1; }
+.date__time { font-size: var(--step--1); }
+.item__body { display: grid; gap: var(--space-1); min-width: 0; }
+.empty { text-align: center; padding: var(--space-12) 0; display: grid; gap: var(--space-4); justify-items: center; }
+</style>

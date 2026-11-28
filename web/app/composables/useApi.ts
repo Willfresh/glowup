@@ -9,10 +9,16 @@ export class ApiError extends Error {
 export const useAdminToken = () =>
   useCookie<string | null>('glowup_admin', { sameSite: 'strict', secure: !import.meta.dev, maxAge: 60 * 60 * 12 })
 
+/** Jeton Sanctum du client (site public), 30 jours. */
+export const useClientToken = () =>
+  useCookie<string | null>('glowup_session', { sameSite: 'lax', secure: !import.meta.dev, maxAge: 60 * 60 * 24 * 30 })
+
 /** Appel à l'API Laravel avec le jeton ; 401 → retour à la connexion. */
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; query?: Record<string, unknown> } = {}): Promise<T> {
   const config = useRuntimeConfig()
-  const token = useAdminToken()
+  // L'admin et le site public ont chacun leur session.
+  const isAdmin = useRoute().path.startsWith('/admin')
+  const token = isAdmin ? useAdminToken() : useClientToken()
   try {
     return await $fetch<T>(path, {
       baseURL: config.public.apiBase,
@@ -26,7 +32,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     const data = e?.data ?? {}
     if (status === 401 && token.value) {
       token.value = null
-      await navigateTo('/admin/connexion')
+      if (isAdmin) await navigateTo('/admin/connexion')
     }
     const fields: Record<string, string> = {}
     for (const [k, v] of Object.entries(data.errors ?? {})) fields[k] = Array.isArray(v) ? String(v[0]) : String(v)

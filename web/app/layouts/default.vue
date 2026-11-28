@@ -1,0 +1,117 @@
+<script setup lang="ts">
+/** Mise en page du site public : en-tête qui se pose au défilement, pied de page éditorial. */
+const route = useRoute()
+const { user } = useSession()
+const scrolled = ref(false)
+const menuOpen = ref(false)
+
+/** Sur l'accueil, l'en-tête est transparent au-dessus du hero. */
+const overHero = computed(() => route.path === '/' && !scrolled.value && !menuOpen.value)
+
+function onScroll() {
+  scrolled.value = window.scrollY > 24
+}
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+watch(() => route.fullPath, () => { menuOpen.value = false })
+
+const year = new Date().getFullYear()
+</script>
+
+<template>
+  <div class="site">
+    <a href="#contenu" class="skip">Aller au contenu</a>
+    <header class="header" :class="{ 'header--solid': !overHero }">
+      <div class="header__inner">
+        <NuxtLink to="/" class="lockup" aria-label="GlowUp, accueil">
+          <AppLogo :size="30" />
+          <span>GlowUp</span>
+        </NuxtLink>
+        <nav class="nav" :class="{ 'nav--open': menuOpen }" aria-label="Navigation principale">
+          <NuxtLink to="/salons">Trouver un salon</NuxtLink>
+          <NuxtLink to="/tresses-lome">Tresses à Lomé</NuxtLink>
+          <NuxtLink to="/pros">Vous avez un salon ?</NuxtLink>
+          <!-- La session n'est connue que dans le navigateur : pas d'écart au rendu serveur. -->
+          <ClientOnly>
+            <NuxtLink v-if="user" to="/mon-compte">Mes rendez-vous</NuxtLink>
+            <NuxtLink v-else to="/connexion">Se connecter</NuxtLink>
+            <template #fallback><NuxtLink to="/connexion">Se connecter</NuxtLink></template>
+          </ClientOnly>
+        </nav>
+        <NuxtLink to="/salons" class="btn header__cta">Réserver</NuxtLink>
+        <button class="burger" :aria-expanded="menuOpen" aria-label="Menu" @click="menuOpen = !menuOpen">
+          <span /><span />
+        </button>
+      </div>
+    </header>
+
+    <main id="contenu">
+      <slot />
+    </main>
+    <AppToast />
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <div class="footer__brand">
+          <NuxtLink to="/" class="lockup lockup--light"><AppLogo :size="36" /><span>GlowUp</span></NuxtLink>
+          <p>Les salons de coiffure, barbiers et instituts de Lomé et du Togo, réservés et payés en mobile money.</p>
+        </div>
+        <div class="footer__col">
+          <h2 class="eyebrow">À Lomé</h2>
+          <NuxtLink v-for="c in categories" :key="c.slug" :to="`/${c.slug}-lome`">{{ c.name }}</NuxtLink>
+        </div>
+        <div class="footer__col">
+          <h2 class="eyebrow">GlowUp</h2>
+          <NuxtLink to="/salons">Tous les salons</NuxtLink>
+          <NuxtLink to="/pros">Inscrire mon salon</NuxtLink>
+          <NuxtLink to="/connexion">Mon compte</NuxtLink>
+        </div>
+      </div>
+      <p class="footer__legal">© {{ year }} GlowUp · Lomé, Togo</p>
+    </footer>
+  </div>
+</template>
+
+<style scoped>
+.skip { position: absolute; left: -999px; top: 0; }
+.skip:focus { left: var(--space-4); top: var(--space-4); z-index: 100; background: var(--color-surface); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); }
+
+.header { position: fixed; inset: 0 0 auto; z-index: 40; transition: background var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out); }
+.header--solid { background: color-mix(in oklab, var(--color-bg) 92%, transparent); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--color-line); }
+.header__inner { max-width: var(--container); margin: 0 auto; padding: var(--space-4) var(--gutter); display: flex; align-items: center; gap: var(--space-8); }
+.lockup { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--step-2); line-height: 1; }
+.lockup--light { color: var(--color-on-ink); }
+.nav { display: flex; gap: var(--space-6); margin-left: auto; }
+.nav a { text-decoration: none; font-size: var(--step--1); font-weight: 500; position: relative; }
+.nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: var(--radius-pill); background: var(--color-decor);
+  transform: scaleX(0); transform-origin: left; transition: transform var(--motion-base) var(--ease-out); }
+.nav a:hover::after, .nav a.router-link-active::after { transform: scaleX(1); }
+.header__cta { min-height: 40px; }
+.burger { display: none; width: 44px; height: 44px; border: 0; background: var(--color-surface); border-radius: var(--radius-pill); cursor: pointer; flex-direction: column; justify-content: center; align-items: center; gap: 6px; }
+.burger span { display: block; width: 18px; height: 2px; background: var(--color-ink); border-radius: var(--radius-pill); }
+
+.footer { background: var(--color-ink); color: var(--color-on-ink); margin-top: var(--space-24); }
+.footer__inner { max-width: var(--container); margin: 0 auto; padding: var(--space-16) var(--gutter) var(--space-8); display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: var(--space-12); }
+.footer__brand p { color: color-mix(in oklab, var(--color-on-ink) 70%, transparent); max-width: 36ch; margin-top: var(--space-4); }
+.footer__col { display: grid; gap: var(--space-3); align-content: start; }
+.footer__col .eyebrow { color: color-mix(in oklab, var(--color-on-ink) 60%, transparent); margin: 0 0 var(--space-2); font-family: var(--font-body); font-weight: 500; }
+.footer__col a { text-decoration: none; color: var(--color-on-ink); }
+.footer__col a:hover { color: var(--color-decor-soft); }
+.footer__legal { max-width: var(--container); margin: 0 auto; padding: var(--space-6) var(--gutter); border-top: 1px solid color-mix(in oklab, var(--color-on-ink) 12%, transparent); font-size: var(--step--1); color: color-mix(in oklab, var(--color-on-ink) 55%, transparent); }
+
+@media (max-width: 900px) {
+  .header__inner { gap: var(--space-3); }
+  .header__cta { margin-left: auto; }
+  .burger { display: flex; }
+  .nav { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--color-bg); padding: var(--space-2) var(--gutter) var(--space-6);
+    box-shadow: 0 1px 0 var(--color-line); display: none; }
+  .nav--open { display: flex; }
+  .nav a { padding: var(--space-4) 0; font-size: var(--step-1); border-bottom: 1px solid var(--color-line); }
+  .nav a::after { display: none; }
+  .footer__inner { grid-template-columns: 1fr 1fr; }
+  .footer__brand { grid-column: 1 / -1; }
+}
+</style>
