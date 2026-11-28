@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import '../explore/explore_screen.dart';
+import '../notifications/notifications.dart';
 import '../salons/salon_repository.dart';
 import '../salons/salon_widgets.dart';
 
@@ -59,6 +60,7 @@ class HomeScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (user != null) ...[const NotificationBell(), const SizedBox(width: AppSpacing.xs)],
                       GestureDetector(
                         onTap: () => context.go(user == null ? '/login' : '/profile'),
                         child: GlowAvatar(

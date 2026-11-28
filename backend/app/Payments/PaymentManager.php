@@ -4,6 +4,8 @@ namespace App\Payments;
 
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Notifications\BookingConfirmed;
+use App\Notifications\NewBooking;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -93,6 +95,9 @@ class PaymentManager
             $booking = Booking::whereKey($payment->booking_id)->lockForUpdate()->first();
             if ($booking->status === 'pending_payment') {
                 $booking->forceFill(['status' => 'confirmed', 'payment_status' => 'paid', 'expires_at' => null])->save();
+                // Une seule fois, au passage à « confirmé » (N5), envoyées après la transaction (N4).
+                $booking->user->notify(new BookingConfirmed($booking));
+                $booking->salon->owner->notify(new NewBooking($booking));
             } else {
                 // Payé trop tard (expirée / annulée) : le créneau a pu être repris → à rembourser.
                 $booking->forceFill(['payment_status' => 'refund_due'])->save();

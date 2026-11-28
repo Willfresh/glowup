@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PaymentWebhookController;
 use App\Http\Controllers\Api\Pro;
 use App\Http\Controllers\Api\Admin\AdminController;
@@ -33,6 +34,11 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::patch('me', [AuthController::class, 'updateMe']);
+
+        Route::get('me/notifications', [NotificationController::class, 'index']);
+        Route::post('me/notifications/read', [NotificationController::class, 'read']);
+        Route::post('me/devices', [NotificationController::class, 'registerDevice'])->middleware('throttle:20,1');
+        Route::post('me/devices/remove', [NotificationController::class, 'removeDevice']);
 
         Route::get('me/favorites', [FavoriteController::class, 'index']);
         Route::put('salons/{salon:slug}/favorite', [FavoriteController::class, 'store']);

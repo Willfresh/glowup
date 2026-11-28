@@ -8,6 +8,9 @@ use App\Models\AdminLog;
 use App\Models\Booking;
 use App\Models\Salon;
 use App\Models\User;
+use App\Notifications\RefundIssued;
+use App\Notifications\SalonApproved;
+use App\Notifications\SalonRejected;
 use App\Support\Media;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -111,6 +114,7 @@ class AdminController extends Controller
 
         $salon->forceFill(['status' => 'approved', 'approved_at' => now(), 'rejection_reason' => null])->save();
         AdminLog::record($request->user(), 'salon.approve', 'salon', $salon->id);
+        $salon->owner?->notify(new SalonApproved($salon));
 
         return $this->salonResponse($salon);
     }
@@ -122,6 +126,7 @@ class AdminController extends Controller
 
         $salon->forceFill(['status' => 'rejected', 'rejection_reason' => $reason])->save();
         AdminLog::record($request->user(), 'salon.reject', 'salon', $salon->id, ['reason' => $reason]);
+        $salon->owner?->notify(new SalonRejected($salon));
 
         return $this->salonResponse($salon);
     }
@@ -229,6 +234,7 @@ class AdminController extends Controller
         });
         AdminLog::record($request->user(), 'booking.refunded', 'booking', $booking->id,
             array_filter(['reference' => $booking->reference, 'amount' => $booking->price, 'note' => $data['note'] ?? null]));
+        $booking->user?->notify(new RefundIssued($booking));
 
         return response()->json(['data' => $this->refundRow($booking->load(['user', 'salon', 'service', 'payments']))]);
     }

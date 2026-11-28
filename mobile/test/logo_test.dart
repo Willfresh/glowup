@@ -4,7 +4,10 @@ import 'package:glowup/core/theme.dart';
 import 'package:glowup/core/widgets/glow_logo.dart';
 
 void main() {
-  Widget wrap(Widget child) => MaterialApp(theme: buildAppTheme(), home: Scaffold(body: Center(child: child)));
+  Widget wrap(Widget child) => MaterialApp(
+    theme: buildAppTheme(),
+    home: Scaffold(body: Center(child: child)),
+  );
 
   testWidgets('le logo animé se dessine, va au bout et porte le nom de l\'app', (tester) async {
     await tester.pumpWidget(wrap(const GlowLogo(size: 112, animate: true, glow: true)));

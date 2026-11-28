@@ -41,4 +41,18 @@ return [
         'secret_key' => env('FLUTTERWAVE_SECRET_KEY'),
         'webhook_hash' => env('FLUTTERWAVE_WEBHOOK_HASH'),
     ],
+
+    /*
+    | Notifications push. `log` tant que le projet Firebase n'existe pas (les
+    | messages sont écrits dans le journal) ; `fcm` ensuite, avec le fichier de
+    | clé du compte de service (JSON) et l'identifiant du projet.
+    */
+    'push_driver' => env('PUSH_DRIVER', 'log'),
+    'fcm' => [
+        'project_id' => env('FCM_PROJECT_ID'),
+        'credentials' => env('FCM_CREDENTIALS'), // chemin du JSON du compte de service
+    ],
+
+    // Lien des boutons dans les e-mails (site public).
+    'web_url' => env('GLOWUP_WEB_URL', 'http://localhost:3010'),
 ];

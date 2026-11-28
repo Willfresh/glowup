@@ -11,3 +11,10 @@ Artisan::command('bookings:expire', function (BookingService $bookings) {
 
 // Production : cron « * * * * * php artisan schedule:run ».
 Schedule::command('bookings:expire')->everyMinute()->withoutOverlapping();
+
+Artisan::command('bookings:remind', function (BookingService $bookings) {
+    $count = $bookings->sendReminders();
+    $this->info("{$count} rappel(s) envoyé(s).");
+})->purpose('Rappels aux clients 24 h et 2 h avant leur rendez-vous');
+
+Schedule::command('bookings:remind')->everyFiveMinutes()->withoutOverlapping();

@@ -8,6 +8,7 @@ import '../../core/api/pro_models.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../bookings/booking_widgets.dart';
+import '../notifications/notifications.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
 
@@ -44,7 +45,12 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GlowScreenHeader(eyebrow: s.name, title: 'Agenda', showBack: false),
+                GlowScreenHeader(
+                  eyebrow: s.name,
+                  title: 'Agenda',
+                  showBack: false,
+                  actions: const [NotificationBell()],
+                ),
                 if (!s.isApproved)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.md),

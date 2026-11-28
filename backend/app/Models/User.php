@@ -67,6 +67,11 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    public function deviceTokens(): HasMany
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
     public function favorites(): BelongsToMany
     {
         return $this->belongsToMany(Salon::class, 'favorites')->withTimestamps();

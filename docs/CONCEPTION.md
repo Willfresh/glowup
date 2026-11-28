@@ -235,3 +235,38 @@ Chaque écran capturé en clair et en sombre (émulateur + navigateur) avant d'�
 | A5 | Compte suspendu qui garde une session ouverte | Jetons révoqués à la suspension |
 | A6 | Remboursement marqué deux fois / sur un RDV non concerné | Seulement depuis `refund_due`, sinon 409 |
 | A7 | Action admin contestée | Journal `admin_logs` systématique |
+
+---
+
+## 11. Module « Notifications » (28/11)
+
+### Qui reçoit quoi
+| Événement | Client | Salon (propriétaire) |
+|---|---|---|
+| Paiement validé, RDV confirmé | « C'est réservé » | « Nouveau rendez-vous » |
+| Rappel la veille (24 h avant) | ✓ | |
+| Rappel 2 h avant | ✓ | |
+| Annulation par le client | | ✓ |
+| Annulation par le salon (motif) | ✓ (+ remboursement) | |
+| Remboursement effectué (admin) | ✓ | |
+| Salon validé / refusé (motif) | | ✓ |
+
+### Canaux
+- **Dans l'app** (table `notifications`) : toujours. Cloche avec compteur, liste, lien vers le RDV.
+- **E-mail** : si la personne a une adresse (pilote `log` en dev).
+- **Push** (FCM) : si l'appareil a enregistré son jeton (`device_tokens`). Pilote `log` tant que le projet Firebase n'est pas créé (`PUSH_DRIVER=fcm` + clé de service ensuite).
+- SMS : non prévu au MVP (coût par message), à étudier : très efficace au Togo.
+
+### Rappels
+Commande `bookings:remind` toutes les 5 minutes. Rappel 24 h et 2 h, **seulement** pour un RDV confirmé, et seulement s'il a été pris avant l'échéance (pas de « rappel demain » pour un RDV réservé il y a 10 minutes).
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| N1 | Rappel envoyé deux fois (commande lancée en double) | Marquage atomique `reminded_*_at` avant l'envoi |
+| N2 | Rappel d'un RDV annulé ou expiré | Rappels uniquement pour `confirmed` |
+| N3 | Données personnelles sur l'écran verrouillé | Pas de téléphone dans les push ; le détail reste dans l'app |
+| N4 | Une notification en échec bloque le paiement | Envoi en file d'attente, après validation de la transaction |
+| N5 | Paiement rejoué = notification en double | Notification émise seulement au passage à `confirmed` |
+| N6 | Un utilisateur lit les notifications d'un autre | Liste et lecture limitées au compte connecté |
+| N7 | Jeton d'appareil réutilisé par un autre compte | Le jeton est réattribué au dernier compte connecté |

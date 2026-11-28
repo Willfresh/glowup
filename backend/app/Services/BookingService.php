@@ -6,6 +6,9 @@ use App\Models\Booking;
 use App\Models\Salon;
 use App\Models\Service;
 use App\Models\User;
+use App\Notifications\BookingCancelledByClient;
+use App\Notifications\BookingCancelledBySalon;
+use App\Notifications\BookingReminder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -123,8 +126,49 @@ class BookingService
             ->update(['status' => 'expired', 'updated_at' => now()]);
     }
 
+    /**
+     * Rappels 24 h et 2 h avant (commande `bookings:remind`).
+     *
+     * N1 : chaque rappel est d'abord « réservé » par une mise à jour atomique
+     * (`... WHERE reminded_x_at IS NULL`) ; seul le processus qui l'obtient envoie.
+     * N2 : uniquement les RDV confirmés, et pris avant l'échéance du rappel.
+     *
+     * @return int nombre de rappels envoyés
+     */
+    public function sendReminders(): int
+    {
+        $sent = 0;
+        $now = now();
+        foreach (['24h' => 24 * 60, '2h' => 120] as $kind => $minutes) {
+            $column = "reminded_{$kind}_at";
+            $due = Booking::with(['user', 'salon', 'service'])
+                ->where('status', 'confirmed')
+                ->whereNull($column)
+                ->where('starts_at', '>', $now)
+                ->where('starts_at', '<=', $now->copy()->addMinutes($minutes))
+                ->get();
+
+            foreach ($due as $booking) {
+                // Réservé après l'échéance du rappel (ex. « demain » réservé il y a 10 min) : rien.
+                $tooLate = $booking->created_at->greaterThan($booking->starts_at->copy()->subMinutes($minutes));
+                // Le rappel 24 h n'a plus de sens s'il ne reste que 2 h : le rappel 2 h prend le relais.
+                $superseded = $kind === '24h' && $booking->starts_at->lessThanOrEqualTo($now->copy()->addMinutes(120));
+
+                $claimed = Booking::whereKey($booking->id)->whereNull($column)->update([$column => $now]);
+                if ($claimed === 0 || $tooLate || $superseded) {
+                    continue;
+                }
+                $booking->user?->notify(new BookingReminder($booking, $kind));
+                $sent++;
+            }
+        }
+
+        return $sent;
+    }
+
     private function markCancelled(Booking $booking, ?string $reason, string $by): Booking
     {
+        $wasUnpaid = $booking->status === 'pending_payment';
         $booking->forceFill([
             'status' => 'cancelled',
             'cancelled_at' => now(),
@@ -133,6 +177,13 @@ class BookingService
             // Remboursement à traiter (manuel au MVP, voir Q2) si déjà payé.
             'payment_status' => $booking->payment_status === 'paid' ? 'refund_due' : $booking->payment_status,
         ])->save();
+
+        // Prévenir l'autre partie. Une réservation jamais payée ne concernait pas encore le salon.
+        if ($by === 'salon') {
+            $booking->user->notify(new BookingCancelledBySalon($booking));
+        } elseif (! $wasUnpaid) {
+            $booking->salon->owner->notify(new BookingCancelledByClient($booking));
+        }
 
         return $booking;
     }

@@ -43,3 +43,6 @@ const Duration kApiReceiveTimeout = Duration(seconds: 15);
 /// Vérification du statut d'un paiement mobile en attente, et tic du compte à rebours.
 const Duration kPaymentPollInterval = Duration(seconds: 3);
 const Duration kSecondTick = Duration(seconds: 1);
+
+/// Rafraîchissement du compteur de notifications (en attendant le push Firebase).
+const Duration kNotificationPoll = Duration(seconds: 60);
