@@ -171,6 +171,14 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
   late Future<Booking> _future = ref.read(bookingRepositoryProvider).get(widget.reference);
   bool _busy = false;
 
+  /// Recharge le RDV. Le corps entre accolades évite que la closure de setState
+  /// renvoie le Future (assertion levée en debug : l'écran ne se mettait plus à jour).
+  void _reload() {
+    setState(() {
+      _future = ref.read(bookingRepositoryProvider).get(widget.reference);
+    });
+  }
+
   Future<void> _review(Booking b) async {
     final sent = await showModalBottomSheet<bool>(
       context: context,
@@ -181,9 +189,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       builder: (_) => _ReviewSheet(booking: b),
     );
     if (sent != true || !mounted) return;
-    setState(() => _future = ref.read(bookingRepositoryProvider).get(b.reference));
+    _reload();
     ref.invalidate(myBookingsProvider);
-    GlowSnack.show(context, 'Merci ! Votre avis aide les autres clientes.');
+    GlowSnack.success(context, 'Merci ! Votre avis aide les autres clientes.');
   }
 
   Future<void> _cancel(Booking b) async {
@@ -208,7 +216,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       final updated = await ref.read(bookingRepositoryProvider).cancel(b.reference);
       ref.invalidate(myBookingsProvider);
       if (!mounted) return;
-      setState(() => _future = Future.value(updated));
+      setState(() {
+        _future = Future.value(updated);
+      });
       GlowSnack.show(context, 'Rendez-vous annulé.');
     } catch (e) {
       if (mounted) GlowSnack.error(context, '$e');
@@ -229,10 +239,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           future: _future,
           builder: (context, snap) {
             if (snap.hasError) {
-              return GlowErrorState(
-                message: '${snap.error}',
-                onRetry: () => setState(() => _future = ref.read(bookingRepositoryProvider).get(widget.reference)),
-              );
+              return GlowErrorState(message: '${snap.error}', onRetry: _reload);
             }
             final b = snap.data;
             if (b == null) return const GlowLoaderCentered();

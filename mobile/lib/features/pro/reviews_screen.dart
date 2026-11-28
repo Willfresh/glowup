@@ -56,7 +56,7 @@ class ProReviewsScreen extends ConsumerWidget {
     try {
       await ref.read(proRepositoryProvider).replyToReview(review.id, text);
       ref.invalidate(proReviewsProvider);
-      if (context.mounted) GlowSnack.show(context, 'Réponse publiée.');
+      if (context.mounted) GlowSnack.success(context, 'Réponse publiée.');
     } catch (e) {
       if (context.mounted) GlowSnack.error(context, '$e');
     }

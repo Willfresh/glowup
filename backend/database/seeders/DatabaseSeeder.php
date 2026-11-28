@@ -145,22 +145,23 @@ class DatabaseSeeder extends Seeder
         $reviewers = collect(['Kafui Agbo', 'Esso Tchalla', 'Mawuena Kpodar', 'Abla Sossou', 'Yao Amedjro', 'Delali Fiagan'])
             ->map(fn ($n, $i) => User::factory()->create(['name' => $n, 'phone' => '+2289300002'.$i]));
         $samples = [
-            'maison-akossiwa' => [[5, 'Mes box braids ont tenu six semaines. Accueil chaleureux, on ne voit pas le temps passer.'], [5, 'Soin visage très doux, la peau est restée lumineuse plusieurs jours.'], [4, 'Très bon travail, un peu d\'attente au début.']],
-            'kossi-barber-club' => [[5, 'Dégradé net, rapide, et ils respectent l\'heure du rendez-vous.'], [4, 'Bonne coupe, ambiance sympa.']],
-            'elegance-by-dede' => [[5, 'Coiffure de mariage parfaite, elle a tenu toute la journée.'], [4, 'Brushing réussi, je reviendrai.']],
-            'nail-studio-lome' => [[5, 'Pose gel impeccable et très propre.'], [5, 'Le nail art est minutieux, exactement ce que je voulais.']],
-            'zen-spa-baguida' => [[5, 'Massage aux pierres chaudes vraiment relaxant.'], [4, 'Cadre calme, un peu cher mais ça vaut le coup.']],
-            'chez-yao-coiffure' => [[4, 'Coupe propre, Yao prend son temps.']],
-            'beaute-royale-kara' => [[5, 'Enfin un bon institut à Kara ! Maquillage très réussi.']],
+            'maison-akossiwa' => [[5, 'Tresses box braids', 'Mes box braids ont tenu six semaines. Accueil chaleureux, on ne voit pas le temps passer.'], [5, 'Soin hydratant visage', 'Soin visage très doux, la peau est restée lumineuse plusieurs jours.'], [4, 'Nattes collées', 'Très bon travail, un peu d\'attente au début.']],
+            'kossi-barber-club' => [[5, 'Coupe dégradé', 'Dégradé net, rapide, et ils respectent l\'heure du rendez-vous.'], [4, 'Coupe + barbe', 'Bonne coupe, ambiance sympa.']],
+            'elegance-by-dede' => [[5, 'Coiffure de mariage', 'Coiffure de mariage parfaite, elle a tenu toute la journée.'], [4, 'Brushing', 'Brushing réussi, je reviendrai.']],
+            'nail-studio-lome' => [[5, 'Gel complet', 'Pose gel impeccable et très propre.'], [5, 'Nail art (par ongle)', 'Le nail art est minutieux, exactement ce que je voulais.']],
+            'zen-spa-baguida' => [[5, 'Massage relaxant 1 h', 'Une heure de massage vraiment relaxante, on ressort léger.'], [4, 'Gommage visage', 'Cadre calme, un peu cher mais ça vaut le coup.']],
+            'chez-yao-coiffure' => [[4, 'Coupe homme', 'Coupe propre, Yao prend son temps.']],
+            'beaute-royale-kara' => [[5, 'Maquillage jour', 'Enfin un bon institut à Kara ! Maquillage très réussi.']],
         ];
         $reviewService = app(\App\Services\ReviewService::class);
         foreach ($samples as $slug => $items) {
             $salon = Salon::where('slug', $slug)->first();
-            $service = $salon?->services()->orderBy('id')->first();
-            if (! $salon || ! $service) {
+            if (! $salon) {
                 continue;
             }
-            foreach ($items as $k => [$rating, $comment]) {
+            // Chaque avis porte sur la prestation dont parle son commentaire.
+            foreach ($items as $k => [$rating, $serviceName, $comment]) {
+                $service = $salon->services()->where('name', $serviceName)->firstOrFail();
                 $starts = $today->copy()->subDays(4 + $k * 3)->setTime(10, 0)->utc();
                 $booking = Booking::forceCreate([
                     'reference' => 'GUREV'.strtoupper(substr($slug, 0, 2)).$k, 'user_id' => $reviewers[$k % $reviewers->count()]->id,
