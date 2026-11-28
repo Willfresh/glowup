@@ -146,5 +146,27 @@ class DatabaseSeeder extends Seeder
         $pending = new Salon(['name' => 'Glam House', 'slug' => 'glam-house', 'type' => 'coiffure', 'city' => 'Lomé', 'district' => 'Bè Kpota', 'latitude' => 6.14, 'longitude' => 1.25]);
         $pending->user_id = User::factory()->salonOwner()->create()->id;
         $pending->save();
+
+        // Un second salon en attente, complet : l'admin peut le valider tout de suite.
+        $elea = new Salon(['name' => 'Studio Éléa', 'slug' => 'studio-elea', 'type' => 'coiffure', 'city' => 'Lomé',
+            'district' => 'Tokoin', 'address' => 'Tokoin Wuiti, près du marché', 'phone' => '+22893000011',
+            'description' => 'Coiffure afro, locks et soins du cuir chevelu.', 'latitude' => 6.150, 'longitude' => 1.220, 'seats' => 2]);
+        $elea->user_id = User::factory()->salonOwner()->create(['name' => 'Éléa Amegah', 'phone' => '+22893000010'])->id;
+        $elea->cover = 'demo/coiffure-2.jpg';
+        $elea->save();
+        foreach (range(2, 6) as $day) {
+            $elea->openingHours()->create(['weekday' => $day, 'opens_at' => '09:00', 'closes_at' => '18:30']);
+        }
+        $elea->services()->create(['category_id' => $categories['coiffure']->id, 'name' => 'Entretien locks', 'price' => 8000, 'duration_min' => 90]);
+        $elea->services()->create(['category_id' => $categories['coiffure']->id, 'name' => 'Coupe afro', 'price' => 4000, 'duration_min' => 45]);
+
+        // Un RDV annulé par le salon, payé : remboursement à faire par l'admin.
+        $starts = $today->copy()->addDays(3)->setTime(11, 0)->utc();
+        Booking::forceCreate([
+            'reference' => 'GUDEMO99', 'user_id' => $client->id, 'salon_id' => $akossiwa->id, 'service_id' => $srv[1]->id,
+            'starts_at' => $starts, 'ends_at' => $starts->copy()->addMinutes($srv[1]->duration_min), 'price' => $srv[1]->price,
+            'status' => 'cancelled', 'payment_status' => 'refund_due', 'cancelled_at' => now(), 'cancelled_by' => 'salon',
+            'cancel_reason' => 'Coiffeuse absente ce jour-là',
+        ]);
     }
 }

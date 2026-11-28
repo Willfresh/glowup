@@ -1,0 +1,99 @@
+/* GÉNÉRÉ par tool/generate-theme.ts : ne pas modifier à la main. */
+:root {
+  --color-primary: #7b4b2a;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #fde6d8;
+  --color-ink: #2B2B2B;
+  --color-on-ink: #F5EBDC;
+  --color-ink-muted: #6d6059;
+  --color-bg: #F5EBDC;
+  --color-surface: #ffffff;
+  --color-line: #ded4c5;
+  --color-success: #07672e;
+  --color-warning: #724d0a;
+  --color-danger: #90302e;
+  --color-decor: #b88a7d;
+  --color-decor-soft: #fbe1da;
+  color-scheme: light;
+
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --font-body: "Poppins", system-ui, sans-serif;
+  --font-mono: "ui-monospace", ui-monospace, monospace;
+
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  --display-weight: 600;
+  --display-tracking: -0.01em;
+  --display-leading: 1.1;
+
+  --density: 1;
+  --motion-base: 400ms;
+  --motion-intensity: 0.5;
+  --step--2: 0.640rem;
+  --step--1: 0.800rem;
+  --step-0: 1.000rem;
+  --step-1: 1.250rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+  --step-5: 3.052rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --color-primary: #cd9775;
+    --color-on-primary: #100906;
+    --color-primary-soft: #36251a;
+    --color-ink: #f8f0ec;
+    --color-on-ink: #110c09;
+    --color-ink-muted: #afa299;
+    --color-bg: #110c09;
+    --color-surface: #1b1410;
+    --color-line: #2c2520;
+    --color-success: #69c27e;
+    --color-warning: #da9e3f;
+    --color-danger: #f28881;
+    --color-decor: #d9a99b;
+    --color-decor-soft: #3b2923;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="light"] {
+  --color-primary: #7b4b2a;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #fde6d8;
+  --color-ink: #2B2B2B;
+  --color-on-ink: #F5EBDC;
+  --color-ink-muted: #6d6059;
+  --color-bg: #F5EBDC;
+  --color-surface: #ffffff;
+  --color-line: #ded4c5;
+  --color-success: #07672e;
+  --color-warning: #724d0a;
+  --color-danger: #90302e;
+  --color-decor: #b88a7d;
+  --color-decor-soft: #fbe1da;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-primary: #cd9775;
+  --color-on-primary: #100906;
+  --color-primary-soft: #36251a;
+  --color-ink: #f8f0ec;
+  --color-on-ink: #110c09;
+  --color-ink-muted: #afa299;
+  --color-bg: #110c09;
+  --color-surface: #1b1410;
+  --color-line: #2c2520;
+  --color-success: #69c27e;
+  --color-warning: #da9e3f;
+  --color-danger: #f28881;
+  --color-decor: #d9a99b;
+  --color-decor-soft: #3b2923;
+  color-scheme: dark;
+}

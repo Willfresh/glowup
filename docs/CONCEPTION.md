@@ -209,3 +209,29 @@ Chaque écran capturé en clair et en sombre (émulateur + navigateur) avant d'�
 | S7 | Un client ou un compte suspendu appelle `/pro` | 403 |
 | S8 | Upload malveillant ou énorme | Images uniquement (jpg/png/webp), 5 Mo max, nom généré ; compressées par l'app avant envoi |
 | S9 | Téléphone client exposé | Visible uniquement dans l'agenda du salon concerné |
+
+---
+
+## 10. Module « Espace admin » (28/11) — web uniquement
+
+### Besoins couverts
+- **Tableau de bord** : comptes, salons par statut, RDV du jour et du mois, CA du mois, remboursements à faire.
+- **Salons** : file de validation, fiche complète (propriétaire, prestations, horaires, photos), **valider**, **refuser** (motif envoyé au salon), **suspendre**, **réactiver**.
+- **Comptes** : recherche, **suspendre** / **réactiver** un client ou un pro.
+- **Remboursements** : liste des paiements « à rembourser », marquer **remboursé** (opération faite à la main au MVP, Q2).
+- **Journal** : chaque action admin est enregistrée (qui, quoi, quand, motif).
+- Avis et litiges : plus tard, avec le module avis.
+
+### API (`/api/v1/admin/*`, rôle `admin` + compte actif)
+`GET stats` · `GET salons?status&q` · `GET salons/{id}` · `POST salons/{id}/approve|reject|suspend|reactivate` · `GET users?role&status&q` · `POST users/{id}/suspend|reactivate` · `GET refunds` · `POST bookings/{ref}/refunded` · `GET logs`
+
+### Risques propres au module
+| # | Risque | Parade (testée) |
+|---|---|---|
+| A1 | Un non-admin appelle `/admin` | 403 (client, pro, admin suspendu) |
+| A2 | Valider un salon vide (aucune prestation ou aucun horaire) | Refus 422 : il serait visible mais impossible à réserver |
+| A3 | Refus ou suspension sans explication | Motif obligatoire, visible par le salon |
+| A4 | Un admin se suspend lui-même ou suspend un autre admin | Refus 403 |
+| A5 | Compte suspendu qui garde une session ouverte | Jetons révoqués à la suspension |
+| A6 | Remboursement marqué deux fois / sur un RDV non concerné | Seulement depuis `refund_due`, sinon 409 |
+| A7 | Action admin contestée | Journal `admin_logs` systématique |

@@ -1,0 +1,68 @@
+/* Base GlowUp : composants transverses, uniquement à partir des tokens. */
+@import "./fonts.css";
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--color-bg); }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+h1 { font-size: var(--step-4); margin: 0; }
+h2 { font-size: var(--step-2); margin: 0; }
+h3 { font-size: var(--step-1); margin: 0; }
+
+/* Boutons pilule (même grammaire que l'app : noir plein, secondaire blanc) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 44px; padding: 0 var(--space-6);
+  border-radius: var(--radius-pill); border: 1px solid transparent;
+  font-weight: 500; text-decoration: none; cursor: pointer;
+  background: var(--color-ink); color: var(--color-on-ink);
+  transition: transform var(--motion-base) var(--ease-out), opacity var(--motion-base) var(--ease-out);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn--secondary { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line); }
+.btn--danger { background: var(--color-surface); color: var(--color-danger); border-color: var(--color-danger); }
+.btn--small { min-height: 36px; padding: 0 var(--space-4); font-size: var(--step--1); }
+
+.card { background: var(--color-surface); border-radius: var(--radius-lg); padding: var(--space-6); box-shadow: var(--shadow-soft); }
+
+.field { display: grid; gap: var(--space-2); }
+.field label { font-size: var(--step--1); font-weight: 500; }
+.input {
+  width: 100%; min-height: 48px; padding: 0 var(--space-4);
+  border-radius: var(--radius-pill); border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.input:focus { outline: none; border-color: var(--color-ink); }
+textarea.input { border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); min-height: 96px; resize: vertical; }
+.error { color: var(--color-danger); font-size: var(--step--1); }
+.muted { color: var(--color-ink-muted); }
+
+/* Pastilles de statut */
+.pill { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill); font-size: var(--step--1); font-weight: 500;
+  background: color-mix(in oklab, currentColor 12%, transparent); }
+.pill--success { color: var(--color-success); }
+.pill--warning { color: var(--color-warning); }
+.pill--danger { color: var(--color-danger); }
+.pill--neutral { color: var(--color-ink-muted); }
+
+/* Tableau de données */
+.table { width: 100%; border-collapse: collapse; }
+.table th { text-align: left; font-size: var(--step--1); font-weight: 500; color: var(--color-ink-muted); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-line); }
+.table td { padding: var(--space-4); border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+
+/* Apparition en cascade (désactivée si « réduire les animations ») */
+.reveal { animation: reveal var(--motion-base) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Squelette de chargement */
+.skeleton { background: var(--color-primary-soft); border-radius: var(--radius-md); position: relative; overflow: hidden; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-surface) 60%, transparent), transparent);
+  animation: shimmer calc(var(--motion-base) * 3) linear infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }

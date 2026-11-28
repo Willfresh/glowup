@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\PaymentWebhookController;
 use App\Http\Controllers\Api\Pro;
+use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureProAccount;
 use App\Http\Controllers\Api\SalonController;
 use Illuminate\Support\Facades\Route;
@@ -68,6 +70,23 @@ Route::prefix('v1')->group(function () {
             Route::post('bookings/{reference}/cancel', [Pro\AgendaController::class, 'cancel']);
 
             Route::get('stats', Pro\StatsController::class);
+        });
+
+        // Espace admin (web) : administrateur actif uniquement, actions journalisées.
+        Route::prefix('admin')->middleware(EnsureAdmin::class)->controller(AdminController::class)->group(function () {
+            Route::get('stats', 'stats');
+            Route::get('salons', 'salons');
+            Route::get('salons/{salon:id}', 'salon');
+            Route::post('salons/{salon:id}/approve', 'approve');
+            Route::post('salons/{salon:id}/reject', 'reject');
+            Route::post('salons/{salon:id}/suspend', 'suspend');
+            Route::post('salons/{salon:id}/reactivate', 'reactivate');
+            Route::get('users', 'users');
+            Route::post('users/{user}/suspend', 'suspendUser');
+            Route::post('users/{user}/reactivate', 'reactivateUser');
+            Route::get('refunds', 'refunds');
+            Route::post('bookings/{reference}/refunded', 'markRefunded');
+            Route::get('logs', 'logs');
         });
 
         // Démo uniquement : simuler la réponse du prestataire (passerelle « fake »).

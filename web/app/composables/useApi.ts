@@ -1,0 +1,37 @@
+/** Erreur d'API lisible : message principal + erreurs par champ (format Laravel). */
+export class ApiError extends Error {
+  constructor(message: string, public status?: number, public fields: Record<string, string> = {}) {
+    super(message)
+  }
+}
+
+/** Jeton Sanctum de l'admin, gardé dans un cookie de session (navigateur). */
+export const useAdminToken = () =>
+  useCookie<string | null>('glowup_admin', { sameSite: 'strict', secure: !import.meta.dev, maxAge: 60 * 60 * 12 })
+
+/** Appel à l'API Laravel avec le jeton ; 401 → retour à la connexion. */
+export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; query?: Record<string, unknown> } = {}): Promise<T> {
+  const config = useRuntimeConfig()
+  const token = useAdminToken()
+  try {
+    return await $fetch<T>(path, {
+      baseURL: config.public.apiBase,
+      method: (opts.method ?? 'GET') as any,
+      body: opts.body as any,
+      query: opts.query,
+      headers: { Accept: 'application/json', ...(token.value ? { Authorization: `Bearer ${token.value}` } : {}) },
+    })
+  } catch (e: any) {
+    const status: number | undefined = e?.response?.status
+    const data = e?.data ?? {}
+    if (status === 401 && token.value) {
+      token.value = null
+      await navigateTo('/admin/connexion')
+    }
+    const fields: Record<string, string> = {}
+    for (const [k, v] of Object.entries(data.errors ?? {})) fields[k] = Array.isArray(v) ? String(v[0]) : String(v)
+    const message = Object.values(fields)[0]
+      ?? (typeof data.message === 'string' && data.message ? data.message : status ? `Erreur ${status}.` : 'Serveur injoignable. Vérifiez la connexion.')
+    throw new ApiError(message, status, fields)
+  }
+}
