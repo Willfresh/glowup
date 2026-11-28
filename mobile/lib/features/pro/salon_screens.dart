@@ -173,6 +173,14 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
                           value: s.hours.isEmpty ? 'Non renseignés' : '${s.hours.length} jours d\'ouverture',
                           onTap: () => context.push('/pro/hours'),
                         ),
+                        _LinkRow(
+                          icon: IconsaxPlusLinear.star_1,
+                          label: 'Avis clients',
+                          value: s.ratingCount == 0
+                              ? 'Pas encore d\'avis'
+                              : '${s.ratingAvg.toStringAsFixed(1).replaceAll('.', ',')} · ${s.ratingCount} avis',
+                          onTap: () => context.push('/pro/reviews'),
+                        ),
                         if (s.isApproved)
                           _LinkRow(
                             icon: IconsaxPlusLinear.eye,

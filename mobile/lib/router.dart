@@ -17,6 +17,7 @@ import 'features/notifications/notifications.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/pro/agenda_screen.dart';
 import 'features/pro/pro_repository.dart';
+import 'features/pro/reviews_screen.dart';
 import 'features/pro/salon_screens.dart';
 import 'features/pro/services_screen.dart';
 import 'features/pro/stats_screen.dart';
@@ -58,6 +59,7 @@ final appRouter = GoRouter(
       builder: (_, s) => BookingSuccessScreen(reference: s.pathParameters['ref']!),
     ),
     // Espace salon
+    GoRoute(path: '/pro/reviews', builder: (_, _) => const ProReviewsScreen()),
     GoRoute(path: '/pro/setup', builder: (_, _) => const SalonFormScreen()),
     GoRoute(
       path: '/pro/salon/edit',

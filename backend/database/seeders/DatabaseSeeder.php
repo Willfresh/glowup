@@ -74,8 +74,6 @@ class DatabaseSeeder extends Seeder
             $salon->user_id = $i === 0 ? $owner->id : User::factory()->salonOwner()->create()->id;
             $salon->status = 'approved';
             $salon->approved_at = now();
-            $salon->rating_avg = [4.8, 4.6, 4.5, 4.9, 4.7, 4.3, 4.4][$i];
-            $salon->rating_count = [126, 89, 54, 37, 61, 12, 20][$i];
             $salon->save();
 
             foreach (range(1, 6) as $day) {
@@ -140,6 +138,43 @@ class DatabaseSeeder extends Seeder
                 'starts_at' => $starts, 'ends_at' => $starts->copy()->addMinutes($srv[$si]->duration_min),
                 'price' => $srv[$si]->price, 'status' => $status, 'payment_status' => 'paid',
             ]);
+        }
+
+        // Avis de démo : de vrais avis liés à des RDV honorés, la note du salon en est calculée
+        // (aucune note saisie à la main). Données de démonstration, pas de vrais clients.
+        $reviewers = collect(['Kafui Agbo', 'Esso Tchalla', 'Mawuena Kpodar', 'Abla Sossou', 'Yao Amedjro', 'Delali Fiagan'])
+            ->map(fn ($n, $i) => User::factory()->create(['name' => $n, 'phone' => '+2289300002'.$i]));
+        $samples = [
+            'maison-akossiwa' => [[5, 'Mes box braids ont tenu six semaines. Accueil chaleureux, on ne voit pas le temps passer.'], [5, 'Soin visage très doux, la peau est restée lumineuse plusieurs jours.'], [4, 'Très bon travail, un peu d\'attente au début.']],
+            'kossi-barber-club' => [[5, 'Dégradé net, rapide, et ils respectent l\'heure du rendez-vous.'], [4, 'Bonne coupe, ambiance sympa.']],
+            'elegance-by-dede' => [[5, 'Coiffure de mariage parfaite, elle a tenu toute la journée.'], [4, 'Brushing réussi, je reviendrai.']],
+            'nail-studio-lome' => [[5, 'Pose gel impeccable et très propre.'], [5, 'Le nail art est minutieux, exactement ce que je voulais.']],
+            'zen-spa-baguida' => [[5, 'Massage aux pierres chaudes vraiment relaxant.'], [4, 'Cadre calme, un peu cher mais ça vaut le coup.']],
+            'chez-yao-coiffure' => [[4, 'Coupe propre, Yao prend son temps.']],
+            'beaute-royale-kara' => [[5, 'Enfin un bon institut à Kara ! Maquillage très réussi.']],
+        ];
+        $reviewService = app(\App\Services\ReviewService::class);
+        foreach ($samples as $slug => $items) {
+            $salon = Salon::where('slug', $slug)->first();
+            $service = $salon?->services()->orderBy('id')->first();
+            if (! $salon || ! $service) {
+                continue;
+            }
+            foreach ($items as $k => [$rating, $comment]) {
+                $starts = $today->copy()->subDays(4 + $k * 3)->setTime(10, 0)->utc();
+                $booking = Booking::forceCreate([
+                    'reference' => 'GUREV'.strtoupper(substr($slug, 0, 2)).$k, 'user_id' => $reviewers[$k % $reviewers->count()]->id,
+                    'salon_id' => $salon->id, 'service_id' => $service->id, 'starts_at' => $starts,
+                    'ends_at' => $starts->copy()->addMinutes($service->duration_min), 'price' => $service->price,
+                    'status' => 'completed', 'payment_status' => 'paid',
+                ]);
+                \App\Models\Review::forceCreate([
+                    'booking_id' => $booking->id, 'user_id' => $booking->user_id, 'salon_id' => $salon->id,
+                    'rating' => $rating, 'comment' => $comment, 'status' => 'visible',
+                    'created_at' => $starts->copy()->addHours(5),
+                ]);
+            }
+            $reviewService->recalculate($salon);
         }
 
         // Un salon en attente de validation (visible seulement par l'admin).

@@ -150,6 +150,26 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
           </li>
         </ul>
 
+        <!-- Avis : réels, liés à des RDV honorés ; auteur en prénom + initiale -->
+        <h2 id="avis">Avis <span v-if="salon.rating_count" class="reviews__sum muted">· {{ String(salon.rating_avg).replace('.', ',') }} sur 5 · {{ salon.rating_count }} avis</span></h2>
+        <p v-if="!salon.reviews.length" class="muted">Pas encore d'avis. Ils apparaissent après un rendez-vous honoré, réservé sur GlowUp.</p>
+        <ul v-else class="reviews">
+          <li v-for="r in salon.reviews" :key="r.id" class="review">
+            <div class="review__head">
+              <span class="review__avatar" aria-hidden="true">{{ r.author.charAt(0) }}</span>
+              <strong>{{ r.author }}</strong>
+              <span class="review__stars" :aria-label="`${r.rating} sur 5`">
+                <span v-for="i in 5" :key="i" :class="{ 'is-on': i <= r.rating }" aria-hidden="true">★</span>
+              </span>
+            </div>
+            <p v-if="r.comment" class="review__text">{{ r.comment }}</p>
+            <div v-if="r.reply" class="review__reply">
+              <span class="eyebrow">Réponse du salon</span>
+              <p>{{ r.reply }}</p>
+            </div>
+          </li>
+        </ul>
+
         <div class="practical">
           <div>
             <h2>Horaires</h2>
@@ -236,7 +256,18 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
 .service__name { font-weight: 500; }
 .service__price { font-weight: 600; color: var(--color-primary); white-space: nowrap; }
 
-.practical { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+.reviews__sum { font-family: var(--font-body); font-size: var(--step-0); font-weight: 400; }
+.reviews { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.review { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-line); }
+.review:last-child { border-bottom: 0; }
+.review__head { display: flex; align-items: center; gap: var(--space-3); }
+.review__avatar { width: 36px; height: 36px; border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--color-primary-soft); color: var(--color-primary); font-weight: 600; }
+.review__stars { margin-left: auto; letter-spacing: .1em; color: var(--color-line); }
+.review__stars .is-on { color: var(--color-decor); }
+.review__text { margin: var(--space-2) 0 0; }
+.review__reply { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--color-surface); border-radius: var(--radius-md); }
+.review__reply p { margin: var(--space-1) 0 0; font-size: var(--step--1); }
+.practical { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-top: var(--space-4); }
 .hours { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-6); margin: 0; }
 .hours dd { margin: 0; text-align: right; }
 .link { color: var(--color-primary); font-weight: 500; text-decoration: none; }

@@ -17,7 +17,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class BookingController extends Controller
 {
-    private const WITH = ['salon', 'service', 'payments'];
+    private const WITH = ['salon', 'service', 'payments', 'review'];
 
     public function index(Request $request): AnonymousResourceCollection
     {

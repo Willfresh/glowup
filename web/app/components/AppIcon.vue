@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Icônes linéaires minimales (trait 1.6, comme Iconsax côté mobile). */
-const props = defineProps<{ name: 'home' | 'shop' | 'users' | 'refund' | 'journal' | 'logout' | 'search' | 'back' | 'check' | 'close' | 'pause' | 'phone' | 'mail' }>()
+const props = defineProps<{ name: 'home' | 'shop' | 'users' | 'refund' | 'journal' | 'logout' | 'search' | 'back' | 'check' | 'close' | 'pause' | 'phone' | 'mail' | 'star' }>()
 const paths: Record<string, string> = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   shop: 'M4 9h16l-1-5H5zM5 9v11h14V9M9 20v-6h6v6',
@@ -15,6 +15,7 @@ const paths: Record<string, string> = {
   pause: 'M9 5v14M15 5v14',
   phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
   mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
 }
 </script>
 

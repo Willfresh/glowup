@@ -5,12 +5,12 @@ const token = useAdminToken()
 const { toast } = useToast()
 
 const me = useState<{ name: string } | null>('admin-me', () => null)
-const counts = useState<{ pending: number; refunds: number }>('admin-counts', () => ({ pending: 0, refunds: 0 }))
+const counts = useState<{ pending: number; refunds: number; reviews: number }>('admin-counts', () => ({ pending: 0, refunds: 0, reviews: 0 }))
 
 async function refreshCounts() {
   try {
     const s = await api<{ data: any }>('/admin/stats')
-    counts.value = { pending: s.data.salons.pending, refunds: s.data.refunds_due.count }
+    counts.value = { pending: s.data.salons.pending, refunds: s.data.refunds_due.count, reviews: s.data.reviews_reported ?? 0 }
   } catch {
     /* le bandeau d'erreur de la page suffit */
   }
@@ -33,6 +33,7 @@ const nav = computed(() => [
   { to: '/admin/salons', label: 'Salons', icon: 'shop' as const, badge: counts.value.pending },
   { to: '/admin/comptes', label: 'Comptes', icon: 'users' as const },
   { to: '/admin/remboursements', label: 'Remboursements', icon: 'refund' as const, badge: counts.value.refunds },
+  { to: '/admin/avis', label: 'Avis', icon: 'star' as const, badge: counts.value.reviews },
   { to: '/admin/journal', label: 'Journal', icon: 'journal' as const },
 ])
 const isActive = (item: { to: string; exact?: boolean }) =>

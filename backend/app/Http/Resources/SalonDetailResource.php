@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\ReviewService;
 use App\Support\Media;
 use Illuminate\Http\Request;
 
@@ -39,8 +40,9 @@ class SalonDetailResource extends SalonResource
                 'id' => $r->id,
                 'rating' => $r->rating,
                 'comment' => $r->comment,
-                'author' => $r->user?->name,
+                'author' => ReviewService::displayName($r->user?->name), // prénom + initiale (V6)
                 'created_at' => $r->created_at?->toIso8601ZuluString(),
+                'reply' => $r->salon_reply,
             ])->values(),
         ]);
     }

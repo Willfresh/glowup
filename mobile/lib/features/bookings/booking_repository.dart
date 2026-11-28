@@ -34,6 +34,11 @@ class BookingRepository {
   Future<Booking> get(String reference) =>
       _call(() async => _booking(await _ref.read(dioProvider).get('/bookings/$reference')));
 
+  /// Laisser un avis sur un RDV honoré (1 à 5 étoiles, commentaire facultatif).
+  Future<void> review(String reference, {required int rating, String? comment}) => _call(
+    () => _ref.read(dioProvider).post('/bookings/$reference/review', data: {'rating': rating, 'comment': ?comment}),
+  );
+
   Future<Booking> cancel(String reference, {String? reason}) => _call(
     () async => _booking(await _ref.read(dioProvider).post('/bookings/$reference/cancel', data: {'reason': ?reason})),
   );

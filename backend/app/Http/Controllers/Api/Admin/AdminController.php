@@ -64,6 +64,7 @@ class AdminController extends Controller
                 'count' => (clone $refunds)->count(),
                 'amount' => (int) (clone $refunds)->sum('price'),
             ],
+            'reviews_reported' => \App\Models\Review::whereNotNull('reported_at')->where('status', 'visible')->count(),
         ]]);
     }
 

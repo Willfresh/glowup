@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\Admin\ReviewModerationController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\PaymentWebhookController;
 use App\Http\Controllers\Api\Pro;
 use App\Http\Controllers\Api\Admin\AdminController;
@@ -25,6 +27,7 @@ Route::prefix('v1')->group(function () {
     Route::get('salons', [SalonController::class, 'index']);
     Route::get('salons/{salon:slug}', [SalonController::class, 'show']);
     Route::get('salons/{salon:slug}/slots', [SalonController::class, 'slots'])->middleware('throttle:60,1');
+    Route::get('salons/{salon:slug}/reviews', [ReviewController::class, 'index']);
 
     // Notifications des prestataires de paiement (authentifiées par signature / contre-appel).
     Route::post('webhooks/payments/{provider}', PaymentWebhookController::class)->middleware('throttle:120,1');
@@ -34,6 +37,9 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::patch('me', [AuthController::class, 'updateMe']);
+
+        Route::post('bookings/{reference}/review', [ReviewController::class, 'store'])->middleware('throttle:10,1');
+        Route::post('reviews/{review}/report', [ReviewController::class, 'report'])->middleware('throttle:10,1');
 
         Route::get('me/notifications', [NotificationController::class, 'index']);
         Route::post('me/notifications/read', [NotificationController::class, 'read']);
@@ -76,6 +82,9 @@ Route::prefix('v1')->group(function () {
             Route::post('bookings/{reference}/cancel', [Pro\AgendaController::class, 'cancel']);
 
             Route::get('stats', Pro\StatsController::class);
+
+            Route::get('reviews', [Pro\ReviewController::class, 'index']);
+            Route::post('reviews/{review}/reply', [Pro\ReviewController::class, 'reply'])->whereNumber('review');
         });
 
         // Espace admin (web) : administrateur actif uniquement, actions journalisées.
@@ -93,6 +102,12 @@ Route::prefix('v1')->group(function () {
             Route::get('refunds', 'refunds');
             Route::post('bookings/{reference}/refunded', 'markRefunded');
             Route::get('logs', 'logs');
+        });
+        Route::prefix('admin')->middleware(EnsureAdmin::class)->group(function () {
+            Route::get('reviews', [ReviewModerationController::class, 'index']);
+            Route::post('reviews/{review}/hide', [ReviewModerationController::class, 'hide']);
+            Route::post('reviews/{review}/restore', [ReviewModerationController::class, 'restore']);
+            Route::post('reviews/{review}/dismiss', [ReviewModerationController::class, 'dismiss']);
         });
 
         // Démo uniquement : simuler la réponse du prestataire (passerelle « fake »).

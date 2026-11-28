@@ -56,4 +56,39 @@ void main() {
     expect(slot.startsAt.isUtc, isTrue);
     expect(slot.time, '09:30');
   });
+
+  test("ReviewItem lit l'auteur abrégé et la réponse du salon", () {
+    final r = ReviewItem.fromJson({
+      'id': 4,
+      'rating': 5,
+      'comment': 'Parfait',
+      'author': 'Ama M.',
+      'service': 'Tresses',
+      'reply': 'Merci !',
+      'created_at': '2026-12-05T15:00:00Z',
+    });
+    expect(r.author, 'Ama M.');
+    expect(r.reply, 'Merci !');
+    expect(r.createdAt!.isUtc, isTrue);
+  });
+
+  test('Booking : avis possible ou déjà donné', () {
+    Booking make(Map<String, dynamic> extra) => Booking.fromJson({
+      'reference': 'GU1',
+      'status': 'completed',
+      'payment_status': 'paid',
+      'price': 1,
+      'starts_at': '2026-12-05T10:00:00Z',
+      'ends_at': '2026-12-05T11:00:00Z',
+      ...extra,
+    });
+    expect(make({'can_review': true}).canReview, isTrue);
+    final done = make({
+      'can_review': false,
+      'review': {'rating': 4, 'comment': 'Bien'},
+    });
+    expect(done.canReview, isFalse);
+    expect(done.myRating, 4);
+    expect(done.myComment, 'Bien');
+  });
 }

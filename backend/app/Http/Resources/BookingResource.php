@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\ReviewService;
 use App\Support\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,6 +26,9 @@ class BookingResource extends JsonResource
             'cancelled_at' => $this->cancelled_at?->toIso8601ZuluString(),
             'can_cancel' => $this->status === 'pending_payment'
                 || ($this->status === 'confirmed' && now()->lessThanOrEqualTo($freeUntil)),
+            // Avis : possible sur un RDV honoré, une fois, dans les 30 jours.
+            'can_review' => $this->review === null && app(ReviewService::class)->blocker($this->resource) === null,
+            'review' => $this->review ? ['rating' => $this->review->rating, 'comment' => $this->review->comment] : null,
             'salon' => $this->whenLoaded('salon', fn () => [
                 'slug' => $this->salon->slug,
                 'name' => $this->salon->name,

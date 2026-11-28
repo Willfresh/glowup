@@ -25,7 +25,7 @@ export const salonTypes: Record<string, string> = {
 
 export const roleLabels: Record<string, string> = { client: 'Client', salon: 'Professionnel', admin: 'Admin' }
 
-export const subjectLabels: Record<string, string> = { salon: 'Salon', user: 'Compte', booking: 'Réservation' }
+export const subjectLabels: Record<string, string> = { salon: 'Salon', user: 'Compte', booking: 'Réservation', review: 'Avis' }
 
 export const weekdays = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
 
@@ -37,4 +37,7 @@ export const actionLabels: Record<string, string> = {
   'user.suspend': 'Compte suspendu',
   'user.reactivate': 'Compte réactivé',
   'booking.refunded': 'Remboursement effectué',
+  'review.hide': 'Avis masqué',
+  'review.restore': 'Avis remis en ligne',
+  'review.dismiss': "Signalement d'avis classé",
 }

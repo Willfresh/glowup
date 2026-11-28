@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\BookingCancelledByClient;
 use App\Notifications\BookingCancelledBySalon;
 use App\Notifications\BookingReminder;
+use App\Notifications\ReviewRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -99,7 +100,11 @@ class BookingService
     /** RDV honoré (S6 : pas avant l'heure, sinon on ouvrirait l'avis à tort). */
     public function complete(Booking $booking): Booking
     {
-        return $this->closeAfterStart($booking, 'completed');
+        $booking = $this->closeAfterStart($booking, 'completed');
+        // Le RDV est honoré : on invite la cliente à laisser son avis.
+        $booking->user?->notify(new ReviewRequest($booking));
+
+        return $booking;
     }
 
     /** Client absent. */

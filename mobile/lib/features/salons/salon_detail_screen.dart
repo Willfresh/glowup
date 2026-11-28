@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import '../bookings/booking_repository.dart';
+import '../reviews/review_widgets.dart';
 import 'salon_repository.dart';
 import 'salon_widgets.dart';
 
@@ -210,7 +211,12 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                         ),
                       ],
                       const SizedBox(height: AppSpacing.xl),
-                      Text('Avis', style: t.headlineSmall),
+                      Row(
+                        children: [
+                          Expanded(child: Text('Avis', style: t.headlineSmall)),
+                          if (s.ratingCount > 0) RatingInline(avg: s.ratingAvg, count: s.ratingCount),
+                        ],
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       if (salon.reviews.isEmpty)
                         Text(
@@ -218,7 +224,11 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                           style: t.bodyMedium?.copyWith(color: c.inkMuted),
                         )
                       else
-                        for (final r in salon.reviews) _ReviewRow(review: r),
+                        for (final r in salon.reviews)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                            child: ReviewTile(review: r),
+                          ),
                       const SizedBox(height: AppSpacing.xxl),
                     ],
                   ),
@@ -331,44 +341,6 @@ class _ServiceRow extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ReviewRow extends StatelessWidget {
-  const _ReviewRow({required this.review});
-
-  final ReviewItem review;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GlowAvatar(name: review.author ?? '?', size: 36),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(review.author ?? 'Client', style: t.titleSmall)),
-                    RatingStars(rating: review.rating.toDouble(), size: 12),
-                  ],
-                ),
-                if (review.comment != null) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(review.comment!, style: t.bodyMedium),
-                ],
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

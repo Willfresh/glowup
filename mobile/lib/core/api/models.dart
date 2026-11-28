@@ -139,18 +139,36 @@ class OpeningHours {
 }
 
 class ReviewItem {
-  const ReviewItem({required this.id, required this.rating, this.comment, this.author});
+  const ReviewItem({
+    required this.id,
+    required this.rating,
+    this.comment,
+    this.author,
+    this.reply,
+    this.service,
+    this.createdAt,
+  });
 
   final int id;
   final int rating;
   final String? comment;
+
+  /// Prénom + initiale (« Ama M. »), jamais le nom complet.
   final String? author;
+
+  /// Réponse publique du salon.
+  final String? reply;
+  final String? service;
+  final DateTime? createdAt;
 
   factory ReviewItem.fromJson(Map<String, dynamic> j) => ReviewItem(
     id: _int(j['id']),
     rating: _int(j['rating']),
     comment: j['comment'] as String?,
     author: j['author'] as String?,
+    reply: j['reply'] as String?,
+    service: j['service'] as String?,
+    createdAt: j['created_at'] == null ? null : DateTime.parse('${j['created_at']}'),
   );
 }
 
@@ -229,6 +247,9 @@ class Booking {
     required this.endsAt,
     this.expiresAt,
     required this.canCancel,
+    this.canReview = false,
+    this.myRating,
+    this.myComment,
     required this.salonSlug,
     required this.salonName,
     required this.salonPlace,
@@ -248,6 +269,11 @@ class Booking {
   final DateTime endsAt;
   final DateTime? expiresAt;
   final bool canCancel;
+
+  /// RDV honoré, pas encore noté, dans les 30 jours.
+  final bool canReview;
+  final int? myRating;
+  final String? myComment;
   final String salonSlug;
   final String salonName;
   final String salonPlace;
@@ -283,6 +309,9 @@ class Booking {
       endsAt: DateTime.parse('${j['ends_at']}'),
       expiresAt: j['expires_at'] == null ? null : DateTime.parse('${j['expires_at']}'),
       canCancel: j['can_cancel'] == true,
+      canReview: j['can_review'] == true,
+      myRating: j['review'] == null ? null : _int((j['review'] as Map)['rating']),
+      myComment: j['review'] == null ? null : (j['review'] as Map)['comment'] as String?,
       salonSlug: '${salon['slug'] ?? ''}',
       salonName: '${salon['name'] ?? ''}',
       salonPlace: [salon['district'], salon['city']].whereType<String>().where((s) => s.isNotEmpty).join(', '),

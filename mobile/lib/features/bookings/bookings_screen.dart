@@ -11,6 +11,7 @@ import '../profile/profile_screen.dart';
 import '../salons/salon_widgets.dart';
 import 'booking_repository.dart';
 import 'booking_widgets.dart';
+import '../reviews/review_widgets.dart';
 
 /// Mes rendez-vous : à venir / passés.
 class BookingsScreen extends ConsumerStatefulWidget {
@@ -170,6 +171,21 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
   late Future<Booking> _future = ref.read(bookingRepositoryProvider).get(widget.reference);
   bool _busy = false;
 
+  Future<void> _review(Booking b) async {
+    final sent = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: context.colors.surface,
+      builder: (_) => _ReviewSheet(booking: b),
+    );
+    if (sent != true || !mounted) return;
+    setState(() => _future = ref.read(bookingRepositoryProvider).get(b.reference));
+    ref.invalidate(myBookingsProvider);
+    GlowSnack.show(context, 'Merci ! Votre avis aide les autres clientes.');
+  }
+
   Future<void> _cancel(Booking b) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -247,6 +263,32 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                 ), // heure en Poppins
                 const SizedBox(height: AppSpacing.lg),
                 BookingSummaryCard(booking: b),
+                // Avis : invitation sur un RDV honoré, ou rappel de l'avis donné.
+                if (b.canReview) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _ReviewPrompt(onTap: () => _review(b)),
+                ] else if (b.myRating != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.card),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: Text('Votre avis', style: t.titleSmall)),
+                            RatingStars(rating: b.myRating!.toDouble()),
+                          ],
+                        ),
+                        if (b.myComment != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(b.myComment!, style: t.bodyMedium),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
                 if (b.paymentStatus == 'refund_due') ...[
                   const SizedBox(height: AppSpacing.md),
                   Text(
@@ -304,6 +346,127 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Invitation à noter un rendez-vous honoré.
+class _ReviewPrompt extends StatelessWidget {
+  const _ReviewPrompt({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    return Material(
+      color: c.decorSoft,
+      borderRadius: AppRadius.card,
+      child: InkWell(
+        borderRadius: AppRadius.card,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(IconsaxPlusBold.star_1, color: c.decor),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Comment ça s’est passé ?', style: t.titleSmall),
+                    Text('Donnez votre avis en 10 secondes.', style: t.bodySmall?.copyWith(color: c.ink)),
+                  ],
+                ),
+              ),
+              Icon(IconsaxPlusLinear.arrow_right_3, color: c.ink),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Feuille de notation : étoiles + commentaire facultatif.
+class _ReviewSheet extends ConsumerStatefulWidget {
+  const _ReviewSheet({required this.booking});
+
+  final Booking booking;
+
+  @override
+  ConsumerState<_ReviewSheet> createState() => _ReviewSheetState();
+}
+
+class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
+  final _comment = TextEditingController();
+  int _rating = 0;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() => _busy = true);
+    try {
+      final text = _comment.text.trim();
+      await ref
+          .read(bookingRepositoryProvider)
+          .review(widget.booking.reference, rating: _rating, comment: text.isEmpty ? null : text);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) GlowSnack.error(context, '$e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Votre avis', style: t.headlineSmall, textAlign: TextAlign.center),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              '${widget.booking.serviceName} chez ${widget.booking.salonName}',
+              style: t.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StarPicker(value: _rating, onChanged: (v) => setState(() => _rating = v)),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _comment,
+              maxLines: 4,
+              minLines: 2,
+              maxLength: 1000,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                hintText: 'Ce que vous avez aimé, ce qui pourrait être mieux… (facultatif)',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            PillButton(label: _busy ? 'Envoi…' : 'Publier mon avis', onPressed: _rating == 0 || _busy ? null : _send),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Publié avec votre prénom et l’initiale de votre nom.',
+              style: t.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );

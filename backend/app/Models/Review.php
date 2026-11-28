@@ -17,6 +17,7 @@ class Review extends Model
         return [
             'rating' => 'integer',
             'reported_at' => 'datetime',
+            'replied_at' => 'datetime',
         ];
     }
 

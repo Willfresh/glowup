@@ -48,6 +48,7 @@ class AppNotification {
     'booking.reminder' => IconsaxPlusLinear.clock,
     'booking.cancelled_by_client' || 'booking.cancelled_by_salon' => IconsaxPlusLinear.calendar_remove,
     'booking.refunded' => IconsaxPlusLinear.money_recive,
+    'review.request' || 'review.new' || 'review.replied' => IconsaxPlusLinear.star_1,
     'salon.approved' => IconsaxPlusLinear.shop,
     'salon.rejected' => IconsaxPlusLinear.info_circle,
     _ => IconsaxPlusLinear.notification,
@@ -170,7 +171,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       await ref.read(notificationsProvider.notifier).refresh();
       final items = ref.read(notificationsProvider).valueOrNull?.items ?? const [];
       if (mounted) {
-        setState(() => _freshIds = {for (final n in items) if (n.isUnread) n.id});
+        setState(
+          () => _freshIds = {
+            for (final n in items)
+              if (n.isUnread) n.id,
+          },
+        );
       }
       await ref.read(notificationsProvider.notifier).markAllRead();
     });

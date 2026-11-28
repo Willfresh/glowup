@@ -270,3 +270,27 @@ Commande `bookings:remind` toutes les 5 minutes. Rappel 24 h et 2 h, **seulement
 | N5 | Paiement rejoué = notification en double | Notification émise seulement au passage à `confirmed` |
 | N6 | Un utilisateur lit les notifications d'un autre | Liste et lecture limitées au compte connecté |
 | N7 | Jeton d'appareil réutilisé par un autre compte | Le jeton est réattribué au dernier compte connecté |
+
+---
+
+## 12. Module « Avis clients » (28/11)
+
+### Règles
+- **Seul un RDV honoré** (statut `completed`, marqué par le salon) peut être noté, **une seule fois**, dans les **30 jours**.
+- Note de 1 à 5 étoiles, commentaire facultatif (1 000 caractères).
+- Affichage public : prénom + initiale (« Ama M. »), jamais le nom complet ni le téléphone.
+- **Le salon peut répondre** publiquement (une réponse, modifiable), mais **ne peut pas supprimer** un avis : il peut le **signaler**.
+- **Modération admin** : file des avis signalés, masquer (motif) ou garder.
+- **Note moyenne recalculée** à partir des avis visibles uniquement, jamais saisie à la main. Les notes inventées du jeu de démo sont remplacées par de vrais avis de démo.
+- Notifications : demande d'avis au client quand le salon marque le RDV terminé, nouvel avis pour le salon, réponse du salon pour le client.
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| V1 | Avis sans prestation réelle | Uniquement sur un RDV `completed` du client |
+| V2 | Plusieurs avis pour un RDV | `booking_id` unique, 409 |
+| V3 | Moyenne truquée | Recalcul automatique sur les avis visibles |
+| V4 | Le salon efface les avis négatifs | Pas de suppression ; signalement → décision admin journalisée |
+| V5 | Contenu injurieux | Signalement, masquage admin, longueur limitée, texte échappé à l'affichage |
+| V6 | Vie privée de l'auteur | Prénom + initiale seulement |
+| V7 | Avis très tardif ou de vengeance | Délai de 30 jours après le RDV |

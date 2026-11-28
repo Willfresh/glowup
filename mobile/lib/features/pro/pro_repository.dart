@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/models.dart';
 import '../../core/api/pro_models.dart';
 import '../auth/auth_controller.dart';
 
@@ -66,6 +67,10 @@ class ProRepository {
 
   Future<void> deleteClosure(int id) => _call(() => _dio.delete('/pro/closures/$id'));
 
+  /// Réponse publique du salon à un avis (une réponse, modifiable).
+  Future<ReviewItem> replyToReview(int id, String reply) =>
+      _call(() async => ReviewItem.fromJson(_data(await _dio.post('/pro/reviews/$id/reply', data: {'reply': reply}))));
+
   Future<ProBooking> act(String reference, String action, {String? reason}) => _call(
     () async =>
         ProBooking.fromJson(_data(await _dio.post('/pro/bookings/$reference/$action', data: {'reason': ?reason}))),
@@ -103,6 +108,17 @@ final proStatsProvider = FutureProvider<ProStats>((ref) async {
   try {
     final res = await ref.read(dioProvider).get('/pro/stats');
     return ProStats.fromJson((res.data['data'] as Map).cast<String, dynamic>());
+  } catch (e) {
+    throw ApiException.from(e);
+  }
+});
+
+/// Avis reçus par mon salon.
+final proReviewsProvider = FutureProvider<List<ReviewItem>>((ref) async {
+  await ref.watch(authProvider.future);
+  try {
+    final res = await ref.read(dioProvider).get('/pro/reviews');
+    return [for (final r in res.data['data'] as List) ReviewItem.fromJson((r as Map).cast<String, dynamic>())];
   } catch (e) {
     throw ApiException.from(e);
   }
