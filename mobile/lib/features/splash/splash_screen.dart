@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
+import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
+import '../onboarding/onboarding_screen.dart';
 
-/// Écran de lancement : wordmark serif sur café, le temps de restaurer la session.
+/// Écran de lancement : mosaïque de photos qui apparaît en cascade sous un
+/// voile café, puis le wordmark serif — le temps de restaurer la session.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -22,11 +25,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _boot() async {
-    await Future.wait([
+    final results = await Future.wait([
+      ref.read(onboardingStoreProvider).isDone().catchError((_) => true),
       ref.read(authProvider.future).catchError((_) => null),
       Future<void>.delayed(AppDurations.splashHold),
     ]);
-    if (mounted) context.go(homeFor(ref.read(authProvider).valueOrNull));
+    if (!mounted) return;
+    final onboarded = results[0] as bool;
+    context.go(onboarded ? homeFor(ref.read(authProvider).valueOrNull) : '/onboarding');
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Pré-décodage des photos de l'onboarding pendant le splash.
+    for (final it in GlowImages.inspirations.take(9)) {
+      precacheImage(AssetImage(it.asset), context);
+    }
   }
 
   @override
@@ -34,8 +49,34 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final c = context.colors;
     final t = Theme.of(context).textTheme;
     final animate = !reduceMotion(context);
+    final photos = GlowImages.inspirations.take(9).toList();
 
-    Widget content = Column(
+    Widget mosaic = LayoutBuilder(
+      builder: (context, box) {
+        const gap = AppSpacing.xs;
+        final w = (box.maxWidth - gap * 2) / 3;
+        final h = (box.maxHeight - gap * 2) / 3;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (var i = 0; i < photos.length; i++)
+              SizedBox(
+                width: w,
+                height: h,
+                child: animate
+                    ? GlowAssetPhoto(photos[i].asset, radius: AppRadius.content, decodeWidth: w)
+                          .animate(delay: AppDurations.stagger * ((i * 4) % 9))
+                          .fadeIn(duration: AppDurations.slow, curve: AppCurves.enter)
+                          .scaleXY(begin: 1.08, end: 1, duration: AppDurations.crossFade, curve: AppCurves.enter)
+                    : GlowAssetPhoto(photos[i].asset, radius: AppRadius.content, decodeWidth: w),
+              ),
+          ],
+        );
+      },
+    );
+
+    Widget wordmark = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(AppConfig.appName, style: t.displayLarge?.copyWith(color: c.onPrimary)),
@@ -44,15 +85,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       ],
     );
     if (animate) {
-      content = content
-          .animate()
+      wordmark = wordmark
+          .animate(delay: AppDurations.slow)
           .fadeIn(duration: AppDurations.slow, curve: AppCurves.enter)
-          .scaleXY(begin: .96, end: 1, duration: AppDurations.slow, curve: AppCurves.enter);
+          .slideY(begin: .2, end: 0, duration: AppDurations.slow, curve: AppCurves.enter);
     }
 
     return Scaffold(
       backgroundColor: c.primary,
-      body: Center(child: content),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(padding: const EdgeInsets.all(AppSpacing.xs), child: mosaic),
+          // Voile café : les photos restent devinables, le wordmark lisible.
+          ColoredBox(color: c.primary.withValues(alpha: .72)),
+          Center(child: wordmark),
+        ],
+      ),
     );
   }
 }

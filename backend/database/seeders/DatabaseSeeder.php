@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Salon;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -84,6 +85,32 @@ class DatabaseSeeder extends Seeder
                 $salon->services()->create([
                     'category_id' => $categories[$cat]->id, 'name' => $sName, 'price' => $price, 'duration_min' => $duration,
                 ]);
+            }
+        }
+
+        // Photos de démo (Unsplash, voir docs/PHOTOS.md) copiées sur le disque public.
+        $photos = [
+            'maison-akossiwa' => ['salon-1', 'tresses-1', 'soins-visage-1', 'ongles-3'],
+            'kossi-barber-club' => ['salon-6', 'barbier-1', 'barbier-2', 'barbier-3'],
+            'elegance-by-dede' => ['coiffure-3', 'coiffure-1', 'coiffure-4', 'maquillage-1'],
+            'nail-studio-lome' => ['ongles-1', 'ongles-2', 'ongles-3', 'salon-2'],
+            'zen-spa-baguida' => ['spa-2', 'spa-1', 'spa-4', 'spa-5'],
+            'chez-yao-coiffure' => ['salon-4', 'barbier-4', 'tresses-2'],
+            'beaute-royale-kara' => ['salon-3', 'soins-visage-3', 'maquillage-2', 'maquillage-4'],
+            'glam-house' => ['coiffure-2'],
+        ];
+        $disk = Storage::disk('public');
+        foreach (glob(database_path('seeders/photos/*.jpg')) as $file) {
+            $disk->put('demo/'.basename($file), file_get_contents($file));
+        }
+        foreach ($photos as $slug => $files) {
+            $salon = Salon::where('slug', $slug)->first();
+            if (! $salon) {
+                continue;
+            }
+            $salon->forceFill(['cover' => 'demo/'.$files[0].'.jpg'])->save();
+            foreach (array_slice($files, 1) as $pos => $f) {
+                $salon->photos()->create(['path' => 'demo/'.$f.'.jpg', 'position' => $pos]);
             }
         }
 

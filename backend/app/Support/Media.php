@@ -2,9 +2,10 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\Storage;
-
-/** URL publique d'un fichier : chemin du disque `public`, ou URL absolue telle quelle. */
+/**
+ * URL publique d'un fichier : chemin du disque `public`, ou URL absolue telle quelle.
+ * Construite sur l'hôte de la requête (localhost, 10.0.2.2 pour l'émulateur, domaine en prod).
+ */
 class Media
 {
     public static function url(?string $path): ?string
@@ -13,6 +14,6 @@ class Media
             return null;
         }
 
-        return str_starts_with($path, 'http') ? $path : Storage::disk('public')->url($path);
+        return str_starts_with($path, 'http') ? $path : asset('storage/'.$path);
     }
 }

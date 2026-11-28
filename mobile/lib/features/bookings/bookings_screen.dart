@@ -77,8 +77,10 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                         ),
                         itemCount: list.length,
                         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
-                        itemBuilder: (_, i) =>
-                            BookingCard(booking: list[i], onTap: () => context.push('/booking/${list[i].reference}')),
+                        itemBuilder: (context, i) => BookingCard(
+                          booking: list[i],
+                          onTap: () => context.push('/booking/${list[i].reference}'),
+                        ).entrance(context, i),
                       );
                     },
                     loading: () => const GlowLoaderCentered(),
@@ -136,10 +138,12 @@ class FavoritesScreen extends ConsumerWidget {
                                 ),
                                 itemCount: list.length,
                                 separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
-                                itemBuilder: (_, i) =>
-                                    SalonTile(salon: list[i], onTap: () => context.push('/salon/${list[i].slug}')),
+                                itemBuilder: (context, i) => SalonTile(
+                                  salon: list[i],
+                                  onTap: () => context.push('/salon/${list[i].slug}'),
+                                ).entrance(context, i),
                               ),
-                        loading: () => const GlowLoaderCentered(),
+                        loading: () => const SalonListSkeleton(count: 3),
                         error: (e, _) =>
                             GlowErrorState(message: '$e', onRetry: () => ref.invalidate(myFavoritesProvider)),
                       ),

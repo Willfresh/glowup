@@ -4,15 +4,17 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 
 import '../../core/api/models.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/visuals.dart';
 
 /// Photo de salon ; sans photo, un monogramme serif sur fond café doux
 /// (élégant plutôt qu'une icône grise) — la photo reste le héros dès qu'elle existe.
 class SalonImage extends StatelessWidget {
-  const SalonImage({super.key, required this.name, this.url, this.monogramStyle});
+  const SalonImage({super.key, required this.name, this.url, this.monogramStyle, this.fit = BoxFit.cover});
 
   final String name;
   final String? url;
   final TextStyle? monogramStyle;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +32,9 @@ class SalonImage extends StatelessWidget {
     if (url == null) return fallback;
     return CachedNetworkImage(
       imageUrl: url!,
-      fit: BoxFit.cover,
+      fit: fit,
       fadeInDuration: AppDurations.micro,
-      placeholder: (_, _) => ColoredBox(color: c.primarySoft),
+      placeholder: (_, _) => const GlowSkeleton(radius: BorderRadius.zero), // reflet pendant le téléchargement
       errorWidget: (_, _, _) => fallback,
     );
   }

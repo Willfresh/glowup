@@ -10,6 +10,7 @@ import 'pill_button.dart';
 export 'app_toast.dart';
 export 'floating_nav_bar.dart';
 export 'pill_button.dart';
+export 'visuals.dart';
 
 /// ============================================================
 /// Composants d'interface GlowUp — kit de design.

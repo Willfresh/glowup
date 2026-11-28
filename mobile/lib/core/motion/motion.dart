@@ -24,7 +24,13 @@ class AppDurations {
   static const Duration crossFade = Duration(milliseconds: 900);
   static const Duration kenBurns = Duration(seconds: 9);
   static const Duration heroRotation = Duration(seconds: 5);
-  static const Duration splashHold = Duration(milliseconds: 1400);
+  static const Duration splashHold = Duration(milliseconds: 2200);
+
+  /// Défilement lent des colonnes de photos (onboarding).
+  static const Duration drift = Duration(seconds: 38);
+
+  /// Reflet des squelettes de chargement.
+  static const Duration shimmer = Duration(milliseconds: 1300);
 }
 
 class AppCurves {
@@ -35,6 +41,7 @@ class AppCurves {
   static const Curve page = Curves.easeInOutCubic;
   static const Curve exit = Curves.easeIn;
   static const Curve bounce = Curves.easeOutBack; // tab bar et toast uniquement
+  static const Curve linear = Curves.linear; // défilements continus
 }
 
 class AppHaptics {

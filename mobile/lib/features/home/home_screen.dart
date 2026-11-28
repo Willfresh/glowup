@@ -84,20 +84,29 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             SliverToBoxAdapter(
-              child: categories.when(
-                data: (list) => GlowChipRow(
-                  children: [
-                    for (final cat in list)
-                      GlowChip(
-                        label: cat.name,
-                        icon: categoryIcon(cat.icon),
-                        selected: false,
-                        onTap: () => openExplore(category: cat.slug),
-                      ),
-                  ],
+              child: SizedBox(
+                height: 150,
+                child: categories.when(
+                  data: (list) => ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+                    itemCount: list.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
+                    itemBuilder: (context, i) => CategoryPhotoCard(
+                      label: list[i].name,
+                      asset: GlowImages.category(list[i].slug),
+                      onTap: () => openExplore(category: list[i].slug),
+                    ).entrance(context, i),
+                  ),
+                  loading: () => ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+                    itemCount: 4,
+                    separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
+                    itemBuilder: (_, _) => const GlowSkeleton(width: 120),
+                  ),
+                  error: (_, _) => const SizedBox.shrink(),
                 ),
-                loading: () => const SizedBox(height: 48),
-                error: (_, _) => const SizedBox.shrink(),
               ),
             ),
             ...salons.when(
@@ -111,8 +120,20 @@ class HomeScreen extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
                       itemCount: list.take(5).length,
                       separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.gap),
-                      itemBuilder: (_, i) =>
-                          SalonFeatureCard(salon: list[i], onTap: () => context.push('/salon/${list[i].slug}')),
+                      itemBuilder: (context, i) => SalonFeatureCard(
+                        salon: list[i],
+                        onTap: () => context.push('/salon/${list[i].slug}'),
+                      ).entrance(context, i),
+                    ),
+                  ),
+                ),
+                const _SectionTitle(eyebrow: 'Inspirations', title: "Envie d'un nouveau style ?"),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+                  sliver: SliverToBoxAdapter(
+                    child: PinterestGrid(
+                      items: GlowImages.inspirations.take(8).toList(),
+                      onTap: (it) => openExplore(category: it.category),
                     ),
                   ),
                 ),
@@ -122,13 +143,20 @@ class HomeScreen extends ConsumerWidget {
                   sliver: SliverList.separated(
                     itemCount: list.length,
                     separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
-                    itemBuilder: (_, i) =>
-                        SalonTile(salon: list[i], onTap: () => context.push('/salon/${list[i].slug}')),
+                    itemBuilder: (context, i) => SalonTile(
+                      salon: list[i],
+                      onTap: () => context.push('/salon/${list[i].slug}'),
+                    ).entrance(context, i),
                   ),
                 ),
               ],
               loading: () => [
-                const SliverToBoxAdapter(child: GlowLoaderCentered(padding: EdgeInsets.all(AppSpacing.huge))),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: AppSpacing.xl),
+                    child: SalonListSkeleton(),
+                  ),
+                ),
               ],
               error: (e, _) => [
                 SliverToBoxAdapter(

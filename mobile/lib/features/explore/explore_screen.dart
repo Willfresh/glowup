@@ -87,11 +87,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         ),
                         itemCount: list.length + 1,
                         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
-                        itemBuilder: (_, i) => i == 0
+                        itemBuilder: (context, i) => i == 0
                             ? Text('${list.length} salon${list.length > 1 ? 's' : ''}', style: t.bodySmall)
-                            : SalonTile(salon: list[i - 1], onTap: () => context.push('/salon/${list[i - 1].slug}')),
+                            : SalonTile(
+                                salon: list[i - 1],
+                                onTap: () => context.push('/salon/${list[i - 1].slug}'),
+                              ).entrance(context, i - 1),
                       ),
-                loading: () => const GlowLoaderCentered(),
+                loading: () => const SingleChildScrollView(
+                  padding: EdgeInsets.only(top: AppSpacing.xs),
+                  child: SalonListSkeleton(count: 5),
+                ),
                 error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(salonsProvider(query))),
               ),
             ),

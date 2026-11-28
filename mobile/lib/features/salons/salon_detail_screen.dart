@@ -159,6 +159,12 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                         const SizedBox(height: AppSpacing.md),
                         Text(salon.description!, style: t.bodyMedium?.copyWith(color: c.inkMuted)),
                       ],
+                      if (salon.photos.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xl),
+                        Text('Photos', style: t.headlineSmall),
+                        const SizedBox(height: AppSpacing.sm),
+                        _Gallery(photos: salon.photos, name: s.name),
+                      ],
                       const SizedBox(height: AppSpacing.xl),
                       Text('Prestations', style: t.headlineSmall),
                       const SizedBox(height: AppSpacing.sm),
@@ -524,6 +530,74 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Galerie du salon : bande défilante, plein écran au toucher.
+class _Gallery extends StatelessWidget {
+  const _Gallery({required this.photos, required this.name});
+
+  final List<String> photos;
+  final String name;
+
+  static const _height = 180.0;
+
+  void _open(BuildContext context, int index) {
+    final c = context.colors;
+    showDialog<void>(
+      context: context,
+      barrierColor: c.photoShade.withValues(alpha: .92),
+      builder: (ctx) => Stack(
+        children: [
+          PageView.builder(
+            controller: PageController(initialPage: index),
+            itemCount: photos.length,
+            itemBuilder: (_, i) => InteractiveViewer(
+              child: Center(
+                child: SalonImage(name: name, url: photos[i], fit: BoxFit.contain),
+              ),
+            ),
+          ),
+          Positioned(
+            top: MediaQuery.paddingOf(ctx).top + AppSpacing.sm,
+            right: AppSpacing.screen,
+            child: GlowRoundButton(
+              icon: IconsaxPlusLinear.close_circle,
+              semanticLabel: 'Fermer',
+              onTap: () => Navigator.pop(ctx),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _height,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        itemCount: photos.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
+        itemBuilder: (context, i) => Semantics(
+          button: true,
+          label: 'Photo ${i + 1} sur ${photos.length}',
+          child: GestureDetector(
+            onTap: () => _open(context, i),
+            child: ClipRRect(
+              borderRadius: AppRadius.content,
+              // Largeurs alternées : rythme « mur de photos ».
+              child: SizedBox(
+                width: i.isEven ? 140 : 200,
+                child: SalonImage(name: name, url: photos[i]),
+              ),
+            ),
+          ),
+        ).entrance(context, i),
       ),
     );
   }

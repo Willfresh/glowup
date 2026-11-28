@@ -98,8 +98,8 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ),
-                            for (final b in list) ...[
-                              _ProBookingCard(booking: b, onTap: () => _openActions(b, day)),
+                            for (final (i, b) in list.indexed) ...[
+                              _ProBookingCard(booking: b, onTap: () => _openActions(b, day)).entrance(context, i),
                               const SizedBox(height: AppSpacing.gap),
                             ],
                           ],
