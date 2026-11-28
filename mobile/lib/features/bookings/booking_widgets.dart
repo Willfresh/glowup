@@ -59,21 +59,25 @@ class BookingCard extends StatelessWidget {
               Container(
                 width: 68,
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: booking.isUpcoming ? c.ink : c.bg,
-                  borderRadius: AppRadius.content,
-                ),
+                decoration: BoxDecoration(color: booking.isUpcoming ? c.ink : c.bg, borderRadius: AppRadius.content),
                 child: Column(
                   children: [
-                    Text(DateFormat.MMM('fr').format(local).replaceAll('.', '').toUpperCase(),
-                        style: t.labelSmall?.copyWith(color: booking.isUpcoming ? c.onInk : c.inkMuted)),
-                    Text('${local.day}',
-                        style: t.headlineSmall?.copyWith(
-                          fontFamily: t.bodyMedium?.fontFamily,
-                          fontWeight: FontWeight.w600,
-                          color: booking.isUpcoming ? c.onInk : c.ink,
-                        )),
-                    Text(formatTime(local), style: t.labelMedium?.copyWith(color: booking.isUpcoming ? c.onInk : c.inkMuted)),
+                    Text(
+                      DateFormat.MMM('fr').format(local).replaceAll('.', '').toUpperCase(),
+                      style: t.labelSmall?.copyWith(color: booking.isUpcoming ? c.onInk : c.inkMuted),
+                    ),
+                    Text(
+                      '${local.day}',
+                      style: t.headlineSmall?.copyWith(
+                        fontFamily: t.bodyMedium?.fontFamily,
+                        fontWeight: FontWeight.w600,
+                        color: booking.isUpcoming ? c.onInk : c.ink,
+                      ),
+                    ),
+                    Text(
+                      formatTime(local),
+                      style: t.labelMedium?.copyWith(color: booking.isUpcoming ? c.onInk : c.inkMuted),
+                    ),
                   ],
                 ),
               ),
@@ -116,15 +120,17 @@ class BookingSummaryCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
 
     Widget line(String label, String value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-          child: Row(
-            children: [
-              Text(label, style: t.bodyMedium?.copyWith(color: c.inkMuted)),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(value, style: t.bodyMedium, textAlign: TextAlign.end)),
-            ],
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+      child: Row(
+        children: [
+          Text(label, style: t.bodyMedium?.copyWith(color: c.inkMuted)),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(value, style: t.bodyMedium, textAlign: TextAlign.end),
           ),
-        );
+        ],
+      ),
+    );
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),

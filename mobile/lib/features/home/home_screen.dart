@@ -111,10 +111,8 @@ class HomeScreen extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
                       itemCount: list.take(5).length,
                       separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.gap),
-                      itemBuilder: (_, i) => SalonFeatureCard(
-                        salon: list[i],
-                        onTap: () => context.push('/salon/${list[i].slug}'),
-                      ),
+                      itemBuilder: (_, i) =>
+                          SalonFeatureCard(salon: list[i], onTap: () => context.push('/salon/${list[i].slug}')),
                     ),
                   ),
                 ),
@@ -124,14 +122,14 @@ class HomeScreen extends ConsumerWidget {
                   sliver: SliverList.separated(
                     itemCount: list.length,
                     separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
-                    itemBuilder: (_, i) => SalonTile(
-                      salon: list[i],
-                      onTap: () => context.push('/salon/${list[i].slug}'),
-                    ),
+                    itemBuilder: (_, i) =>
+                        SalonTile(salon: list[i], onTap: () => context.push('/salon/${list[i].slug}')),
                   ),
                 ),
               ],
-              loading: () => [const SliverToBoxAdapter(child: GlowLoaderCentered(padding: EdgeInsets.all(AppSpacing.huge)))],
+              loading: () => [
+                const SliverToBoxAdapter(child: GlowLoaderCentered(padding: EdgeInsets.all(AppSpacing.huge))),
+              ],
               error: (e, _) => [
                 SliverToBoxAdapter(
                   child: GlowErrorState(message: '$e', onRetry: () => ref.invalidate(salonsProvider(_featured))),

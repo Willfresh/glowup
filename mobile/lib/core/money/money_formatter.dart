@@ -17,13 +17,11 @@ class _Currency {
 ///
 /// Ajouter une devise = ajouter une ligne dans `_currencies`.
 class MoneyFormatter {
-  MoneyFormatter({
-    String currencyCode = AppConfig.currencyCode,
-    String locale = AppConfig.locale,
-  })  : currencyCode = currencyCode.toUpperCase(),
-        _currency = _currencies[currencyCode.toUpperCase()] ??
-            _Currency(currencyCode.toUpperCase(), 2, symbolAfter: true),
-        _locale = locale;
+  MoneyFormatter({String currencyCode = AppConfig.currencyCode, String locale = AppConfig.locale})
+    : currencyCode = currencyCode.toUpperCase(),
+      _currency =
+          _currencies[currencyCode.toUpperCase()] ?? _Currency(currencyCode.toUpperCase(), 2, symbolAfter: true),
+      _locale = locale;
 
   final String currencyCode;
   final _Currency _currency;
@@ -62,9 +60,7 @@ class MoneyFormatter {
       locale: _locale,
       symbol: _currency.symbol,
       decimalDigits: decimals,
-      customPattern: decimals > 0
-          ? pattern.replaceFirst('#,##0', '#,##0.${'0' * decimals}')
-          : pattern,
+      customPattern: decimals > 0 ? pattern.replaceFirst('#,##0', '#,##0.${'0' * decimals}') : pattern,
     );
     final text = formatter.format(value);
     return negative ? '−$text' : text;
@@ -74,8 +70,6 @@ class MoneyFormatter {
   String compact(int minor) {
     final value = minor / math.pow(10, decimals);
     final n = NumberFormat.compact(locale: _locale).format(value);
-    return _currency.symbolAfter
-        ? '$n ${_currency.symbol}'
-        : '${_currency.symbol}$n';
+    return _currency.symbolAfter ? '$n ${_currency.symbol}' : '${_currency.symbol}$n';
   }
 }

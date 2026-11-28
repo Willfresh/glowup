@@ -18,13 +18,13 @@ class AppUser {
   String get firstName => name.split(' ').first;
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
-        id: _int(j['id']),
-        name: '${j['name'] ?? ''}',
-        email: j['email'] as String?,
-        phone: j['phone'] as String?,
-        role: '${j['role'] ?? 'client'}',
-        photo: j['photo'] as String?,
-      );
+    id: _int(j['id']),
+    name: '${j['name'] ?? ''}',
+    email: j['email'] as String?,
+    phone: j['phone'] as String?,
+    role: '${j['role'] ?? 'client'}',
+    photo: j['photo'] as String?,
+  );
 }
 
 class Category {
@@ -68,28 +68,28 @@ class SalonSummary {
 
   /// « Institut », « Barbier »… pour les eyebrows.
   String get typeLabel => switch (type) {
-        'coiffure' => 'Coiffure',
-        'institut' => 'Institut',
-        'barbier' => 'Barbier',
-        'independant' => 'Indépendant',
-        _ => type,
-      };
+    'coiffure' => 'Coiffure',
+    'institut' => 'Institut',
+    'barbier' => 'Barbier',
+    'independant' => 'Indépendant',
+    _ => type,
+  };
 
   String get place => [if (district != null && district!.isNotEmpty) district, city].join(', ');
 
   factory SalonSummary.fromJson(Map<String, dynamic> j) => SalonSummary(
-        id: _int(j['id']),
-        slug: '${j['slug']}',
-        name: '${j['name']}',
-        type: '${j['type']}',
-        city: '${j['city'] ?? ''}',
-        district: j['district'] as String?,
-        cover: j['cover'] as String?,
-        ratingAvg: _double(j['rating_avg']),
-        ratingCount: _int(j['rating_count']),
-        priceFrom: j['price_from'] == null ? null : _int(j['price_from']),
-        distanceKm: j['distance_km'] == null ? null : _double(j['distance_km']),
-      );
+    id: _int(j['id']),
+    slug: '${j['slug']}',
+    name: '${j['name']}',
+    type: '${j['type']}',
+    city: '${j['city'] ?? ''}',
+    district: j['district'] as String?,
+    cover: j['cover'] as String?,
+    ratingAvg: _double(j['rating_avg']),
+    ratingCount: _int(j['rating_count']),
+    priceFrom: j['price_from'] == null ? null : _int(j['price_from']),
+    distanceKm: j['distance_km'] == null ? null : _double(j['distance_km']),
+  );
 }
 
 class ServiceItem {
@@ -118,13 +118,13 @@ class ServiceItem {
   }
 
   factory ServiceItem.fromJson(Map<String, dynamic> j) => ServiceItem(
-        id: _int(j['id']),
-        name: '${j['name']}',
-        description: j['description'] as String?,
-        price: _int(j['price']),
-        durationMin: _int(j['duration_min']),
-        categoryName: (j['category'] as Map?)?['name'] as String?,
-      );
+    id: _int(j['id']),
+    name: '${j['name']}',
+    description: j['description'] as String?,
+    price: _int(j['price']),
+    durationMin: _int(j['duration_min']),
+    categoryName: (j['category'] as Map?)?['name'] as String?,
+  );
 }
 
 class OpeningHours {
@@ -147,11 +147,11 @@ class ReviewItem {
   final String? author;
 
   factory ReviewItem.fromJson(Map<String, dynamic> j) => ReviewItem(
-        id: _int(j['id']),
-        rating: _int(j['rating']),
-        comment: j['comment'] as String?,
-        author: j['author'] as String?,
-      );
+    id: _int(j['id']),
+    rating: _int(j['rating']),
+    comment: j['comment'] as String?,
+    author: j['author'] as String?,
+  );
 }
 
 class SalonDetail {
@@ -178,16 +178,18 @@ class SalonDetail {
   final List<ReviewItem> reviews;
 
   factory SalonDetail.fromJson(Map<String, dynamic> j) => SalonDetail(
-        summary: SalonSummary.fromJson(j),
-        isFavorite: j['is_favorite'] == true,
-        description: j['description'] as String?,
-        phone: j['phone'] as String?,
-        address: j['address'] as String?,
-        photos: [for (final p in (j['photos'] as List? ?? const [])) '$p'],
-        hours: [for (final h in (j['opening_hours'] as List? ?? const [])) OpeningHours.fromJson(h as Map<String, dynamic>)],
-        services: [for (final s in (j['services'] as List? ?? const [])) ServiceItem.fromJson(s as Map<String, dynamic>)],
-        reviews: [for (final r in (j['reviews'] as List? ?? const [])) ReviewItem.fromJson(r as Map<String, dynamic>)],
-      );
+    summary: SalonSummary.fromJson(j),
+    isFavorite: j['is_favorite'] == true,
+    description: j['description'] as String?,
+    phone: j['phone'] as String?,
+    address: j['address'] as String?,
+    photos: [for (final p in (j['photos'] as List? ?? const [])) '$p'],
+    hours: [
+      for (final h in (j['opening_hours'] as List? ?? const [])) OpeningHours.fromJson(h as Map<String, dynamic>),
+    ],
+    services: [for (final s in (j['services'] as List? ?? const [])) ServiceItem.fromJson(s as Map<String, dynamic>)],
+    reviews: [for (final r in (j['reviews'] as List? ?? const [])) ReviewItem.fromJson(r as Map<String, dynamic>)],
+  );
 }
 
 class PaymentInfo {
@@ -208,13 +210,13 @@ class PaymentInfo {
   final bool isDemo;
 
   factory PaymentInfo.fromJson(Map<String, dynamic> j) => PaymentInfo(
-        id: _int(j['id']),
-        status: '${j['status']}',
-        amount: _int(j['amount']),
-        method: j['method'] as String?,
-        instructions: j['instructions'] as String?,
-        isDemo: j['is_demo'] == true,
-      );
+    id: _int(j['id']),
+    status: '${j['status']}',
+    amount: _int(j['amount']),
+    method: j['method'] as String?,
+    instructions: j['instructions'] as String?,
+    isDemo: j['is_demo'] == true,
+  );
 }
 
 class Booking {
@@ -260,14 +262,14 @@ class Booking {
 
   /// Libellé client du statut.
   String get statusLabel => switch (status) {
-        'pending_payment' => 'À payer',
-        'confirmed' => 'Confirmé',
-        'completed' => 'Terminé',
-        'cancelled' => 'Annulé',
-        'no_show' => 'Absent',
-        'expired' => 'Expiré',
-        _ => status,
-      };
+    'pending_payment' => 'À payer',
+    'confirmed' => 'Confirmé',
+    'completed' => 'Terminé',
+    'cancelled' => 'Annulé',
+    'no_show' => 'Absent',
+    'expired' => 'Expiré',
+    _ => status,
+  };
 
   factory Booking.fromJson(Map<String, dynamic> j) {
     final salon = (j['salon'] as Map?)?.cast<String, dynamic>() ?? const {};

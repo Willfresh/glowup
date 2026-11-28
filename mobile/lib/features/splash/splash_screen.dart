@@ -26,7 +26,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       ref.read(authProvider.future).catchError((_) => null),
       Future<void>.delayed(AppDurations.splashHold),
     ]);
-    if (mounted) context.go('/home');
+    if (mounted) context.go(homeFor(ref.read(authProvider).valueOrNull));
   }
 
   @override
@@ -50,6 +50,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           .scaleXY(begin: .96, end: 1, duration: AppDurations.slow, curve: AppCurves.enter);
     }
 
-    return Scaffold(backgroundColor: c.primary, body: Center(child: content));
+    return Scaffold(
+      backgroundColor: c.primary,
+      body: Center(child: content),
+    );
   }
 }

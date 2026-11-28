@@ -172,3 +172,40 @@ Chaque écran capturé en clair et en sombre (émulateur + navigateur) avant d'�
 - **Écart assumé au kit** : une couleur **secondaire décorative** rose poudré (≈ `#D9A99B`), jamais pour une action (boutons, navigation, texte). Usages : favoris, étoiles, badges promo/nouveau, catégorie soins, touches d'illustration.
 - Ton : chaleureux, haut de gamme, neutre homme/femme. Photos des salons en héros.
 - Devise XOF, locale `fr_TG`, Poppins embarquée.
+
+---
+
+## 9. Module « Espace salon » (28/11)
+
+### Besoins couverts
+- Compte pro sans salon → **création du salon** (statut `pending`, invisible jusqu'à validation admin).
+- **Fiche** : nom, type, description, téléphone, ville, quartier, adresse, position, nombre de postes, photo de couverture + galerie.
+- **Prestations** : ajouter, modifier (prix, durée, catégorie), masquer/réactiver, supprimer.
+- **Horaires** : une plage par jour de la semaine (pas de pause déjeuner au MVP), **fermetures** exceptionnelles.
+- **Agenda** : RDV par période, avec nom et téléphone du client ; marquer **terminé**, **absent**, ou **annuler** (remboursement dû si payé).
+- **Revenus** : RDV du jour, CA de la semaine et du mois, prestations les plus demandées, note.
+
+### API (`/api/v1/pro/*`, rôle `salon` + compte actif)
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET/POST/PATCH | `pro/salon` | lire / créer / modifier mon salon |
+| POST/DELETE | `pro/salon/cover`, `pro/salon/photos`, `pro/salon/photos/{id}` | images |
+| GET/POST/PATCH/DELETE | `pro/services[/{id}]` | prestations |
+| PUT | `pro/hours` | remplace la semaine entière |
+| POST/DELETE | `pro/closures[/{id}]` | fermetures |
+| GET | `pro/bookings?from&to` | agenda |
+| POST | `pro/bookings/{ref}/complete\|no-show\|cancel` | suivi |
+| GET | `pro/stats` | revenus |
+
+### Risques propres au module
+| # | Risque | Parade (testée) |
+|---|---|---|
+| S1 | Un salon lit/modifie les données d'un autre (IDOR) | Tout passe par `$user->salon` ; 404 sinon |
+| S2 | Un salon s'auto-valide ou truque sa note | `status`, `rating_*` non assignables ; ignorés si envoyés |
+| S3 | Fermeture posée sur un jour avec des RDV confirmés | Refus 409 tant que les RDV ne sont pas annulés |
+| S4 | Changement de prix rétroactif | Prix figé dans `bookings.price` |
+| S5 | Supprimer une prestation déjà réservée | Refus 409 → la masquer à la place |
+| S6 | « Terminé » avant l'heure (ouvre l'avis, R5) | Refus si le RDV n'a pas commencé |
+| S7 | Un client ou un compte suspendu appelle `/pro` | 403 |
+| S8 | Upload malveillant ou énorme | Images uniquement (jpg/png/webp), 5 Mo max, nom généré ; compressées par l'app avant envoi |
+| S9 | Téléphone client exposé | Visible uniquement dans l'agenda du salon concerné |

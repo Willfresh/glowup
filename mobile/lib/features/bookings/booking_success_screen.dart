@@ -29,7 +29,10 @@ class BookingSuccessScreen extends ConsumerWidget {
       child: Icon(IconsaxPlusBold.tick_circle, size: 56, color: c.success),
     );
     if (animate) {
-      check = check.animate().scaleXY(begin: .6, end: 1, duration: AppDurations.enter, curve: AppCurves.bounce).fadeIn();
+      check = check
+          .animate()
+          .scaleXY(begin: .6, end: 1, duration: AppDurations.enter, curve: AppCurves.bounce)
+          .fadeIn();
     }
 
     return Scaffold(
@@ -53,7 +56,11 @@ class BookingSuccessScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xl),
               PillButton(label: 'Voir mes rendez-vous', onPressed: () => context.go('/bookings')),
               const SizedBox(height: AppSpacing.sm),
-              PillButton(label: 'Retour à l\'accueil', style: PillButtonStyle.secondary, onPressed: () => context.go('/home')),
+              PillButton(
+                label: 'Retour à l\'accueil',
+                style: PillButtonStyle.secondary,
+                onPressed: () => context.go('/home'),
+              ),
             ],
           ),
           loading: () => const GlowLoaderCentered(),
@@ -64,5 +71,6 @@ class BookingSuccessScreen extends ConsumerWidget {
   }
 }
 
-final _bookingProvider = FutureProvider.autoDispose.family((ref, String reference) =>
-    ref.read(bookingRepositoryProvider).get(reference));
+final _bookingProvider = FutureProvider.autoDispose.family(
+  (ref, String reference) => ref.read(bookingRepositoryProvider).get(reference),
+);

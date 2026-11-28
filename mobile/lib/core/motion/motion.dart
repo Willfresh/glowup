@@ -47,10 +47,7 @@ class AppHaptics {
 /// Anime une liste de widgets en cascade (fondu + glissement vertical).
 /// Au-delà de 8 éléments, le décalage cesse d'augmenter.
 extension CascadeX on List<Widget> {
-  List<Widget> cascade({
-    Duration step = AppDurations.stagger,
-    double slide = .08,
-  }) {
+  List<Widget> cascade({Duration step = AppDurations.stagger, double slide = .08}) {
     return [
       for (var i = 0; i < length; i++)
         this[i]

@@ -48,7 +48,10 @@ class ProfileScreen extends ConsumerWidget {
                             if (user.isSalon) ...[
                               const SizedBox(height: AppSpacing.xs),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: AppSpacing.xxs,
+                                ),
                                 decoration: BoxDecoration(color: c.decorSoft, borderRadius: AppRadius.pill),
                                 child: Text('Compte professionnel', style: t.labelMedium),
                               ),
@@ -58,6 +61,15 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+            if (user != null && user.isSalon)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, 0),
+                child: PillButton(
+                  label: 'Mon espace salon',
+                  trailing: IconsaxPlusLinear.shop,
+                  onPressed: () => context.go('/pro/agenda'),
                 ),
               ),
             Padding(

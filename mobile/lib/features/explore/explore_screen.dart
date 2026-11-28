@@ -79,7 +79,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         subtitle: 'Essayez un autre mot ou une autre catégorie.',
                       )
                     : ListView.separated(
-                        padding: EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, glowNavClearance(context)),
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.screen,
+                          AppSpacing.xs,
+                          AppSpacing.screen,
+                          glowNavClearance(context),
+                        ),
                         itemCount: list.length + 1,
                         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
                         itemBuilder: (_, i) => i == 0

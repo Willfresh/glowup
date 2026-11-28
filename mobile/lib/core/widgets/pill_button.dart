@@ -64,10 +64,7 @@ class _PillButtonState extends State<PillButton> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    widget.label,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg),
-                  ),
+                  Text(widget.label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg)),
                   if (widget.trailing != null) ...[
                     const SizedBox(width: AppSpacing.xs),
                     Icon(widget.trailing, size: 18, color: fg),

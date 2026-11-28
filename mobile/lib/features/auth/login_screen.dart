@@ -40,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       await ref.read(authProvider.notifier).login(_login.text, _password.text);
-      if (mounted) context.go(widget.from ?? '/home');
+      if (mounted) context.go(widget.from ?? homeFor(ref.read(authProvider).valueOrNull));
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _errors = e.fieldErrors);
@@ -69,14 +69,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   semanticLabel: 'Retour',
                   onTap: () => context.canPop() ? context.pop() : context.go('/home'),
                 ),
-                Expanded(child: Center(child: Text(AppConfig.appName, style: t.headlineSmall))),
+                Expanded(
+                  child: Center(child: Text(AppConfig.appName, style: t.headlineSmall)),
+                ),
                 const SizedBox(width: 42),
               ],
             ),
             const SizedBox(height: AppSpacing.huge),
             Text('Bon retour', style: t.displayMedium),
             const SizedBox(height: AppSpacing.xs),
-            Text('Connectez-vous pour réserver et retrouver vos rendez-vous.', style: t.bodyMedium?.copyWith(color: c.inkMuted)),
+            Text(
+              'Connectez-vous pour réserver et retrouver vos rendez-vous.',
+              style: t.bodyMedium?.copyWith(color: c.inkMuted),
+            ),
             const SizedBox(height: AppSpacing.xxl),
             TextField(
               controller: _login,

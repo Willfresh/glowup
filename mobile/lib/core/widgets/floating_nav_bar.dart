@@ -6,13 +6,7 @@ import '../theme/tokens.dart';
 
 /// Tab bar flottante : pilule `ink`, cercle `surface` qui glisse entre les icônes.
 class FloatingNavBar extends StatelessWidget {
-  const FloatingNavBar({
-    super.key,
-    required this.icons,
-    required this.index,
-    required this.onChanged,
-    this.labels,
-  });
+  const FloatingNavBar({super.key, required this.icons, required this.index, required this.onChanged, this.labels});
 
   final List<IconData> icons;
   final int index;
@@ -31,19 +25,10 @@ class FloatingNavBar extends StatelessWidget {
     final animate = !reduceMotion(context);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        0,
-        AppSpacing.md,
-        bottomInset + AppSpacing.sm,
-      ),
+      padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, bottomInset + AppSpacing.sm),
       child: Container(
         height: height,
-        decoration: BoxDecoration(
-          color: c.ink,
-          borderRadius: AppRadius.pill,
-          boxShadow: AppShadows.soft(c),
-        ),
+        decoration: BoxDecoration(color: c.ink, borderRadius: AppRadius.pill, boxShadow: AppShadows.soft(c)),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final itemWidth = constraints.maxWidth / icons.length;
@@ -57,10 +42,7 @@ class FloatingNavBar extends StatelessWidget {
                   width: _circle,
                   height: _circle,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.surface,
-                      shape: BoxShape.circle,
-                    ),
+                    decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
                   ),
                 ),
                 Row(

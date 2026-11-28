@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\PaymentWebhookController;
+use App\Http\Controllers\Api\Pro;
+use App\Http\Middleware\EnsureProAccount;
 use App\Http\Controllers\Api\SalonController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +41,34 @@ Route::prefix('v1')->group(function () {
         Route::get('bookings/{reference}', [BookingController::class, 'show']);
         Route::post('bookings/{reference}/cancel', [BookingController::class, 'cancel']);
         Route::post('bookings/{reference}/pay', [BookingController::class, 'pay'])->middleware('throttle:10,1');
+
+        // Espace salon (compte pro actif ; tout est limité à SON salon).
+        Route::prefix('pro')->middleware(EnsureProAccount::class)->group(function () {
+            Route::get('salon', [Pro\SalonController::class, 'show']);
+            Route::post('salon', [Pro\SalonController::class, 'store']);
+            Route::patch('salon', [Pro\SalonController::class, 'update']);
+            Route::middleware('throttle:30,1')->group(function () {
+                Route::post('salon/cover', [Pro\SalonController::class, 'cover']);
+                Route::post('salon/photos', [Pro\SalonController::class, 'addPhoto']);
+            });
+            Route::delete('salon/photos/{photo}', [Pro\SalonController::class, 'deletePhoto'])->whereNumber('photo');
+
+            Route::get('services', [Pro\ServiceController::class, 'index']);
+            Route::post('services', [Pro\ServiceController::class, 'store']);
+            Route::patch('services/{service}', [Pro\ServiceController::class, 'update'])->whereNumber('service');
+            Route::delete('services/{service}', [Pro\ServiceController::class, 'destroy'])->whereNumber('service');
+
+            Route::put('hours', [Pro\ScheduleController::class, 'hours']);
+            Route::post('closures', [Pro\ScheduleController::class, 'addClosure']);
+            Route::delete('closures/{closure}', [Pro\ScheduleController::class, 'deleteClosure'])->whereNumber('closure');
+
+            Route::get('bookings', [Pro\AgendaController::class, 'index']);
+            Route::post('bookings/{reference}/complete', [Pro\AgendaController::class, 'complete']);
+            Route::post('bookings/{reference}/no-show', [Pro\AgendaController::class, 'noShow']);
+            Route::post('bookings/{reference}/cancel', [Pro\AgendaController::class, 'cancel']);
+
+            Route::get('stats', Pro\StatsController::class);
+        });
 
         // Démo uniquement : simuler la réponse du prestataire (passerelle « fake »).
         if (config('glowup.payment_driver') === 'fake' && ! app()->isProduction()) {

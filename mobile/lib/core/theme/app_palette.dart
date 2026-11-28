@@ -44,18 +44,11 @@ class AppPalette {
     final line = dark
         ? tone(.10, .18)
         : lightBackground == null
-            ? tone(.10, .89)
-            : HSLColor.fromColor(lightBackground)
-                .withLightness(
-                    (HSLColor.fromColor(lightBackground).lightness - .08)
-                        .clamp(0.0, 1.0))
-                .toColor();
-    final inkMuted = _ensureContrast(
-      dark ? tone(.07, .65) : tone(.07, .50),
-      bg,
-      4.5,
-      darken: !dark,
-    );
+        ? tone(.10, .89)
+        : HSLColor.fromColor(
+            lightBackground,
+          ).withLightness((HSLColor.fromColor(lightBackground).lightness - .08).clamp(0.0, 1.0)).toColor();
+    final inkMuted = _ensureContrast(dark ? tone(.07, .65) : tone(.07, .50), bg, 4.5, darken: !dark);
 
     // Accent : la couleur de l'utilisateur, ajustée pour rester lisible sur `bg`.
     final primary = _ensureContrast(
@@ -64,25 +57,16 @@ class AppPalette {
       4.5,
       darken: !dark,
     );
-    final primarySoft = dark
-        ? tone(math.min(h.saturation * .5, .5), .18)
-        : tone(math.min(h.saturation * .5, .6), .93);
+    final primarySoft = dark ? tone(math.min(h.saturation * .5, .5), .18) : tone(math.min(h.saturation * .5, .6), .93);
 
     // Texte sur l'accent : blanc ou neutre foncé selon le meilleur contraste.
     final darkText = tone(.12, .06);
     const white = Color(0xFFFFFFFF);
-    final onPrimary =
-        contrastRatio(white, primary) >= contrastRatio(darkText, primary)
-            ? white
-            : darkText;
+    final onPrimary = contrastRatio(white, primary) >= contrastRatio(darkText, primary) ? white : darkText;
 
     // Couleurs sémantiques : teintes fixes, indépendantes de la couleur principale.
-    Color semantic(double semanticHue) => _ensureContrast(
-          HSLColor.fromAHSL(1, semanticHue, .55, dark ? .62 : .38).toColor(),
-          bg,
-          4.5,
-          darken: !dark,
-        );
+    Color semantic(double semanticHue) =>
+        _ensureContrast(HSLColor.fromAHSL(1, semanticHue, .55, dark ? .62 : .38).toColor(), bg, 4.5, darken: !dark);
 
     // Décor (rose poudré GlowUp) : par défaut, la couleur principale adoucie.
     final decorBase = decor ?? seed;
@@ -118,12 +102,7 @@ class AppPalette {
   static double _wrapHue(double h) => ((h % 360) + 360) % 360;
 
   /// Modifie la luminosité par pas de 1 % jusqu'à atteindre le contraste voulu.
-  static Color _ensureContrast(
-    Color color,
-    Color background,
-    double minRatio, {
-    required bool darken,
-  }) {
+  static Color _ensureContrast(Color color, Color background, double minRatio, {required bool darken}) {
     var hsl = HSLColor.fromColor(color);
     for (var i = 0; i < 100; i++) {
       if (contrastRatio(hsl.toColor(), background) >= minRatio) break;

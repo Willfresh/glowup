@@ -22,8 +22,7 @@ enum GlowSnackType { success, error, info }
 /// Notification flottante : délègue à `AppToast` (capsule `ink` sous le
 /// notch, superposée à tout écran, ne bloque pas les taps).
 class GlowSnack {
-  static void show(BuildContext context, String message,
-      {GlowSnackType type = GlowSnackType.info}) {
+  static void show(BuildContext context, String message, {GlowSnackType type = GlowSnackType.info}) {
     final icon = switch (type) {
       GlowSnackType.success => IconsaxPlusBold.tick_circle,
       GlowSnackType.error => IconsaxPlusBold.danger,
@@ -32,10 +31,8 @@ class GlowSnack {
     AppToast.show(context, title: message, icon: icon);
   }
 
-  static void success(BuildContext c, String m) =>
-      show(c, m, type: GlowSnackType.success);
-  static void error(BuildContext c, String m) =>
-      show(c, m, type: GlowSnackType.error);
+  static void success(BuildContext c, String m) => show(c, m, type: GlowSnackType.success);
+  static void error(BuildContext c, String m) => show(c, m, type: GlowSnackType.error);
 }
 
 /// Libellé posé au-dessus d'un champ.
@@ -47,8 +44,7 @@ class GlowFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-          left: AppSpacing.xxs, bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(left: AppSpacing.xxs, bottom: AppSpacing.xs),
       child: Text(text, style: Theme.of(context).textTheme.labelLarge),
     );
   }
@@ -83,11 +79,7 @@ class GlowRoundButton extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          color: c.surface,
-          shape: BoxShape.circle,
-          boxShadow: AppShadows.soft(c),
-        ),
+        decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle, boxShadow: AppShadows.soft(c)),
         child: Material(
           color: Colors.transparent,
           shape: const CircleBorder(),
@@ -105,13 +97,7 @@ class GlowRoundButton extends StatelessWidget {
 
 /// Bouton rond historique (sur photo comme sur fond) → `GlowRoundButton`.
 class GlowGlassCircleButton extends StatelessWidget {
-  const GlowGlassCircleButton({
-    super.key,
-    required this.icon,
-    required this.onTap,
-    this.size = 42,
-    this.iconColor,
-  });
+  const GlowGlassCircleButton({super.key, required this.icon, required this.onTap, this.size = 42, this.iconColor});
 
   final IconData icon;
   final VoidCallback onTap;
@@ -119,8 +105,7 @@ class GlowGlassCircleButton extends StatelessWidget {
   final Color? iconColor;
 
   @override
-  Widget build(BuildContext context) => GlowRoundButton(
-      icon: icon, onTap: onTap, size: size, iconColor: iconColor);
+  Widget build(BuildContext context) => GlowRoundButton(icon: icon, onTap: onTap, size: size, iconColor: iconColor);
 }
 
 /// En-tête d'écran du kit : eyebrow en capitales espacées + titre à gauche,
@@ -133,8 +118,7 @@ class GlowScreenHeader extends StatelessWidget {
     this.subtitle,
     this.actions = const [],
     this.showBack,
-    this.padding = const EdgeInsets.fromLTRB(
-        AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.md),
+    this.padding = const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.md),
   });
 
   final String title;
@@ -166,24 +150,19 @@ class GlowScreenHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (eyebrow != null)
-                  Text(eyebrow!.toUpperCase(), style: t.labelSmall),
+                if (eyebrow != null) Text(eyebrow!.toUpperCase(), style: t.labelSmall),
                 if (eyebrow != null) const SizedBox(height: AppSpacing.xxs),
-                Text(title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: canPop ? t.headlineSmall : t.headlineMedium),
-                if (subtitle != null) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(subtitle!, style: t.bodySmall),
-                ],
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: canPop ? t.headlineSmall : t.headlineMedium,
+                ),
+                if (subtitle != null) ...[const SizedBox(height: AppSpacing.xxs), Text(subtitle!, style: t.bodySmall)],
               ],
             ),
           ),
-          for (var i = 0; i < actions.length; i++) ...[
-            const SizedBox(width: AppSpacing.xs),
-            actions[i],
-          ],
+          for (var i = 0; i < actions.length; i++) ...[const SizedBox(width: AppSpacing.xs), actions[i]],
         ],
       ),
     );
@@ -192,20 +171,14 @@ class GlowScreenHeader extends StatelessWidget {
 
 /// AppBar historique, redessinée façon kit (retour rond + titre).
 class GlowAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const GlowAppBar({
-    super.key,
-    required this.title,
-    this.actions,
-    this.bottom,
-  });
+  const GlowAppBar({super.key, required this.title, this.actions, this.bottom});
 
   final String title;
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
 
   @override
-  Size get preferredSize =>
-      Size.fromHeight(64 + (bottom?.preferredSize.height ?? 0));
+  Size get preferredSize => Size.fromHeight(64 + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
@@ -229,12 +202,12 @@ class GlowAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             )
           : null,
-      title: Text(title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              )),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
       actions: [
         ...?actions,
         const SizedBox(width: AppSpacing.sm),
@@ -293,10 +266,12 @@ class GlowSearchField extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text(hint,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.bodyMedium?.copyWith(color: c.inkMuted)),
+                      child: Text(
+                        hint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.bodyMedium?.copyWith(color: c.inkMuted),
+                      ),
                     ),
                   )
                 : TextField(
@@ -328,14 +303,7 @@ class GlowSearchField extends StatelessWidget {
 /// Pastille de filtre (kit) : active = `ink`/`onInk`, inactive =
 /// `surface` + bordure `line`. [accent] conservé pour compatibilité (ignoré).
 class GlowChip extends StatelessWidget {
-  const GlowChip({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.accent,
-    this.icon,
-  });
+  const GlowChip({super.key, required this.label, required this.selected, required this.onTap, this.accent, this.icon});
 
   final String label;
   final bool selected;
@@ -368,20 +336,14 @@ class GlowChip extends StatelessWidget {
             },
             child: Padding(
               padding: EdgeInsets.symmetric(
-                  horizontal: icon != null ? AppSpacing.sm : AppSpacing.md,
-                  vertical: AppSpacing.xs + 2),
+                horizontal: icon != null ? AppSpacing.sm : AppSpacing.md,
+                vertical: AppSpacing.xs + 2,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 16, color: fg),
-                    const SizedBox(width: AppSpacing.xs - 2),
-                  ],
-                  Text(label,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelLarge
-                          ?.copyWith(color: fg)),
+                  if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: AppSpacing.xs - 2)],
+                  Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg)),
                 ],
               ),
             ),
@@ -421,66 +383,66 @@ class GlowSegmentedTabs extends StatelessWidget {
         borderRadius: AppRadius.pill,
         border: Border.all(color: c.line),
       ),
-      child: LayoutBuilder(builder: (context, box) {
-        final w = box.maxWidth / tabs.length;
-        return Stack(
-          children: [
-            AnimatedPositioned(
-              duration: animate ? AppDurations.nav : Duration.zero,
-              curve: AppCurves.bounce,
-              left: selected * w,
-              top: 0,
-              bottom: 0,
-              width: w,
-              child: DecoratedBox(
-                decoration:
-                    BoxDecoration(color: c.ink, borderRadius: AppRadius.pill),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth / tabs.length;
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: animate ? AppDurations.nav : Duration.zero,
+                curve: AppCurves.bounce,
+                left: selected * w,
+                top: 0,
+                bottom: 0,
+                width: w,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: c.ink, borderRadius: AppRadius.pill),
+                ),
               ),
-            ),
-            Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++)
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: i == selected,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (i == selected) return;
-                          AppHaptics.select();
-                          onChanged(i);
-                        },
-                        child: Center(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(i == selected ? tabs[i].$2 : tabs[i].$1,
+              Row(
+                children: [
+                  for (var i = 0; i < tabs.length; i++)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: i == selected,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            if (i == selected) return;
+                            AppHaptics.select();
+                            onChanged(i);
+                          },
+                          child: Center(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  i == selected ? tabs[i].$2 : tabs[i].$1,
                                   size: 16,
-                                  color: i == selected ? c.onInk : c.inkMuted),
-                              const SizedBox(width: AppSpacing.xs - 2),
-                              Flexible(
-                                child: Text(
-                                  tabs[i].$3,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: t.labelLarge?.copyWith(
-                                      color: i == selected
-                                          ? c.onInk
-                                          : c.inkMuted),
+                                  color: i == selected ? c.onInk : c.inkMuted,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: AppSpacing.xs - 2),
+                                Flexible(
+                                  child: Text(
+                                    tabs[i].$3,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.labelLarge?.copyWith(color: i == selected ? c.onInk : c.inkMuted),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ],
-        );
-      }),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -497,10 +459,8 @@ class GlowLoader extends StatefulWidget {
   State<GlowLoader> createState() => _GlowLoaderState();
 }
 
-class _GlowLoaderState extends State<GlowLoader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: AppDurations.loader)..repeat();
+class _GlowLoaderState extends State<GlowLoader> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: AppDurations.loader)..repeat();
 
   @override
   void dispose() {
@@ -520,21 +480,23 @@ class _GlowLoaderState extends State<GlowLoader>
           children: [
             for (var i = 0; i < 3; i++) ...[
               if (i > 0) SizedBox(width: widget.size * .6),
-              Builder(builder: (_) {
-                final t = (_c.value - i * .18) % 1.0;
-                final k = (1 - (2 * t - 1).abs()).clamp(0.0, 1.0);
-                return Transform.scale(
-                  scale: .6 + .4 * k,
-                  child: Container(
-                    width: widget.size,
-                    height: widget.size,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: .3 + .7 * k),
-                      shape: BoxShape.circle,
+              Builder(
+                builder: (_) {
+                  final t = (_c.value - i * .18) % 1.0;
+                  final k = (1 - (2 * t - 1).abs()).clamp(0.0, 1.0);
+                  return Transform.scale(
+                    scale: .6 + .4 * k,
+                    child: Container(
+                      width: widget.size,
+                      height: widget.size,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: .3 + .7 * k),
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                },
+              ),
             ],
           ],
         ),
@@ -572,10 +534,9 @@ class GlowBadge extends StatelessWidget {
             ),
             child: Text(
               count > 9 ? '9+' : '$count',
-              style: Theme.of(context)
-                  .textTheme
-                  .labelSmall
-                  ?.copyWith(color: c.onPrimary, letterSpacing: 0, height: 1.1),
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: c.onPrimary, letterSpacing: 0, height: 1.1),
             ),
           ),
         ),
@@ -620,15 +581,15 @@ class GlowEmptyState extends StatelessWidget {
               width: 72,
               height: 72,
               alignment: Alignment.center,
-              decoration:
-                  BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
               child: Icon(icon, size: 30, color: c.primary),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: t.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600, color: titleColor)),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: titleColor),
+            ),
             if (subtitle != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(subtitle!, textAlign: TextAlign.center, style: t.bodySmall),
@@ -660,8 +621,7 @@ void glowScrollToTop(BuildContext context, ScrollController controller) {
   if (reduceMotion(context) || controller.offset <= 0) {
     controller.jumpTo(0);
   } else {
-    controller.animateTo(0,
-        duration: AppDurations.enter, curve: AppCurves.enter);
+    controller.animateTo(0, duration: AppDurations.enter, curve: AppCurves.enter);
   }
 }
 
@@ -695,24 +655,16 @@ Future<T?> showGlowDialog<T>(
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
-        insetPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xxl, vertical: AppSpacing.xl),
+        insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl, vertical: AppSpacing.xl),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600)),
+              Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: AppSpacing.sm),
-              DefaultTextStyle.merge(
-                style: Theme.of(context).textTheme.bodyMedium,
-                child: content,
-              ),
+              DefaultTextStyle.merge(style: Theme.of(context).textTheme.bodyMedium, child: content),
               if (actions.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xl),
                 Wrap(
@@ -731,12 +683,10 @@ Future<T?> showGlowDialog<T>(
 }
 
 /// Feuille du bas : coins 28 en haut, poignée, fond `surface`.
-Future<T?> showGlowSheet<T>(
-  BuildContext context, {
-  required Widget Function(BuildContext) builder,
-}) {
+Future<T?> showGlowSheet<T>(BuildContext context, {required Widget Function(BuildContext) builder}) {
   final c = context.colors;
   return showModalBottomSheet<T>(
+    useRootNavigator: true, // au-dessus de la barre de navigation flottante
     context: context,
     backgroundColor: c.surface,
     barrierColor: c.ink.withValues(alpha: .4),
@@ -751,10 +701,8 @@ Future<T?> showGlowSheet<T>(
             Container(
               width: 40,
               height: 4,
-              margin: const EdgeInsets.only(
-                  top: AppSpacing.sm, bottom: AppSpacing.xs),
-              decoration:
-                  BoxDecoration(color: c.line, borderRadius: AppRadius.pill),
+              margin: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+              decoration: BoxDecoration(color: c.line, borderRadius: AppRadius.pill),
             ),
             Flexible(child: builder(context)),
           ],
@@ -766,13 +714,7 @@ Future<T?> showGlowSheet<T>(
 
 /// Ligne d'option dans une feuille : pastille d'icône + libellé + chevron.
 class GlowSheetOption extends StatelessWidget {
-  const GlowSheetOption({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.color,
-  });
+  const GlowSheetOption({super.key, required this.icon, required this.label, required this.onTap, this.color});
 
   final IconData icon;
   final String label;
@@ -786,26 +728,24 @@ class GlowSheetOption extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screen, vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen, vertical: AppSpacing.sm),
         child: Row(
           children: [
             Container(
               width: 44,
               height: 44,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: danger ? c.danger.withValues(alpha: .1) : c.bg,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: danger ? c.danger.withValues(alpha: .1) : c.bg, shape: BoxShape.circle),
               child: Icon(icon, size: 20, color: danger ? c.danger : c.ink),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Text(label,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: danger ? c.danger : c.ink)),
+              child: Text(
+                label,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500, color: danger ? c.danger : c.ink),
+              ),
             ),
             Icon(IconsaxPlusLinear.arrow_right_3, size: 18, color: c.inkMuted),
           ],
@@ -827,19 +767,13 @@ class GlowSheetTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Padding(
-      padding: padding ??
-          const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs,
-              AppSpacing.screen, AppSpacing.md),
+      padding: padding ?? const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(title,
-              style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-          if (subtitle != null) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            Text(subtitle!, style: t.bodySmall),
-          ],
+          Text(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          if (subtitle != null) ...[const SizedBox(height: AppSpacing.xxs), Text(subtitle!, style: t.bodySmall)],
         ],
       ),
     );
@@ -861,15 +795,15 @@ class GlowChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: height,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: padding,
-          itemCount: children.length,
-          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
-          itemBuilder: (_, i) => Center(child: children[i]),
-        ),
-      );
+    height: height,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: padding,
+      itemCount: children.length,
+      separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
+      itemBuilder: (_, i) => Center(child: children[i]),
+    ),
+  );
 }
 
 /// Pilule de filtre qui ouvre un sélecteur ; active = `ink`, avec croix
@@ -917,21 +851,13 @@ class GlowFilterPill extends StatelessWidget {
               onTap();
             },
             child: Padding(
-              padding: const EdgeInsets.only(
-                  left: AppSpacing.sm, right: AppSpacing.xs),
+              padding: const EdgeInsets.only(left: AppSpacing.sm, right: AppSpacing.xs),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (busy)
-                    GlowLoader(size: 5, color: fg)
-                  else
-                    Icon(icon, size: 16, color: fg),
+                  if (busy) GlowLoader(size: 5, color: fg) else Icon(icon, size: 16, color: fg),
                   const SizedBox(width: AppSpacing.xs - 2),
-                  Text(label,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelLarge
-                          ?.copyWith(color: fg)),
+                  Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg)),
                   const SizedBox(width: AppSpacing.xxs),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
@@ -939,9 +865,7 @@ class GlowFilterPill extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.xxs),
                       child: Icon(
-                        active && onClear != null
-                            ? IconsaxPlusLinear.close_circle
-                            : IconsaxPlusLinear.arrow_down_1,
+                        active && onClear != null ? IconsaxPlusLinear.close_circle : IconsaxPlusLinear.arrow_down_1,
                         size: 16,
                         color: active ? c.onInk : c.inkMuted,
                       ),
@@ -977,26 +901,18 @@ class GlowErrorState extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: BoxDecoration(
-                  color: c.danger.withValues(alpha: .1),
-                  shape: BoxShape.circle),
-              child: Icon(IconsaxPlusLinear.wifi_square,
-                  size: 30, color: c.danger),
+              decoration: BoxDecoration(color: c.danger.withValues(alpha: .1), shape: BoxShape.circle),
+              child: Icon(IconsaxPlusLinear.wifi_square, size: 30, color: c.danger),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text('Oups, ça n\'a pas chargé',
-                style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+            Text('Oups, ça n\'a pas chargé', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppSpacing.xs),
             Text(message, textAlign: TextAlign.center, style: t.bodySmall),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.lg),
               SizedBox(
                 width: 200,
-                child: PillButton(
-                  label: 'Réessayer',
-                  style: PillButtonStyle.secondary,
-                  onPressed: onRetry,
-                ),
+                child: PillButton(label: 'Réessayer', style: PillButtonStyle.secondary, onPressed: onRetry),
               ),
             ],
           ],
@@ -1008,21 +924,12 @@ class GlowErrorState extends StatelessWidget {
 
 /// Bas de liste à réserver sous la tab bar flottante.
 double glowNavClearance(BuildContext context) =>
-    FloatingNavBar.height +
-    MediaQuery.paddingOf(context).bottom +
-    AppSpacing.xxl;
+    FloatingNavBar.height + MediaQuery.paddingOf(context).bottom + AppSpacing.xxl;
 
 /// Avatar rond : photo (fondu) ou initiale sur `primarySoft`. [ring] ajoute
 /// un anneau `ink` (sélection, stories), [icon] remplace l'initiale.
 class GlowAvatar extends StatelessWidget {
-  const GlowAvatar({
-    super.key,
-    required this.name,
-    this.url,
-    this.size = 48,
-    this.ring = false,
-    this.icon,
-  });
+  const GlowAvatar({super.key, required this.name, this.url, this.size = 48, this.ring = false, this.icon});
 
   final String name;
   final String? url;
@@ -1042,11 +949,10 @@ class GlowAvatar extends StatelessWidget {
               padding: EdgeInsets.all(size * .26),
               child: FittedBox(
                 child: Text(
-                  name.trim().isNotEmpty
-                      ? name.trim().characters.first.toUpperCase()
-                      : '?',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: c.primary, fontWeight: FontWeight.w600),
+                  name.trim().isNotEmpty ? name.trim().characters.first.toUpperCase() : '?',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: c.primary, fontWeight: FontWeight.w600),
                 ),
               ),
             ),

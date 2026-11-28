@@ -53,8 +53,7 @@ class PalettePreviewScreen extends ConsumerWidget {
                   ),
                 ),
                 IconButton.filledTonal(
-                  onPressed: () => ref.read(themeModeProvider.notifier).state =
-                      dark ? ThemeMode.light : ThemeMode.dark,
+                  onPressed: () => ref.read(themeModeProvider.notifier).state = dark ? ThemeMode.light : ThemeMode.dark,
                   icon: Icon(dark ? IconsaxPlusLinear.sun_1 : IconsaxPlusLinear.moon),
                 ),
               ],
@@ -106,11 +105,7 @@ class _SalonCardSample extends StatelessWidget {
     final price = MoneyFormatter().format(7500);
 
     return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: AppRadius.card,
-        boxShadow: AppShadows.soft(c),
-      ),
+      decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.card, boxShadow: AppShadows.soft(c)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

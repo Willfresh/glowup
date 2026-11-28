@@ -99,11 +99,7 @@ class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMi
     final text = Theme.of(context).textTheme;
     final top = MediaQuery.paddingOf(context).top + AppSpacing.xs;
 
-    final curved = CurvedAnimation(
-      parent: _controller,
-      curve: AppCurves.bounce,
-      reverseCurve: AppCurves.exit,
-    );
+    final curved = CurvedAnimation(parent: _controller, curve: AppCurves.bounce, reverseCurve: AppCurves.exit);
 
     return Positioned(
       top: top,
@@ -155,10 +151,7 @@ class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMi
                         widget.onAction?.call();
                         widget.onDone();
                       },
-                      child: Text(
-                        widget.actionLabel!,
-                        style: text.labelLarge?.copyWith(color: c.onInk),
-                      ),
+                      child: Text(widget.actionLabel!, style: text.labelLarge?.copyWith(color: c.onInk)),
                     ),
                 ],
               ),

@@ -12,10 +12,10 @@ class SalonQuery {
   final String? city;
 
   Map<String, dynamic> toParams() => {
-        if (q != null && q!.isNotEmpty) 'q': q,
-        if (category != null) 'category': category,
-        if (city != null) 'city': city,
-      };
+    if (q != null && q!.isNotEmpty) 'q': q,
+    if (category != null) 'category': category,
+    if (city != null) 'city': city,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -56,10 +56,9 @@ typedef SlotKey = ({String slug, int serviceId, String date});
 
 final slotsProvider = FutureProvider.autoDispose.family<List<Slot>, SlotKey>((ref, key) async {
   try {
-    final res = await ref.watch(dioProvider).get(
-      '/salons/${key.slug}/slots',
-      queryParameters: {'service_id': key.serviceId, 'date': key.date},
-    );
+    final res = await ref
+        .watch(dioProvider)
+        .get('/salons/${key.slug}/slots', queryParameters: {'service_id': key.serviceId, 'date': key.date});
     return [for (final s in res.data['data']['slots'] as List) Slot.fromJson(s as Map<String, dynamic>)];
   } catch (e) {
     throw ApiException.from(e);

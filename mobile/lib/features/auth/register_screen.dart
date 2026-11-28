@@ -42,7 +42,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _errors = const {};
     });
     try {
-      await ref.read(authProvider.notifier).register(
+      await ref
+          .read(authProvider.notifier)
+          .register(
             name: _name.text,
             phone: _phone.text,
             email: _email.text,
@@ -51,7 +53,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           );
       if (!mounted) return;
       GlowSnack.success(context, 'Bienvenue sur ${AppConfig.appName} !');
-      context.go(widget.from ?? '/home');
+      context.go(widget.from ?? homeFor(ref.read(authProvider).valueOrNull));
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _errors = e.fieldErrors);
@@ -90,21 +92,33 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               controller: _name,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(hintText: 'Nom complet', prefixIcon: const Icon(IconsaxPlusLinear.user), errorText: _errors['name']),
+              decoration: InputDecoration(
+                hintText: 'Nom complet',
+                prefixIcon: const Icon(IconsaxPlusLinear.user),
+                errorText: _errors['name'],
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _phone,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(hintText: 'Téléphone (+228…)', prefixIcon: const Icon(IconsaxPlusLinear.mobile), errorText: _errors['phone']),
+              decoration: InputDecoration(
+                hintText: 'Téléphone (+228…)',
+                prefixIcon: const Icon(IconsaxPlusLinear.mobile),
+                errorText: _errors['phone'],
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(hintText: 'E-mail (facultatif)', prefixIcon: const Icon(IconsaxPlusLinear.sms), errorText: _errors['email']),
+              decoration: InputDecoration(
+                hintText: 'E-mail (facultatif)',
+                prefixIcon: const Icon(IconsaxPlusLinear.sms),
+                errorText: _errors['email'],
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             TextField(

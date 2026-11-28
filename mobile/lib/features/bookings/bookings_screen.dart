@@ -37,12 +37,16 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
           children: [
             const GlowScreenHeader(eyebrow: 'Agenda', title: 'Mes rendez-vous', showBack: false),
             if (user == null)
-              const Expanded(child: GuestPrompt(from: '/bookings', icon: IconsaxPlusLinear.calendar_2))
+              const Expanded(
+                child: GuestPrompt(from: '/bookings', icon: IconsaxPlusLinear.calendar_2),
+              )
             else ...[
-              GlowChipRow(children: [
-                GlowChip(label: 'À venir', selected: _upcoming, onTap: () => setState(() => _upcoming = true)),
-                GlowChip(label: 'Passés', selected: !_upcoming, onTap: () => setState(() => _upcoming = false)),
-              ]),
+              GlowChipRow(
+                children: [
+                  GlowChip(label: 'À venir', selected: _upcoming, onTap: () => setState(() => _upcoming = true)),
+                  GlowChip(label: 'Passés', selected: !_upcoming, onTap: () => setState(() => _upcoming = false)),
+                ],
+              ),
               const SizedBox(height: AppSpacing.xs),
               Expanded(
                 child: RefreshIndicator(
@@ -52,24 +56,29 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                       final list = all.where((b) => b.isUpcoming == _upcoming).toList();
                       if (_upcoming) list.sort((a, b) => a.startsAt.compareTo(b.startsAt));
                       if (list.isEmpty) {
-                        return ListView(children: [
-                          GlowEmptyState(
-                            icon: IconsaxPlusLinear.calendar_2,
-                            title: _upcoming ? 'Aucun rendez-vous à venir' : 'Aucun rendez-vous passé',
-                            subtitle: _upcoming ? 'Réservez un soin en quelques secondes.' : null,
-                            actionLabel: _upcoming ? 'Trouver un salon' : null,
-                            onAction: _upcoming ? () => context.go('/explore') : null,
-                          ),
-                        ]);
+                        return ListView(
+                          children: [
+                            GlowEmptyState(
+                              icon: IconsaxPlusLinear.calendar_2,
+                              title: _upcoming ? 'Aucun rendez-vous à venir' : 'Aucun rendez-vous passé',
+                              subtitle: _upcoming ? 'Réservez un soin en quelques secondes.' : null,
+                              actionLabel: _upcoming ? 'Trouver un salon' : null,
+                              onAction: _upcoming ? () => context.go('/explore') : null,
+                            ),
+                          ],
+                        );
                       }
                       return ListView.separated(
-                        padding: EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, glowNavClearance(context)),
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.screen,
+                          AppSpacing.xs,
+                          AppSpacing.screen,
+                          glowNavClearance(context),
+                        ),
                         itemCount: list.length,
                         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
-                        itemBuilder: (_, i) => BookingCard(
-                          booking: list[i],
-                          onTap: () => context.push('/booking/${list[i].reference}'),
-                        ),
+                        itemBuilder: (_, i) =>
+                            BookingCard(booking: list[i], onTap: () => context.push('/booking/${list[i].reference}')),
                       );
                     },
                     loading: () => const GlowLoaderCentered(),
@@ -108,25 +117,31 @@ class FavoritesScreen extends ConsumerWidget {
                       onRefresh: () => ref.refresh(myFavoritesProvider.future),
                       child: favorites.when(
                         data: (list) => list.isEmpty
-                            ? ListView(children: [
-                                GlowEmptyState(
-                                  icon: IconsaxPlusLinear.heart,
-                                  title: 'Pas encore de favoris',
-                                  subtitle: 'Touchez le cœur sur la fiche d\'un salon pour le retrouver ici.',
-                                  color: context.colors.decor,
-                                ),
-                              ])
+                            ? ListView(
+                                children: [
+                                  GlowEmptyState(
+                                    icon: IconsaxPlusLinear.heart,
+                                    title: 'Pas encore de favoris',
+                                    subtitle: 'Touchez le cœur sur la fiche d\'un salon pour le retrouver ici.',
+                                    color: context.colors.decor,
+                                  ),
+                                ],
+                              )
                             : ListView.separated(
-                                padding: EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, glowNavClearance(context)),
+                                padding: EdgeInsets.fromLTRB(
+                                  AppSpacing.screen,
+                                  AppSpacing.xs,
+                                  AppSpacing.screen,
+                                  glowNavClearance(context),
+                                ),
                                 itemCount: list.length,
                                 separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
-                                itemBuilder: (_, i) => SalonTile(
-                                  salon: list[i],
-                                  onTap: () => context.push('/salon/${list[i].slug}'),
-                                ),
+                                itemBuilder: (_, i) =>
+                                    SalonTile(salon: list[i], onTap: () => context.push('/salon/${list[i].slug}')),
                               ),
                         loading: () => const GlowLoaderCentered(),
-                        error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(myFavoritesProvider)),
+                        error: (e, _) =>
+                            GlowErrorState(message: '$e', onRetry: () => ref.invalidate(myFavoritesProvider)),
                       ),
                     ),
             ),
@@ -156,9 +171,11 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Annuler ce rendez-vous ?'),
-        content: Text(b.paymentStatus == 'paid'
-            ? 'Votre paiement sera remboursé par GlowUp.'
-            : 'Le créneau sera libéré pour d\'autres clients.'),
+        content: Text(
+          b.paymentStatus == 'paid'
+              ? 'Votre paiement sera remboursé par GlowUp.'
+              : 'Le créneau sera libéré pour d\'autres clients.',
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Garder')),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Annuler le RDV')),
@@ -202,45 +219,58 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.xxl),
               children: [
-                Row(children: [
-                  GlowRoundButton(
-                    icon: IconsaxPlusLinear.arrow_left,
-                    semanticLabel: 'Retour',
-                    onTap: () => context.canPop() ? context.pop() : context.go('/bookings'),
-                  ),
-                  const Spacer(),
-                  BookingStatusPill(booking: b),
-                ]),
+                Row(
+                  children: [
+                    GlowRoundButton(
+                      icon: IconsaxPlusLinear.arrow_left,
+                      semanticLabel: 'Retour',
+                      onTap: () => context.canPop() ? context.pop() : context.go('/bookings'),
+                    ),
+                    const Spacer(),
+                    BookingStatusPill(booking: b),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 Text('RENDEZ-VOUS', style: t.labelSmall),
                 const SizedBox(height: AppSpacing.xxs),
-                Text('${formatDay(b.startsAt)[0].toUpperCase()}${formatDay(b.startsAt).substring(1)}', style: t.headlineLarge),
-                Text('à ${formatTime(b.startsAt)}', style: t.titleMedium?.copyWith(color: c.inkMuted)), // heure en Poppins
+                Text(
+                  '${formatDay(b.startsAt)[0].toUpperCase()}${formatDay(b.startsAt).substring(1)}',
+                  style: t.headlineLarge,
+                ),
+                Text(
+                  'à ${formatTime(b.startsAt)}',
+                  style: t.titleMedium?.copyWith(color: c.inkMuted),
+                ), // heure en Poppins
                 const SizedBox(height: AppSpacing.lg),
                 BookingSummaryCard(booking: b),
                 if (b.paymentStatus == 'refund_due') ...[
                   const SizedBox(height: AppSpacing.md),
-                  Text('Remboursement en cours de traitement par GlowUp.', style: t.bodyMedium?.copyWith(color: c.warning)),
+                  Text(
+                    'Remboursement en cours de traitement par GlowUp.',
+                    style: t.bodyMedium?.copyWith(color: c.warning),
+                  ),
                 ],
                 if (b.salonAddress != null || b.salonPhone != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.card),
-                    child: Column(children: [
-                      if (b.salonAddress != null)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(IconsaxPlusLinear.location, color: c.ink),
-                          title: Text(b.salonAddress!, style: t.bodyMedium),
-                        ),
-                      if (b.salonPhone != null)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(IconsaxPlusLinear.call, color: c.ink),
-                          title: Text(b.salonPhone!, style: t.bodyMedium),
-                        ),
-                    ]),
+                    child: Column(
+                      children: [
+                        if (b.salonAddress != null)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(IconsaxPlusLinear.location, color: c.ink),
+                            title: Text(b.salonAddress!, style: t.bodyMedium),
+                          ),
+                        if (b.salonPhone != null)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(IconsaxPlusLinear.call, color: c.ink),
+                            title: Text(b.salonPhone!, style: t.bodyMedium),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xl),
@@ -266,10 +296,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.sm),
-                TextButton(
-                  onPressed: () => context.push('/salon/${b.salonSlug}'),
-                  child: const Text('Voir le salon'),
-                ),
+                TextButton(onPressed: () => context.push('/salon/${b.salonSlug}'), child: const Text('Voir le salon')),
               ],
             );
           },

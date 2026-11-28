@@ -20,33 +20,44 @@ class BookingRepository {
 
   Booking _booking(dynamic res) => Booking.fromJson((res.data['data'] as Map).cast<String, dynamic>());
 
-  Future<Booking> create({required String salonSlug, required int serviceId, required DateTime startsAt}) =>
-      _call(() async => _booking(await _ref.read(dioProvider).post('/bookings', data: {
-            'salon': salonSlug,
-            'service_id': serviceId,
-            'starts_at': startsAt.toUtc().toIso8601String(),
-          })));
+  Future<Booking> create({required String salonSlug, required int serviceId, required DateTime startsAt}) => _call(
+    () async => _booking(
+      await _ref
+          .read(dioProvider)
+          .post(
+            '/bookings',
+            data: {'salon': salonSlug, 'service_id': serviceId, 'starts_at': startsAt.toUtc().toIso8601String()},
+          ),
+    ),
+  );
 
   Future<Booking> get(String reference) =>
       _call(() async => _booking(await _ref.read(dioProvider).get('/bookings/$reference')));
 
-  Future<Booking> cancel(String reference, {String? reason}) => _call(() async =>
-      _booking(await _ref.read(dioProvider).post('/bookings/$reference/cancel', data: {'reason': ?reason})));
+  Future<Booking> cancel(String reference, {String? reason}) => _call(
+    () async => _booking(await _ref.read(dioProvider).post('/bookings/$reference/cancel', data: {'reason': ?reason})),
+  );
 
   Future<PaymentInfo> pay(String reference, {required String method, String? phone}) => _call(() async {
-        final res = await _ref.read(dioProvider).post('/bookings/$reference/pay', data: {'method': method, 'phone': ?phone});
-        return PaymentInfo.fromJson((res.data['data'] as Map).cast<String, dynamic>());
-      });
+    final res = await _ref
+        .read(dioProvider)
+        .post('/bookings/$reference/pay', data: {'method': method, 'phone': ?phone});
+    return PaymentInfo.fromJson((res.data['data'] as Map).cast<String, dynamic>());
+  });
 
   /// Démo : simule la validation par le prestataire (passerelle « fake »).
-  Future<Booking> simulate(int paymentId, {bool success = true}) => _call(() async => _booking(await _ref
-      .read(dioProvider)
-      .post('/dev/payments/$paymentId/simulate', data: {'status': success ? 'succeeded' : 'failed'})));
+  Future<Booking> simulate(int paymentId, {bool success = true}) => _call(
+    () async => _booking(
+      await _ref
+          .read(dioProvider)
+          .post('/dev/payments/$paymentId/simulate', data: {'status': success ? 'succeeded' : 'failed'}),
+    ),
+  );
 
   Future<void> setFavorite(String slug, bool favorite) => _call(() async {
-        final dio = _ref.read(dioProvider);
-        favorite ? await dio.put('/salons/$slug/favorite') : await dio.delete('/salons/$slug/favorite');
-      });
+    final dio = _ref.read(dioProvider);
+    favorite ? await dio.put('/salons/$slug/favorite') : await dio.delete('/salons/$slug/favorite');
+  });
 }
 
 final bookingRepositoryProvider = Provider<BookingRepository>(BookingRepository.new);

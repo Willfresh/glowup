@@ -28,6 +28,12 @@ class User extends Authenticatable
     public const ROLE_SALON = 'salon';
     public const ROLE_ADMIN = 'admin';
 
+    /** Valeurs par défaut (identiques à la base) : un modèle neuf est un client actif. */
+    protected $attributes = [
+        'role' => self::ROLE_CLIENT,
+        'status' => 'active',
+    ];
+
     protected function casts(): array
     {
         return [

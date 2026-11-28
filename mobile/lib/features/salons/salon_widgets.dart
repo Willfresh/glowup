@@ -52,11 +52,7 @@ class RatingStars extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 1; i <= 5; i++)
-          Icon(
-            i <= rating.round() ? IconsaxPlusBold.star_1 : IconsaxPlusLinear.star_1,
-            size: size,
-            color: c.decor,
-          ),
+          Icon(i <= rating.round() ? IconsaxPlusBold.star_1 : IconsaxPlusLinear.star_1, size: size, color: c.decor),
       ],
     );
   }
@@ -111,7 +107,10 @@ class SalonFeatureCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Hero(tag: 'salon-${salon.slug}', child: SalonImage(name: salon.name, url: salon.cover)),
+              Hero(
+                tag: 'salon-${salon.slug}',
+                child: SalonImage(name: salon.name, url: salon.cover),
+              ),
               Positioned(
                 left: AppSpacing.sm,
                 right: AppSpacing.sm,
@@ -122,8 +121,12 @@ class SalonFeatureCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${salon.typeLabel} · ${salon.district ?? salon.city}'.toUpperCase(),
-                          style: t.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        '${salon.typeLabel} · ${salon.district ?? salon.city}'.toUpperCase(),
+                        style: t.labelSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       const SizedBox(height: AppSpacing.xxs),
                       Text(salon.name, style: t.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: AppSpacing.xs),
@@ -223,12 +226,12 @@ class SalonTile extends StatelessWidget {
 
 /// Icône d'une catégorie (nom Iconsax renvoyé par l'API).
 IconData categoryIcon(String? name) => switch (name) {
-      'brush' => IconsaxPlusLinear.brush,
-      'scissor' => IconsaxPlusLinear.scissor,
-      'man' => IconsaxPlusLinear.man,
-      'magic_star' => IconsaxPlusLinear.magic_star,
-      'emoji_happy' => IconsaxPlusLinear.emoji_happy,
-      'brush_2' => IconsaxPlusLinear.brush_2,
-      'drop' => IconsaxPlusLinear.drop,
-      _ => IconsaxPlusLinear.category,
-    };
+  'brush' => IconsaxPlusLinear.brush,
+  'scissor' => IconsaxPlusLinear.scissor,
+  'man' => IconsaxPlusLinear.man,
+  'magic_star' => IconsaxPlusLinear.magic_star,
+  'emoji_happy' => IconsaxPlusLinear.emoji_happy,
+  'brush_2' => IconsaxPlusLinear.brush_2,
+  'drop' => IconsaxPlusLinear.drop,
+  _ => IconsaxPlusLinear.category,
+};

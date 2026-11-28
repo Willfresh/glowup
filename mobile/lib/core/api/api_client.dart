@@ -6,10 +6,7 @@ import '../config/app_config.dart';
 
 /// URL de l'API. Émulateur Android → machine hôte = 10.0.2.2.
 /// Surcharge : `flutter run --dart-define=API_URL=https://api.glowup.tg/api/v1`.
-const String kApiBaseUrl = String.fromEnvironment(
-  'API_URL',
-  defaultValue: 'http://10.0.2.2:8010/api/v1',
-);
+const String kApiBaseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8010/api/v1');
 
 /// Erreur API lisible par l'interface (message français + erreurs par champ).
 class ApiException implements Exception {
@@ -36,8 +33,8 @@ class ApiException implements Exception {
       final msg = fields.isNotEmpty
           ? fields.values.first
           : (data is Map && data['message'] is String && (data['message'] as String).isNotEmpty)
-              ? data['message'] as String
-              : 'Une erreur est survenue (${res.statusCode}).';
+          ? data['message'] as String
+          : 'Une erreur est survenue (${res.statusCode}).';
       return ApiException(msg, status: res.statusCode, fieldErrors: fields);
     }
     return ApiException('Une erreur inattendue est survenue.');
@@ -74,16 +71,22 @@ final tokenStoreProvider = Provider<TokenStore>((_) => TokenStore(const FlutterS
 
 final dioProvider = Provider<Dio>((ref) {
   final tokens = ref.watch(tokenStoreProvider);
-  final dio = Dio(BaseOptions(
-    baseUrl: kApiBaseUrl,
-    connectTimeout: kApiConnectTimeout,
-    receiveTimeout: kApiReceiveTimeout,
-    headers: {'Accept': 'application/json'},
-  ));
-  dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-    final token = tokens.token;
-    if (token != null) options.headers['Authorization'] = 'Bearer $token';
-    handler.next(options);
-  }));
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: kApiBaseUrl,
+      connectTimeout: kApiConnectTimeout,
+      receiveTimeout: kApiReceiveTimeout,
+      headers: {'Accept': 'application/json'},
+    ),
+  );
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) {
+        final token = tokens.token;
+        if (token != null) options.headers['Authorization'] = 'Bearer $token';
+        handler.next(options);
+      },
+    ),
+  );
   return dio;
 });

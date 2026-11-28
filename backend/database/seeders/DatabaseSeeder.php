@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Booking;
 use App\Models\Category;
 use App\Models\Salon;
 use App\Models\User;
@@ -84,6 +85,34 @@ class DatabaseSeeder extends Seeder
                     'category_id' => $categories[$cat]->id, 'name' => $sName, 'price' => $price, 'duration_min' => $duration,
                 ]);
             }
+        }
+
+        // Agenda de démo pour le compte salon (Maison Akossiwa) : RDV payés autour d'aujourd'hui.
+        $akossiwa = Salon::where('slug', 'maison-akossiwa')->first();
+        $names = ['Kossi Mensah', 'Afi Lawson', 'Yawa Agbeko', 'Mawuli Dossou', 'Essi Kponton'];
+        $clients = collect($names)->map(fn ($n, $i) => User::factory()->create(['name' => $n, 'phone' => '+2289200000'.$i]));
+        $srv = $akossiwa->services()->orderBy('id')->get();
+        $tz = config('glowup.timezone');
+        $today = now($tz)->startOfDay();
+        $demo = [
+            // [jour relatif, heure locale, client, prestation, statut]
+            [0, now($tz)->subHours(2)->format('H:00'), 0, 1, 'confirmed'],
+            [0, now($tz)->addHours(3)->format('H:00'), 1, 2, 'confirmed'],
+            [1, '10:00', 2, 0, 'confirmed'],
+            [1, '15:00', 3, 3, 'confirmed'],
+            [2, '09:00', 4, 2, 'confirmed'],
+            [-1, '11:00', 0, 3, 'completed'],
+            [-2, '14:00', 2, 1, 'completed'],
+            [-3, '10:00', 3, 1, 'no_show'],
+        ];
+        foreach ($demo as $k => [$day, $time, $ci, $si, $status]) {
+            $starts = $today->copy()->addDays($day)->setTimeFromTimeString($time)->utc();
+            Booking::forceCreate([
+                'reference' => 'GUDEMO'.str_pad((string) $k, 2, '0', STR_PAD_LEFT),
+                'user_id' => $clients[$ci]->id, 'salon_id' => $akossiwa->id, 'service_id' => $srv[$si]->id,
+                'starts_at' => $starts, 'ends_at' => $starts->copy()->addMinutes($srv[$si]->duration_min),
+                'price' => $srv[$si]->price, 'status' => $status, 'payment_status' => 'paid',
+            ]);
         }
 
         // Un salon en attente de validation (visible seulement par l'admin).

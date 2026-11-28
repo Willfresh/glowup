@@ -63,7 +63,7 @@ class BookingService
     public function cancelByClient(Booking $booking, ?string $reason): Booking
     {
         if ($booking->status === 'pending_payment') {
-            return $this->markCancelled($booking, $reason);
+            return $this->markCancelled($booking, $reason, 'client');
         }
 
         abort_unless($booking->status === 'confirmed', 409, 'Cette réservation ne peut plus être annulée.');
@@ -76,7 +76,43 @@ class BookingService
             ));
         }
 
-        return $this->markCancelled($booking, $reason);
+        return $this->markCancelled($booking, $reason, 'client');
+    }
+
+    /**
+     * Annulation par le salon : possible à tout moment avant le RDV, motif
+     * obligatoire ; le client est remboursé s'il avait payé.
+     */
+    public function cancelBySalon(Booking $booking, string $reason): Booking
+    {
+        abort_unless(in_array($booking->status, ['pending_payment', 'confirmed'], true), 409,
+            'Ce rendez-vous ne peut plus être annulé.');
+        abort_unless($booking->starts_at->isFuture(), 409,
+            'Le rendez-vous a déjà commencé : marquez-le terminé ou absent.');
+
+        return $this->markCancelled($booking, $reason, 'salon');
+    }
+
+    /** RDV honoré (S6 : pas avant l'heure, sinon on ouvrirait l'avis à tort). */
+    public function complete(Booking $booking): Booking
+    {
+        return $this->closeAfterStart($booking, 'completed');
+    }
+
+    /** Client absent. */
+    public function markNoShow(Booking $booking): Booking
+    {
+        return $this->closeAfterStart($booking, 'no_show');
+    }
+
+    private function closeAfterStart(Booking $booking, string $status): Booking
+    {
+        abort_unless($booking->status === 'confirmed', 409, 'Seul un rendez-vous confirmé peut être clôturé.');
+        abort_if($booking->starts_at->isFuture(), 409, 'Le rendez-vous n\'a pas encore commencé.');
+
+        $booking->forceFill(['status' => $status])->save();
+
+        return $booking;
     }
 
     /** Libère les créneaux des réservations impayées dont le délai est dépassé (R2). */
@@ -87,11 +123,12 @@ class BookingService
             ->update(['status' => 'expired', 'updated_at' => now()]);
     }
 
-    private function markCancelled(Booking $booking, ?string $reason): Booking
+    private function markCancelled(Booking $booking, ?string $reason, string $by): Booking
     {
         $booking->forceFill([
             'status' => 'cancelled',
             'cancelled_at' => now(),
+            'cancelled_by' => $by,
             'cancel_reason' => $reason,
             // Remboursement à traiter (manuel au MVP, voir Q2) si déjà payé.
             'payment_status' => $booking->payment_status === 'paid' ? 'refund_due' : $booking->payment_status,

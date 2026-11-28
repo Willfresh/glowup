@@ -79,11 +79,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       _phoneError = null;
     });
     try {
-      final payment = await ref.read(bookingRepositoryProvider).pay(
-            widget.reference,
-            method: _method,
-            phone: _method == 'card' ? null : _phone.text,
-          );
+      final payment = await ref
+          .read(bookingRepositoryProvider)
+          .pay(widget.reference, method: _method, phone: _method == 'card' ? null : _phone.text);
       if (!mounted) return;
       setState(() {
         _payment = payment;
@@ -148,9 +146,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       backgroundColor: c.bg,
       body: SafeArea(
         child: booking == null
-            ? (_loadError != null
-                ? GlowErrorState(message: '$_loadError', onRetry: _load)
-                : const GlowLoaderCentered())
+            ? (_loadError != null ? GlowErrorState(message: '$_loadError', onRetry: _load) : const GlowLoaderCentered())
             : ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.xxl),
                 children: [
@@ -168,7 +164,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   const SizedBox(height: AppSpacing.xl),
                   Text('PAIEMENT', style: t.labelSmall),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(_step == _Step.choose ? 'Confirmez votre rendez-vous' : 'Validez sur votre téléphone', style: t.headlineLarge),
+                  Text(
+                    _step == _Step.choose ? 'Confirmez votre rendez-vous' : 'Validez sur votre téléphone',
+                    style: t.headlineLarge,
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   BookingSummaryCard(booking: booking),
                   const SizedBox(height: AppSpacing.xl),
@@ -218,10 +217,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ),
       ),
       const SizedBox(height: AppSpacing.sm),
-      Text(
-        'Annulation gratuite jusqu\'à 24 h avant le rendez-vous.',
-        style: t.bodySmall?.copyWith(color: c.inkMuted),
-      ),
+      Text('Annulation gratuite jusqu\'à 24 h avant le rendez-vous.', style: t.bodySmall?.copyWith(color: c.inkMuted)),
       const SizedBox(height: AppSpacing.xl),
       PillButton(
         label: _busy ? 'Envoi…' : 'Payer $price',

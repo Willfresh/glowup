@@ -32,15 +32,8 @@ ThemeData buildAppTheme({
   final body = base.apply(fontFamily: family);
   final head = serifHeadings ? base.apply(fontFamily: 'PlayfairDisplay') : body;
 
-  TextStyle? s(TextStyle? b, double size, FontWeight w,
-          {Color? color, double? height, double? spacing}) =>
-      b?.copyWith(
-        fontSize: size,
-        fontWeight: w,
-        color: color ?? c.ink,
-        height: height,
-        letterSpacing: spacing,
-      );
+  TextStyle? s(TextStyle? b, double size, FontWeight w, {Color? color, double? height, double? spacing}) =>
+      b?.copyWith(fontSize: size, fontWeight: w, color: color ?? c.ink, height: height, letterSpacing: spacing);
 
   final headWeight = serifHeadings ? FontWeight.w500 : FontWeight.w600;
   final textTheme = TextTheme(
@@ -62,10 +55,7 @@ ThemeData buildAppTheme({
     labelSmall: s(body.labelSmall, 10, FontWeight.w500, color: c.inkMuted, spacing: 2),
   );
 
-  final scheme = ColorScheme.fromSeed(
-    seedColor: seed,
-    brightness: brightness,
-  ).copyWith(
+  final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness).copyWith(
     primary: c.primary,
     onPrimary: c.onPrimary,
     primaryContainer: c.primarySoft,
@@ -82,9 +72,9 @@ ThemeData buildAppTheme({
   );
 
   OutlineInputBorder pill(Color color, [double width = 1]) => OutlineInputBorder(
-        borderRadius: AppRadius.field,
-        borderSide: BorderSide(color: color, width: width),
-      );
+    borderRadius: AppRadius.field,
+    borderSide: BorderSide(color: color, width: width),
+  );
 
   final buttonText = textTheme.labelLarge;
 
@@ -114,8 +104,7 @@ ThemeData buildAppTheme({
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: c.surface,
-      contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
       prefixIconColor: c.inkMuted,
       suffixIconColor: c.inkMuted,
       border: pill(c.line),
@@ -165,15 +154,9 @@ ThemeData buildAppTheme({
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: c.ink,
-        textStyle: buttonText,
-        shape: const StadiumBorder(),
-      ),
+      style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: buttonText, shape: const StadiumBorder()),
     ),
-    iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(foregroundColor: c.ink),
-    ),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: c.ink)),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
       side: BorderSide(color: c.line),
@@ -187,21 +170,19 @@ ThemeData buildAppTheme({
     dropdownMenuTheme: DropdownMenuThemeData(textStyle: textTheme.bodyLarge),
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-          (st) => st.contains(WidgetState.selected) ? c.onInk : c.inkMuted),
-      trackColor: WidgetStateProperty.resolveWith(
-          (st) => st.contains(WidgetState.selected) ? c.ink : c.line),
+      thumbColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? c.onInk : c.inkMuted),
+      trackColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? c.ink : c.line),
       trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-          (st) => st.contains(WidgetState.selected) ? c.ink : Colors.transparent),
+        (st) => st.contains(WidgetState.selected) ? c.ink : Colors.transparent,
+      ),
       checkColor: WidgetStateProperty.all(c.onInk),
       side: BorderSide(color: c.line, width: 1.5),
     ),
     radioTheme: RadioThemeData(
-      fillColor: WidgetStateProperty.resolveWith(
-          (st) => st.contains(WidgetState.selected) ? c.ink : c.inkMuted),
+      fillColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? c.ink : c.inkMuted),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: c.ink,
@@ -270,10 +251,9 @@ ThemeData buildAppTheme({
       selectionColor: c.primarySoft,
       selectionHandleColor: c.primary,
     ),
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: _FadeThroughBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-    }),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.android: _FadeThroughBuilder(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()},
+    ),
   );
 }
 
@@ -295,20 +275,14 @@ class _FadeThroughBuilder extends PageTransitionsBuilder {
   ) {
     if (reduceMotion(context)) return child;
     final inCurve = CurvedAnimation(parent: animation, curve: AppCurves.page);
-    final outCurve =
-        CurvedAnimation(parent: secondaryAnimation, curve: AppCurves.page);
+    final outCurve = CurvedAnimation(parent: secondaryAnimation, curve: AppCurves.page);
     return SlideTransition(
-      position: Tween(begin: const Offset(.08, 0), end: Offset.zero)
-          .animate(inCurve),
+      position: Tween(begin: const Offset(.08, 0), end: Offset.zero).animate(inCurve),
       child: FadeTransition(
         opacity: inCurve,
         child: SlideTransition(
-          position: Tween(begin: Offset.zero, end: const Offset(-.04, 0))
-              .animate(outCurve),
-          child: FadeTransition(
-            opacity: Tween(begin: 1.0, end: .6).animate(outCurve),
-            child: child,
-          ),
+          position: Tween(begin: Offset.zero, end: const Offset(-.04, 0)).animate(outCurve),
+          child: FadeTransition(opacity: Tween(begin: 1.0, end: .6).animate(outCurve), child: child),
         ),
       ),
     );

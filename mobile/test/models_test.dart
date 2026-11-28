@@ -4,9 +4,17 @@ import 'package:glowup/core/api/models.dart';
 void main() {
   test('SalonSummary lit le JSON de l\'API (nombres en texte ou absents)', () {
     final s = SalonSummary.fromJson({
-      'id': 1, 'slug': 'maison-akossiwa', 'name': 'Maison Akossiwa', 'type': 'institut',
-      'city': 'Lomé', 'district': 'Bè', 'cover': null,
-      'rating_avg': '4.8', 'rating_count': 126, 'price_from': 5000, 'distance_km': 1.66,
+      'id': 1,
+      'slug': 'maison-akossiwa',
+      'name': 'Maison Akossiwa',
+      'type': 'institut',
+      'city': 'Lomé',
+      'district': 'Bè',
+      'cover': null,
+      'rating_avg': '4.8',
+      'rating_count': 126,
+      'price_from': 5000,
+      'distance_km': 1.66,
     });
     expect(s.ratingAvg, 4.8);
     expect(s.priceFrom, 5000);
@@ -24,8 +32,13 @@ void main() {
 
   test('Booking lit la réservation, son salon et son paiement', () {
     final b = Booking.fromJson({
-      'reference': 'GUAB12CD', 'status': 'pending_payment', 'payment_status': 'unpaid', 'price': 7500,
-      'starts_at': '2099-12-08T10:00:00Z', 'ends_at': '2099-12-08T11:00:00Z', 'expires_at': '2099-12-07T07:15:00Z',
+      'reference': 'GUAB12CD',
+      'status': 'pending_payment',
+      'payment_status': 'unpaid',
+      'price': 7500,
+      'starts_at': '2099-12-08T10:00:00Z',
+      'ends_at': '2099-12-08T11:00:00Z',
+      'expires_at': '2099-12-07T07:15:00Z',
       'can_cancel': true,
       'salon': {'slug': 'maison-akossiwa', 'name': 'Maison Akossiwa', 'district': 'Bè', 'city': 'Lomé', 'cover': null},
       'service': {'id': 1, 'name': 'Tresses', 'duration_min': 60},

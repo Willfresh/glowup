@@ -29,15 +29,14 @@ class AuthController extends AsyncNotifier<AppUser?> {
     String? email,
     required String password,
     bool professional = false,
-  }) =>
-      _authenticate('/auth/register', {
-        'name': name.trim(),
-        'phone': phone.trim(),
-        if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
-        'password': password,
-        'account_type': professional ? 'salon' : 'client',
-        'device_name': 'mobile',
-      });
+  }) => _authenticate('/auth/register', {
+    'name': name.trim(),
+    'phone': phone.trim(),
+    if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+    'password': password,
+    'account_type': professional ? 'salon' : 'client',
+    'device_name': 'mobile',
+  });
 
   Future<void> logout() async {
     try {
@@ -62,3 +61,6 @@ class AuthController extends AsyncNotifier<AppUser?> {
 }
 
 final authProvider = AsyncNotifierProvider<AuthController, AppUser?>(AuthController.new);
+
+/// Page d'accueil selon le compte : l'agenda pour un salon, l'accueil sinon.
+String homeFor(AppUser? user) => user != null && user.isSalon ? '/pro/agenda' : '/home';

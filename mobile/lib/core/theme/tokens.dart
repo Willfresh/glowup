@@ -40,9 +40,7 @@ class AppRadius {
   static final BorderRadius pill = BorderRadius.circular(pillValue);
   static final BorderRadius small = BorderRadius.circular(smallValue);
   static final BorderRadius field = BorderRadius.circular(fieldValue);
-  static const BorderRadius sheet = BorderRadius.vertical(
-    top: Radius.circular(sheetValue),
-  );
+  static const BorderRadius sheet = BorderRadius.vertical(top: Radius.circular(sheetValue));
 }
 
 /// Ombre unique, très douce.
@@ -50,10 +48,6 @@ class AppShadows {
   const AppShadows._();
 
   static List<BoxShadow> soft(AppColors c) => [
-        BoxShadow(
-          color: c.ink.withValues(alpha: .07),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ];
+    BoxShadow(color: c.ink.withValues(alpha: .07), blurRadius: 24, offset: const Offset(0, 8)),
+  ];
 }
