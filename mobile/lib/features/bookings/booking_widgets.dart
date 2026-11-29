@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api/models.dart';
@@ -35,10 +36,13 @@ class BookingStatusPill extends StatelessWidget {
 
 /// Carte de rendez-vous : bloc date + salon + prestation.
 class BookingCard extends StatelessWidget {
-  const BookingCard({super.key, required this.booking, required this.onTap});
+  const BookingCard({super.key, required this.booking, required this.onTap, this.onRebook});
 
   final Booking booking;
   final VoidCallback onTap;
+
+  /// Rendez-vous passé : raccourci « Reprendre » (même salon, même prestation).
+  final VoidCallback? onRebook;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +101,16 @@ class BookingCard extends StatelessWidget {
                         Text(MoneyFormatter().format(booking.price), style: t.labelLarge?.copyWith(color: c.primary)),
                       ],
                     ),
+                    if (onRebook != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: onRebook,
+                          style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+                          icon: const Icon(IconsaxPlusLinear.repeat, size: 16),
+                          label: const Text('Reprendre ce rendez-vous'),
+                        ),
+                      ),
                   ],
                 ),
               ),

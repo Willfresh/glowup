@@ -72,10 +72,7 @@ class MySalonScreen extends ConsumerStatefulWidget {
 class _MySalonScreenState extends ConsumerState<MySalonScreen> {
   bool _uploading = false;
 
-  Future<void> _upload(
-    Future<void> Function(String path) send,
-    String done,
-  ) async {
+  Future<void> _upload(Future<void> Function(String path) send, String done) async {
     final path = await _pickImage(context);
     if (path == null || !mounted) return;
     setState(() => _uploading = true);
@@ -104,31 +101,20 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
         bottom: false,
         child: salon.when(
           loading: () => const GlowLoaderCentered(),
-          error: (e, _) => GlowErrorState(
-            message: '$e',
-            onRetry: () => ref.invalidate(proSalonProvider),
-          ),
+          error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proSalonProvider)),
           data: (s) {
             if (s == null) return const NoSalonYet();
             final missing = s.missingSteps;
             return RefreshIndicator(
               onRefresh: () => ref.refresh(proSalonProvider.future),
               child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.screen,
-                  0,
-                  AppSpacing.screen,
-                  glowNavClearance(context),
-                ),
+                padding: EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, glowNavClearance(context)),
                 children: [
                   GlowScreenHeader(
                     eyebrow: s.statusLabel,
                     title: s.name,
                     showBack: false,
-                    padding: const EdgeInsets.only(
-                      top: AppSpacing.sm,
-                      bottom: AppSpacing.md,
-                    ),
+                    padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.md),
                   ),
                   // Couverture
                   ClipRRect(
@@ -146,10 +132,7 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
                                 ? const GlowLoader()
                                 : GlowGlassCircleButton(
                                     icon: IconsaxPlusLinear.camera,
-                                    onTap: () => _upload(
-                                      repo.uploadCover,
-                                      'Couverture mise à jour.',
-                                    ),
+                                    onTap: () => _upload(repo.uploadCover, 'Couverture mise à jour.'),
                                   ),
                           ),
                         ],
@@ -166,16 +149,10 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
                         children: [
                           for (final m in missing)
                             Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.xxs,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                               child: Row(
                                 children: [
-                                  Icon(
-                                    IconsaxPlusLinear.record,
-                                    size: 18,
-                                    color: c.decor,
-                                  ),
+                                  Icon(IconsaxPlusLinear.record, size: 18, color: c.decor),
                                   const SizedBox(width: AppSpacing.sm),
                                   Expanded(child: Text(m, style: t.bodyMedium)),
                                 ],
@@ -188,24 +165,19 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
                   ],
                   ProSection(
                     title: 'Mon salon',
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xs,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                     child: Column(
                       children: [
                         _LinkRow(
                           icon: IconsaxPlusLinear.shop,
                           label: 'Informations',
-                          value:
-                              '${s.typeLabel} · ${[s.district, s.city].whereType<String>().join(', ')}',
+                          value: '${s.typeLabel} · ${[s.district, s.city].whereType<String>().join(', ')}',
                           onTap: () => context.push('/pro/salon/edit'),
                         ),
                         _LinkRow(
                           icon: IconsaxPlusLinear.clock,
                           label: 'Horaires et fermetures',
-                          value: s.hours.isEmpty
-                              ? 'Non renseignés'
-                              : '${s.hours.length} jours d\'ouverture',
+                          value: s.hours.isEmpty ? 'Non renseignés' : '${s.hours.length} jours d\'ouverture',
                           onTap: () => context.push('/pro/hours'),
                         ),
                         _LinkRow(
@@ -245,9 +217,7 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   ProSection(
                     title: 'Compte',
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xs,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                     child: Column(
                       children: [
                         _LinkRow(
@@ -301,12 +271,7 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
 }
 
 class _LinkRow extends StatelessWidget {
-  const _LinkRow({
-    required this.icon,
-    required this.label,
-    this.value,
-    this.onTap,
-  });
+  const _LinkRow({required this.icon, required this.label, this.value, this.onTap});
 
   final IconData icon;
   final String label;
@@ -320,10 +285,7 @@ class _LinkRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         child: Row(
           children: [
             Icon(icon, color: c.ink),
@@ -332,21 +294,12 @@ class _LinkRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-                  ),
-                  if (value != null && value!.isNotEmpty)
-                    Text(value!, style: t.bodySmall),
+                  Text(label, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                  if (value != null && value!.isNotEmpty) Text(value!, style: t.bodySmall),
                 ],
               ),
             ),
-            if (onTap != null)
-              Icon(
-                IconsaxPlusLinear.arrow_right_3,
-                size: 18,
-                color: c.inkMuted,
-              ),
+            if (onTap != null) Icon(IconsaxPlusLinear.arrow_right_3, size: 18, color: c.inkMuted),
           ],
         ),
       ),
@@ -355,12 +308,7 @@ class _LinkRow extends StatelessWidget {
 }
 
 class _Gallery extends StatelessWidget {
-  const _Gallery({
-    required this.salon,
-    required this.onAdd,
-    required this.onDelete,
-    required this.busy,
-  });
+  const _Gallery({required this.salon, required this.onAdd, required this.onDelete, required this.busy});
 
   final ProSalon salon;
   final VoidCallback onAdd;
@@ -387,11 +335,7 @@ class _Gallery extends StatelessWidget {
                 Positioned(
                   top: AppSpacing.xxs,
                   right: AppSpacing.xxs,
-                  child: GlowGlassCircleButton(
-                    icon: IconsaxPlusLinear.trash,
-                    size: 32,
-                    onTap: () => onDelete(p.id),
-                  ),
+                  child: GlowGlassCircleButton(icon: IconsaxPlusLinear.trash, size: 32, onTap: () => onDelete(p.id)),
                 ),
               ],
             ),
@@ -469,10 +413,7 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
         _spot = spot;
         _spotChanged = true;
       });
-      GlowSnack.success(
-        context,
-        'Position relevée (${spot.accuracyText}). Pensez à enregistrer.',
-      );
+      GlowSnack.success(context, 'Position relevée (${spot.accuracyText}). Pensez à enregistrer.');
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -489,24 +430,18 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
 
   /// Placer sur la carte : depuis la position actuelle du salon, sinon le centre de sa ville.
   Future<void> _pickOnMap() async {
-    final cities = await ref
-        .read(citiesProvider(true).future)
-        .catchError((_) => <City>[]);
+    final cities = await ref.read(citiesProvider(true).future).catchError((_) => <City>[]);
     final city = cities.where((x) => x.name == _city.text.trim()).firstOrNull;
     final spot = _spot;
     final start = spot != null
         ? LatLng(spot.lat, spot.lng)
-        : (city?.latitude != null
-              ? LatLng(city!.latitude!, city.longitude!)
-              : const LatLng(6.1319, 1.2228));
+        : (city?.latitude != null ? LatLng(city!.latitude!, city.longitude!) : const LatLng(6.1319, 1.2228));
     if (!mounted) return;
-    final picked = await Navigator.of(context, rootNavigator: true)
-        .push<LatLng>(
-          MaterialPageRoute(
-            builder: (_) =>
-                PickOnMapScreen(start: start, startIsExact: spot != null),
-          ),
-        );
+    final picked = await Navigator.of(context, rootNavigator: true).push<LatLng>(
+      MaterialPageRoute(
+        builder: (_) => PickOnMapScreen(start: start, startIsExact: spot != null),
+      ),
+    );
     if (picked == null || !mounted) return;
     setState(() {
       _spot = SalonSpot(picked.latitude, picked.longitude);
@@ -522,8 +457,7 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
     _spotError = null;
   });
 
-  String? _opt(TextEditingController c) =>
-      c.text.trim().isEmpty ? null : c.text.trim();
+  String? _opt(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
   Future<void> _save() async {
     setState(() {
@@ -548,9 +482,7 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
       if (!mounted) return;
       GlowSnack.show(
         context,
-        _creating
-            ? 'Salon créé ! Ajoutez maintenant vos prestations.'
-            : 'Informations enregistrées.',
+        _creating ? 'Salon créé ! Ajoutez maintenant vos prestations.' : 'Informations enregistrées.',
       );
       _creating ? context.go('/pro/services') : context.pop();
     } on ApiException catch (e) {
@@ -570,45 +502,27 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
       backgroundColor: c.bg,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screen,
-            0,
-            AppSpacing.screen,
-            AppSpacing.xxl,
-          ),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xxl),
           children: [
             GlowScreenHeader(
               eyebrow: _creating ? 'Espace pro' : 'Mon salon',
               title: _creating ? 'Créer mon salon' : 'Informations',
-              subtitle: _creating
-                  ? 'Votre fiche sera vérifiée par GlowUp avant d\'être visible.'
-                  : null,
+              subtitle: _creating ? 'Votre fiche sera vérifiée par GlowUp avant d\'être visible.' : null,
               showBack: true,
-              padding: const EdgeInsets.only(
-                top: AppSpacing.sm,
-                bottom: AppSpacing.lg,
-              ),
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
             ),
-            ProField(
-              label: 'Nom du salon',
-              controller: _name,
-              hint: 'Ex. : Maison Akossiwa',
-              error: _errors['name'],
-            ),
+            const _FormSection('1 · Votre salon', 'Ce que les clientes voient en premier.'),
+            ProField(label: 'Nom du salon', controller: _name, hint: 'Ex. : Maison Akossiwa', error: _errors['name']),
             const GlowFieldLabel('Type'),
             Wrap(
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
               children: [
                 for (final e in salonTypes.entries)
-                  GlowChip(
-                    label: e.value,
-                    selected: _type == e.key,
-                    onTap: () => setState(() => _type = e.key),
-                  ),
+                  GlowChip(label: e.value, selected: _type == e.key, onTap: () => setState(() => _type = e.key)),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const _FormSection('2 · Où vous trouver', 'Pour apparaître dans les recherches près de chez elles.'),
             ProField(
               label: 'Ville',
               controller: _city,
@@ -620,12 +534,7 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
                 if (city != null) setState(() => _city.text = city.name);
               },
             ),
-            ProField(
-              label: 'Quartier',
-              controller: _district,
-              hint: 'Ex. : Tokoin',
-              error: _errors['district'],
-            ),
+            ProField(label: 'Quartier', controller: _district, hint: 'Ex. : Tokoin', error: _errors['district']),
             ProField(
               label: 'Adresse ou repère',
               controller: _address,
@@ -641,11 +550,10 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
               onLocate: _locating ? null : _locate,
               onPickOnMap: _pickOnMap,
               onRemove: _removeSpot,
-              onSettings: _spotNeedsSettings
-                  ? Geolocator.openAppSettings
-                  : null,
+              onSettings: _spotNeedsSettings ? Geolocator.openAppSettings : null,
             ),
             const SizedBox(height: AppSpacing.md),
+            const _FormSection('3 · Contact et accueil', 'Pour vous joindre et savoir combien de clientes vous recevez.'),
             ProField(
               label: 'Téléphone du salon',
               controller: _phone,
@@ -656,48 +564,33 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
             ),
             const GlowFieldLabel('Postes de travail'),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: c.surface,
-                borderRadius: AppRadius.content,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.content),
               child: Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Clients servis en même temps',
-                      style: t.bodyMedium,
-                    ),
-                  ),
+                  Expanded(child: Text('Clients servis en même temps', style: t.bodyMedium)),
                   GlowRoundButton(
                     icon: IconsaxPlusLinear.minus,
                     semanticLabel: 'Un poste de moins',
-                    onTap: () =>
-                        setState(() => _seats = (_seats - 1).clamp(1, 30)),
+                    onTap: () => setState(() => _seats = (_seats - 1).clamp(1, 30)),
                   ),
                   SizedBox(
                     width: 40,
                     child: Text(
                       '$_seats',
                       textAlign: TextAlign.center,
-                      style: t.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                   GlowRoundButton(
                     icon: IconsaxPlusLinear.add,
                     semanticLabel: 'Un poste de plus',
-                    onTap: () =>
-                        setState(() => _seats = (_seats + 1).clamp(1, 30)),
+                    onTap: () => setState(() => _seats = (_seats + 1).clamp(1, 30)),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const _FormSection('4 · Présentation', 'Facultatif : votre style, vos spécialités.'),
             ProField(
               label: 'Présentation (facultatif)',
               controller: _description,
@@ -706,14 +599,39 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
             ),
             const SizedBox(height: AppSpacing.sm),
             PillButton(
-              label: _busy
-                  ? 'Enregistrement…'
-                  : (_creating ? 'Créer mon salon' : 'Enregistrer'),
+              label: _busy ? 'Enregistrement…' : (_creating ? 'Créer mon salon' : 'Enregistrer'),
               trailing: _creating ? IconsaxPlusLinear.arrow_right : null,
               onPressed: _busy ? null : _save,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Titre de section du formulaire « Informations » (le formulaire reste une seule
+/// page, mais se lit en 4 étapes courtes).
+class _FormSection extends StatelessWidget {
+  const _FormSection(this.title, this.hint);
+
+  final String title;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: t.titleLarge),
+          const SizedBox(height: 2),
+          Text(hint, style: t.bodySmall),
+          const SizedBox(height: AppSpacing.xs),
+          Divider(height: 1, color: context.colors.line),
+        ],
       ),
     );
   }
@@ -749,23 +667,14 @@ class _PositionCard extends StatelessWidget {
     final where = city.isEmpty ? 'votre ville' : city;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: AppRadius.content,
-      ),
+      decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.content),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                s != null
-                    ? IconsaxPlusBold.location_tick
-                    : IconsaxPlusLinear.location,
-                color: c.ink,
-                size: 22,
-              ),
+              Icon(s != null ? IconsaxPlusBold.location_tick : IconsaxPlusLinear.location, color: c.ink, size: 22),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
@@ -773,16 +682,13 @@ class _PositionCard extends StatelessWidget {
                   children: [
                     Text(
                       s != null ? 'Position exacte' : 'Position approximative',
-                      style: t.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: t.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       s != null
                           ? [
-                              if (s.accuracyText != null)
-                                'Relevée à ${s.accuracyText} près.',
+                              if (s.accuracyText != null) 'Relevée à ${s.accuracyText} près.',
                               'Les clientes voient votre salon sur la carte et à la bonne distance.',
                             ].join(' ')
                           : 'Votre salon est placé au centre de $where. Relevez sa position depuis le salon, '
@@ -796,25 +702,14 @@ class _PositionCard extends StatelessWidget {
           ),
           if (error != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              error!,
-              style: t.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
-            if (onSettings != null)
-              TextButton(
-                onPressed: onSettings,
-                child: const Text('Ouvrir les réglages'),
-              ),
+            Text(error!, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+            if (onSettings != null) TextButton(onPressed: onSettings, child: const Text('Ouvrir les réglages')),
           ],
           const SizedBox(height: AppSpacing.sm),
           PillButton(
             label: locating
                 ? 'Recherche du GPS…'
-                : (s != null
-                      ? 'Relever à nouveau ici'
-                      : 'Je suis au salon : relever la position'),
+                : (s != null ? 'Relever à nouveau ici' : 'Je suis au salon : relever la position'),
             style: PillButtonStyle.secondary,
             onPressed: onLocate,
           ),
@@ -823,13 +718,10 @@ class _PositionCard extends StatelessWidget {
               TextButton.icon(
                 onPressed: onPickOnMap,
                 icon: const Icon(IconsaxPlusLinear.map_1, size: 18),
-                label: Text(
-                  s != null ? 'Ajuster sur la carte' : 'Placer sur la carte',
-                ),
+                label: Text(s != null ? 'Ajuster sur la carte' : 'Placer sur la carte'),
               ),
               const Spacer(),
-              if (s != null)
-                TextButton(onPressed: onRemove, child: const Text('Retirer')),
+              if (s != null) TextButton(onPressed: onRemove, child: const Text('Retirer')),
             ],
           ),
         ],
@@ -852,20 +744,15 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
   static const _defaultRange = ('09:00', '18:00');
 
   late final Map<int, OpeningRange?> _week = {
-    for (var d = 1; d <= 7; d++)
-      d: widget.salon.hours.where((h) => h.weekday == d).firstOrNull,
+    for (var d = 1; d <= 7; d++) d: widget.salon.hours.where((h) => h.weekday == d).firstOrNull,
   };
   late List<SalonClosure> _closures = [...widget.salon.closures];
   bool _busy = false;
   bool _dirty = false;
 
-  String _fmt(TimeOfDay t) =>
-      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  String _fmt(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-  TimeOfDay _parse(String s) => TimeOfDay(
-    hour: int.parse(s.substring(0, 2)),
-    minute: int.parse(s.substring(3, 5)),
-  );
+  TimeOfDay _parse(String s) => TimeOfDay(hour: int.parse(s.substring(0, 2)), minute: int.parse(s.substring(3, 5)));
 
   Future<void> _pickTime(int day, bool opening) async {
     final r = _week[day]!;
@@ -876,9 +763,7 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
     );
     if (picked == null) return;
     setState(() {
-      _week[day] = opening
-          ? r.copyWith(opensAt: _fmt(picked))
-          : r.copyWith(closesAt: _fmt(picked));
+      _week[day] = opening ? r.copyWith(opensAt: _fmt(picked)) : r.copyWith(closesAt: _fmt(picked));
       _dirty = true;
     });
   }
@@ -887,10 +772,7 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
     final ranges = _week.values.whereType<OpeningRange>().toList();
     final invalid = ranges.where((r) => !r.isValid).toList();
     if (invalid.isNotEmpty) {
-      GlowSnack.error(
-        context,
-        '${weekdayNames[invalid.first.weekday - 1]} : la fermeture doit suivre l\'ouverture.',
-      );
+      GlowSnack.error(context, '${weekdayNames[invalid.first.weekday - 1]} : la fermeture doit suivre l\'ouverture.');
       return;
     }
     setState(() => _busy = true);
@@ -916,16 +798,10 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
       helpText: 'Jour de fermeture',
     );
     if (date == null || !mounted) return;
-    final reason = await askReason(
-      context,
-      title: 'Motif (facultatif)',
-      hint: 'Ex. : jour férié, formation',
-    );
+    final reason = await askReason(context, title: 'Motif (facultatif)', hint: 'Ex. : jour férié, formation');
     if (!mounted) return;
     try {
-      await ref
-          .read(proRepositoryProvider)
-          .addClosure(apiDay(date), reason: reason);
+      await ref.read(proRepositoryProvider).addClosure(apiDay(date), reason: reason);
       final fresh = await ref.refresh(proSalonProvider.future);
       if (!mounted) return;
       setState(() => _closures = [...?fresh?.closures]);
@@ -953,22 +829,14 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
       backgroundColor: c.bg,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screen,
-            0,
-            AppSpacing.screen,
-            AppSpacing.xxl,
-          ),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xxl),
           children: [
             const GlowScreenHeader(
               eyebrow: 'Mon salon',
               title: 'Horaires',
               subtitle: 'Les créneaux proposés aux clients en découlent.',
               showBack: true,
-              padding: EdgeInsets.only(
-                top: AppSpacing.sm,
-                bottom: AppSpacing.lg,
-              ),
+              padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
             ),
             ProSection(
               title: 'Semaine',
@@ -977,37 +845,18 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
                 children: [
                   for (var d = 1; d <= 7; d++)
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.xxs,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
                       child: Row(
                         children: [
-                          SizedBox(
-                            width: 92,
-                            child: Text(
-                              weekdayNames[d - 1],
-                              style: t.bodyLarge,
-                            ),
-                          ),
+                          SizedBox(width: 92, child: Text(weekdayNames[d - 1], style: t.bodyLarge)),
                           Expanded(
                             child: _week[d] == null
-                                ? Text(
-                                    'Fermé',
-                                    style: t.bodyMedium?.copyWith(
-                                      color: c.inkMuted,
-                                    ),
-                                  )
+                                ? Text('Fermé', style: t.bodyMedium?.copyWith(color: c.inkMuted))
                                 : Row(
                                     children: [
-                                      _TimeButton(
-                                        label: _week[d]!.opensAt,
-                                        onTap: () => _pickTime(d, true),
-                                      ),
+                                      _TimeButton(label: _week[d]!.opensAt, onTap: () => _pickTime(d, true)),
                                       Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: AppSpacing.xxs,
-                                        ),
+                                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
                                         child: Text('–', style: t.bodyMedium),
                                       ),
                                       _TimeButton(
@@ -1022,11 +871,7 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
                             value: _week[d] != null,
                             onChanged: (open) => setState(() {
                               _week[d] = open
-                                  ? OpeningRange(
-                                      weekday: d,
-                                      opensAt: _defaultRange.$1,
-                                      closesAt: _defaultRange.$2,
-                                    )
+                                  ? OpeningRange(weekday: d, opensAt: _defaultRange.$1, closesAt: _defaultRange.$2)
                                   : null;
                               _dirty = true;
                             }),
@@ -1063,28 +908,15 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
                       children: [
                         for (final cl in _closures)
                           ListTile(
-                            leading: Icon(
-                              IconsaxPlusLinear.calendar_remove,
-                              color: c.ink,
-                            ),
+                            leading: Icon(IconsaxPlusLinear.calendar_remove, color: c.ink),
                             title: Text(
-                              toBeginningOfSentenceCase(
-                                DateFormat(
-                                  'EEEE d MMMM y',
-                                  'fr',
-                                ).format(cl.date),
-                              ),
+                              toBeginningOfSentenceCase(DateFormat('EEEE d MMMM y', 'fr').format(cl.date)),
                               style: t.bodyLarge,
                             ),
-                            subtitle: cl.reason == null
-                                ? null
-                                : Text(cl.reason!, style: t.bodySmall),
+                            subtitle: cl.reason == null ? null : Text(cl.reason!, style: t.bodySmall),
                             trailing: IconButton(
                               tooltip: 'Supprimer',
-                              icon: Icon(
-                                IconsaxPlusLinear.trash,
-                                color: c.inkMuted,
-                              ),
+                              icon: Icon(IconsaxPlusLinear.trash, color: c.inkMuted),
                               onPressed: () => _removeClosure(cl),
                             ),
                           ),
@@ -1099,11 +931,7 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
 }
 
 class _TimeButton extends StatelessWidget {
-  const _TimeButton({
-    required this.label,
-    required this.onTap,
-    this.error = false,
-  });
+  const _TimeButton({required this.label, required this.onTap, this.error = false});
 
   final String label;
   final VoidCallback onTap;
@@ -1116,21 +944,13 @@ class _TimeButton extends StatelessWidget {
       borderRadius: AppRadius.small,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
         decoration: BoxDecoration(
           color: c.bg,
           borderRadius: AppRadius.small,
           border: error ? Border.all(color: c.danger) : null,
         ),
-        child: Text(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(color: error ? c.danger : c.ink),
-        ),
+        child: Text(label, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: error ? c.danger : c.ink)),
       ),
     );
   }

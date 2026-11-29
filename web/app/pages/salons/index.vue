@@ -14,6 +14,11 @@ const picker = ref()
 const categorie = computed(() => String(route.query.categorie ?? ''))
 const ville = computed(() => String(route.query.ville ?? ''))
 const q = ref(String(route.query.q ?? ''))
+/** Filtres de réservation (CONCEPTION §15), gardés dans l'URL : rien de personnel. */
+const dispo = computed(() => (['aujourdhui', 'demain'].includes(String(route.query.dispo)) ? String(route.query.dispo) : ''))
+const ouvert = computed(() => route.query.ouvert === '1')
+const budget = computed(() => Number(route.query.budget) || 0)
+const budgets = [3000, 5000, 10000, 20000]
 
 const urlCity = computed(() => cities.value?.data.find((c) => c.slug === ville.value))
 /** La ville de l'URL prime ; sinon la zone choisie dans ce navigateur. */
@@ -25,6 +30,9 @@ const { data, pending } = await useFetch<{ data: any[]; meta?: { radius_km?: num
   query: computed(() => ({
     category: categorie.value || undefined,
     q: (route.query.q as string) || undefined,
+    available: dispo.value === 'aujourdhui' ? 'today' : dispo.value === 'demain' ? 'tomorrow' : undefined,
+    open_now: ouvert.value ? 1 : undefined,
+    max_price: budget.value || undefined,
     ...areaQuery(zone.value),
   })),
 })
@@ -87,6 +95,18 @@ useSeoMeta({
         <button v-for="c in categories" :key="c.slug" role="listitem" class="chip" :class="{ 'is-active': categorie === c.slug }"
                 @click="setQuery({ categorie: c.slug })">{{ c.name }}</button>
       </div>
+      <div class="chips" role="group" aria-label="Filtres">
+        <button v-for="[v, label] in [['aujourdhui', 'Dispo aujourd'hui'], ['demain', 'Dispo demain']]" :key="v" class="chip" :aria-pressed="dispo === v"
+                :class="{ 'is-active': dispo === v }" @click="setQuery({ dispo: dispo === v ? undefined : v })">{{ label }}</button>
+        <button class="chip" :aria-pressed="ouvert" :class="{ 'is-active': ouvert }" @click="setQuery({ ouvert: ouvert ? undefined : '1' })">Ouvert maintenant</button>
+        <label class="chip chip--select" :class="{ 'is-active': budget }">
+          <span class="sr-only">Budget</span>
+          <select :value="budget" @change="setQuery({ budget: Number(($event.target as HTMLSelectElement).value) ? ($event.target as HTMLSelectElement).value : undefined })">
+            <option :value="0">Budget : sans limite</option>
+            <option v-for="b in budgets" :key="b" :value="b">Jusqu'à {{ formatMoney(b) }}</option>
+          </select>
+        </label>
+      </div>
     </header>
 
     <div class="bar">
@@ -105,8 +125,14 @@ useSeoMeta({
     </div>
     <div v-else-if="!salons.length" class="empty">
       <h2>Aucun salon pour cette recherche</h2>
-      <p class="muted">Essayez une autre prestation, un autre quartier ou une autre zone.</p>
-      <button class="btn btn--secondary" @click="picker?.open()">Changer de zone</button>
+      <template v-if="dispo || ouvert || budget">
+        <p class="muted">Aucun salon ne correspond à tous ces filtres.</p>
+        <button class="btn btn--secondary" @click="setQuery({ dispo: undefined, ouvert: undefined, budget: undefined })">Retirer les filtres</button>
+      </template>
+      <template v-else>
+        <p class="muted">Essayez une autre prestation, un autre quartier ou une autre zone.</p>
+        <button class="btn btn--secondary" @click="picker?.open()">Changer de zone</button>
+      </template>
     </div>
     <ClientOnly v-else-if="view === 'map'">
       <SalonMap :salons="salons" :here="here" />
@@ -134,6 +160,10 @@ useSeoMeta({
 .chip { flex: none; border: 1px solid var(--color-line); background: var(--color-surface); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); cursor: pointer;
   transition: background var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out); }
 .chip.is-active { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
+.chip--select { padding: 0; display: inline-flex; }
+.chip--select select { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; padding: var(--space-2) var(--space-4); cursor: pointer; border-radius: var(--radius-pill); }
+.chip--select option { color: var(--color-ink); background: var(--color-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
 .count { margin: 0; font-size: var(--step--1); }
 .views { display: inline-flex; padding: var(--space-1); gap: var(--space-1); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-pill); flex: none; }

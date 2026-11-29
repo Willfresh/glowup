@@ -32,4 +32,16 @@ class BookingReminder extends BookingNotification
             ? sprintf('« %s » à %s.%s', $this->service(), self::time($this->booking->starts_at), $address)
             : sprintf('Rappel : « %s » le %s.%s Empêchement ? Prévenez le salon.', $this->service(), self::when($this->booking->starts_at), $address);
     }
+
+    /** Un seul rappel par SMS, celui de la veille (N8). */
+    public function sendsSms(): bool
+    {
+        return $this->kind === '24h';
+    }
+
+    public function toSms(object $notifiable): string
+    {
+        return self::sms(sprintf('GlowUp : rappel, RDV demain %s chez %s (%s). Empechement ? Prevenez le salon. Ref %s',
+            self::time($this->booking->starts_at), $this->salonName(), $this->service(), $this->booking->reference));
+    }
 }

@@ -1,6 +1,8 @@
 /// Modèles de l'API GlowUp (lecture seule, construits depuis le JSON).
 library;
 
+import 'package:intl/intl.dart';
+
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 double _double(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 
@@ -25,6 +27,15 @@ class AppUser {
     role: '${j['role'] ?? 'client'}',
     photo: j['photo'] as String?,
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'email': ?email,
+    'phone': ?phone,
+    'role': role,
+    'photo': ?photo,
+  };
 }
 
 class Category {
@@ -48,6 +59,7 @@ class SalonSummary {
     required this.city,
     this.district,
     this.cover,
+    this.coverThumb,
     required this.ratingAvg,
     required this.ratingCount,
     this.priceFrom,
@@ -69,6 +81,10 @@ class SalonSummary {
   final bool locationExact;
   final String? district;
   final String? cover;
+
+  /// Vignette légère (~640 px) pour les listes (U3) ; à défaut, [cover].
+  final String? coverThumb;
+  String? get listImage => coverThumb ?? cover;
   final double ratingAvg;
   final int ratingCount;
   final int? priceFrom;
@@ -93,6 +109,7 @@ class SalonSummary {
     city: '${j['city'] ?? ''}',
     district: j['district'] as String?,
     cover: j['cover'] as String?,
+    coverThumb: j['cover_thumb'] as String?,
     ratingAvg: _double(j['rating_avg']),
     ratingCount: _int(j['rating_count']),
     priceFrom: j['price_from'] == null ? null : _int(j['price_from']),
@@ -190,6 +207,7 @@ class SalonDetail {
     this.phone,
     this.address,
     required this.photos,
+    this.photoThumbs = const [],
     required this.hours,
     required this.services,
     required this.reviews,
@@ -202,6 +220,9 @@ class SalonDetail {
   final String? phone;
   final String? address;
   final List<String> photos;
+
+  /// Vignettes des photos, dans le même ordre (galerie de la fiche).
+  final List<String> photoThumbs;
   final List<OpeningHours> hours;
   final List<ServiceItem> services;
   final List<ReviewItem> reviews;
@@ -213,6 +234,7 @@ class SalonDetail {
     phone: j['phone'] as String?,
     address: j['address'] as String?,
     photos: [for (final p in (j['photos'] as List? ?? const [])) '$p'],
+    photoThumbs: [for (final p in (j['photo_thumbs'] as List? ?? const [])) '$p'],
     hours: [
       for (final h in (j['opening_hours'] as List? ?? const [])) OpeningHours.fromJson(h as Map<String, dynamic>),
     ],
@@ -269,6 +291,7 @@ class Booking {
     this.salonAddress,
     required this.serviceName,
     required this.durationMin,
+    this.serviceId,
     this.payment,
   });
 
@@ -293,7 +316,12 @@ class Booking {
   final String? salonAddress;
   final String serviceName;
   final int durationMin;
+  final int? serviceId;
   final PaymentInfo? payment;
+
+  /// « Reprendre ce rendez-vous » : même salon, même prestation, nouveau créneau.
+  bool get canRebook => !isUpcoming && serviceId != null && salonSlug.isNotEmpty && status != 'pending_payment';
+  String get rebookPath => '/salon/$salonSlug?service=$serviceId';
 
   bool get isUpcoming => endsAt.isAfter(DateTime.now()) && (status == 'confirmed' || status == 'pending_payment');
 
@@ -329,6 +357,7 @@ class Booking {
       salonCover: salon['cover'] as String?,
       salonPhone: salon['phone'] as String?,
       salonAddress: salon['address'] as String?,
+      serviceId: service['id'] == null ? null : _int(service['id']),
       serviceName: '${service['name'] ?? ''}',
       durationMin: _int(service['duration_min']),
       payment: j['payment'] == null ? null : PaymentInfo.fromJson((j['payment'] as Map).cast<String, dynamic>()),
@@ -344,6 +373,46 @@ class Slot {
 
   factory Slot.fromJson(Map<String, dynamic> j) =>
       Slot(time: '${j['time']}', startsAt: DateTime.parse('${j['starts_at']}'));
+}
+
+/// Prochains créneaux libres d'un salon, pour sa prestation la plus courte (§15).
+class NextSlots {
+  const NextSlots({
+    required this.serviceId,
+    required this.serviceName,
+    required this.durationMin,
+    this.date,
+    this.slots = const [],
+  });
+
+  final int serviceId;
+  final String serviceName;
+  final int durationMin;
+
+  /// Jour local des créneaux ; `null` si rien de libre sur 14 jours.
+  final DateTime? date;
+  final List<Slot> slots;
+
+  factory NextSlots.fromJson(Map<String, dynamic> j) {
+    final s = (j['service'] as Map).cast<String, dynamic>();
+    final d = j['date'] == null ? null : DateTime.parse('${j['date']}');
+    return NextSlots(
+      serviceId: _int(s['id']),
+      serviceName: '${s['name']}',
+      durationMin: _int(s['duration_min']),
+      date: d == null ? null : DateTime(d.year, d.month, d.day),
+      slots: [for (final x in (j['slots'] as List? ?? const [])) Slot.fromJson((x as Map).cast<String, dynamic>())],
+    );
+  }
+
+  String dayLabel(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = date!.difference(today).inDays;
+    if (diff == 0) return "Aujourd'hui";
+    if (diff == 1) return 'Demain';
+    final label = DateFormat('EEEE d MMM', 'fr').format(date!);
+    return label[0].toUpperCase() + label.substring(1);
+  }
 }
 
 /// Ville du référentiel (CONCEPTION §13). `salonsCount` : salons visibles.

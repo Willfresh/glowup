@@ -8,7 +8,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Revenus : on compte les RDV payés confirmés ou honorés. Les annulés,
+ * Revenus : on compte les RDV payés (en ligne, ou au salon pour ceux qu'il a
+ * ajoutés lui-même, S12) confirmés ou honorés. Les annulés,
  * absents et impayés n'entrent pas dans le chiffre d'affaires.
  */
 class StatsController extends ProController
@@ -23,7 +24,7 @@ class StatsController extends ProController
         $period = function (CarbonImmutable $from, CarbonImmutable $to) use ($salon) {
             $base = Booking::where('salon_id', $salon->id)
                 ->where('starts_at', '>=', $from->utc())->where('starts_at', '<', $to->utc());
-            $earning = (clone $base)->whereIn('status', self::EARNING)->where('payment_status', 'paid');
+            $earning = (clone $base)->whereIn('status', self::EARNING)->whereIn('payment_status', ['paid', 'on_site']);
 
             return [
                 'bookings' => (clone $earning)->count(),

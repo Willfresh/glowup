@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\DeviceToken;
-use App\Models\Payment;
 use App\Models\Salon;
 use App\Models\Service;
 use App\Models\User;
@@ -12,11 +11,14 @@ use App\Notifications\BookingCancelledByClient;
 use App\Notifications\BookingCancelledBySalon;
 use App\Notifications\BookingConfirmed;
 use App\Notifications\BookingReminder;
+use App\Notifications\Channels\PushChannel;
+use App\Notifications\Channels\SmsChannel;
 use App\Notifications\NewBooking;
 use App\Notifications\RefundIssued;
 use App\Notifications\SalonApproved;
 use App\Notifications\SalonRejected;
 use App\Payments\PaymentManager;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
@@ -185,11 +187,13 @@ class NotificationsTest extends TestCase
         $b = $this->booking();
         $noEmail = User::factory()->create(['email' => null]);
 
-        $this->assertSame(['database', 'mail'], (new BookingConfirmed($b))->via($this->client));
+        // SMS en plus pour la confirmation quand le compte a un téléphone (N6, §15).
+        $this->assertSame(['database', SmsChannel::class, 'mail'], (new BookingConfirmed($b))->via($this->client));
+        $noEmail->forceFill(['phone' => null])->save();
         $this->assertSame(['database'], (new BookingConfirmed($b))->via($noEmail));
 
         DeviceToken::forceCreate(['user_id' => $this->client->id, 'token' => 'tok-1', 'platform' => 'android']);
-        $this->assertContains(\App\Notifications\Channels\PushChannel::class, (new BookingConfirmed($b))->via($this->client->fresh()));
+        $this->assertContains(PushChannel::class, (new BookingConfirmed($b))->via($this->client->fresh()));
     }
 
     public function test_push_never_shows_client_phone_on_lock_screen(): void
@@ -215,7 +219,7 @@ class NotificationsTest extends TestCase
     public function test_notifications_are_queued_after_commit(): void
     {
         $n = new BookingConfirmed($this->booking());
-        $this->assertInstanceOf(\Illuminate\Contracts\Queue\ShouldQueue::class, $n);
+        $this->assertInstanceOf(ShouldQueue::class, $n);
         $this->assertTrue($n->afterCommit);
     }
 

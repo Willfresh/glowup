@@ -35,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
     };
 
     void openExplore({String? category}) {
-      ref.read(exploreQueryProvider.notifier).state = SalonQuery(category: category);
+      ref.read(exploreQueryProvider.notifier).state = ref.read(exploreQueryProvider).copyWith(category: category);
       context.go('/explore');
     }
 

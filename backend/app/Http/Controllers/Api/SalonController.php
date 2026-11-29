@@ -10,7 +10,9 @@ use App\Models\Salon;
 use App\Services\SlotService;
 use App\Support\Geo;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -31,7 +33,11 @@ class SalonController extends Controller
             'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lng'],
             'lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
             'radius_km' => ['nullable', 'numeric', 'min:1', 'max:50'],
+            'max_price' => ['nullable', 'integer', 'min:0'],
+            'open_now' => ['nullable', 'boolean'],
+            'available' => ['nullable', 'in:today,tomorrow'],
         ]);
+        $now = CarbonImmutable::now(config('glowup.timezone'));
 
         $query = Salon::query()->visible()
             // Slug ou nom, peu importe la casse et les accents (L4, L7).
@@ -42,19 +48,37 @@ class SalonController extends Controller
                     ->orWhere('district', 'like', "%{$text}%")
                     ->orWhereHas('services', fn (Builder $q) => $q->where('is_active', true)->where('name', 'like', "%{$text}%"))
             ))
-            ->when($data['category'] ?? null, fn (Builder $q, $slug) => $q->whereHas(
+            // F2 : catégorie et prix s'appliquent à la même prestation.
+            ->when(isset($data['category']) || isset($data['max_price']), fn (Builder $q) => $q->whereHas(
                 'services',
-                fn (Builder $q) => $q->where('is_active', true)->whereHas('category', fn (Builder $q) => $q->where('slug', $slug))
+                fn (Builder $q) => $this->matchingServices($q, $data)
             ))
+            ->when($request->boolean('open_now'), fn (Builder $q) => $q
+                ->whereHas('openingHours', fn (Builder $q) => $q->where('weekday', $now->dayOfWeekIso)
+                    ->where('opens_at', '<=', $now->format('H:i:s'))
+                    ->where('closes_at', '>', $now->format('H:i:s')))
+                ->whereDoesntHave('closures', fn (Builder $q) => $q->where('date', $now->toDateString())))
             ->withMin(['services as price_from' => fn (Builder $q) => $q->where('is_active', true)], 'price');
 
-        if (isset($data['lat'], $data['lng'])) {
-            return $this->near($query, (float) $data['lat'], (float) $data['lng'], (float) ($data['radius_km'] ?? self::RADII_KM[0]));
+        // F1 : « disponible aujourd'hui / demain » = au moins un créneau libre pour une
+        // prestation qui correspond aux filtres. Calculé après la requête (créneaux).
+        $keep = null;
+        if (isset($data['available'])) {
+            $date = ($data['available'] === 'today' ? $now : $now->addDay())->toDateString();
+            $keep = fn (Salon $salon) => $this->hasFreeSlot($salon, $date, $data);
         }
 
-        return SalonResource::collection(
-            $query->orderByDesc('rating_avg')->orderByDesc('rating_count')->paginate(20)->withQueryString()
-        );
+        if (isset($data['lat'], $data['lng'])) {
+            return $this->near($query, (float) $data['lat'], (float) $data['lng'], (float) ($data['radius_km'] ?? self::RADII_KM[0]), $keep);
+        }
+
+        $query->orderByDesc('rating_avg')->orderByDesc('rating_count');
+        if ($keep) {
+            // F4 : on borne le calcul ; pas de pagination pour ce filtre.
+            return SalonResource::collection($query->limit(100)->get()->filter($keep)->take(20)->values());
+        }
+
+        return SalonResource::collection($query->paginate(20)->withQueryString());
     }
 
     public function show(Salon $salon): SalonDetailResource
@@ -71,6 +95,33 @@ class SalonController extends Controller
         ]);
 
         return new SalonDetailResource($salon);
+    }
+
+    /**
+     * Prochains créneaux libres, pour la prestation la plus courte (la fiche
+     * salon les montre sans demander de choisir d'abord). Cherche sur 14 jours.
+     */
+    public function nextSlots(Salon $salon, SlotService $slots): JsonResponse
+    {
+        abort_unless($salon->status === 'approved', 404);
+
+        $service = $salon->services()->where('is_active', true)->orderBy('duration_min')->orderBy('price')->first();
+        if (! $service) {
+            return response()->json(['data' => null]);
+        }
+        $day = CarbonImmutable::now(config('glowup.timezone'));
+        for ($i = 0; $i < 14; $i++, $day = $day->addDay()) {
+            $free = $slots->forDate($salon, $service, $day->toDateString());
+            if ($free) {
+                break;
+            }
+        }
+
+        return response()->json(['data' => [
+            'service' => ['id' => $service->id, 'name' => $service->name, 'duration_min' => $service->duration_min, 'price' => $service->price],
+            'date' => $free ? $day->toDateString() : null,
+            'slots' => array_slice($free, 0, 4),
+        ]]);
     }
 
     public function slots(Request $request, Salon $salon, SlotService $slots): JsonResponse
@@ -100,11 +151,14 @@ class SalonController extends Controller
      * exacte en PHP — portable SQLite / MySQL. Sans résultat, le rayon s'élargit
      * par paliers (L3). La position n'est jamais enregistrée (L1).
      */
-    private function near(Builder $query, float $lat, float $lng, float $radiusKm): AnonymousResourceCollection
+    private function near(Builder $query, float $lat, float $lng, float $radiusKm, ?Closure $keep = null): AnonymousResourceCollection
     {
         $radii = [$radiusKm, ...array_filter(self::RADII_KM, fn ($r) => $r > $radiusKm)];
         foreach ($radii as $radius) {
             $salons = $this->within(clone $query, $lat, $lng, $radius);
+            if ($keep) {
+                $salons = $salons->filter($keep)->values();
+            }
             if ($salons->isNotEmpty()) {
                 break;
             }
@@ -133,5 +187,20 @@ class SalonController extends Controller
             ->sortBy('distance_km')
             ->take(50)
             ->values();
+    }
+
+    /** Prestations actives qui correspondent aux filtres catégorie et prix. */
+    private function matchingServices(Builder|HasMany $q, array $data): Builder|HasMany
+    {
+        return $q->where('is_active', true)
+            ->when($data['category'] ?? null, fn ($q, $slug) => $q->whereHas('category', fn (Builder $q) => $q->where('slug', $slug)))
+            ->when(isset($data['max_price']), fn ($q) => $q->where('price', '<=', (int) $data['max_price']));
+    }
+
+    private function hasFreeSlot(Salon $salon, string $date, array $data): bool
+    {
+        $service = $this->matchingServices($salon->services(), $data)->orderBy('duration_min')->first();
+
+        return $service !== null && app(SlotService::class)->forDate($salon, $service, $date) !== [];
     }
 }

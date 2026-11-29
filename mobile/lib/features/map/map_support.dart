@@ -52,5 +52,4 @@ class MapSplit {
 }
 
 /// Itinéraire dans l'appli de cartes du téléphone.
-Uri directionsUri(double lat, double lng) =>
-    Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$lat,$lng');
+Uri directionsUri(double lat, double lng) => Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$lat,$lng');

@@ -46,7 +46,10 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/salon/:slug',
-      builder: (_, s) => SalonDetailScreen(slug: s.pathParameters['slug']!),
+      builder: (_, s) => SalonDetailScreen(
+        slug: s.pathParameters['slug']!,
+        serviceId: int.tryParse(s.uri.queryParameters['service'] ?? ''),
+      ),
     ),
     GoRoute(
       path: '/booking/:ref',

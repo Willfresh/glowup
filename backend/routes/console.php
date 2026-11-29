@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\Salon;
+use App\Models\SalonPhoto;
 use App\Services\BookingService;
+use App\Support\Thumbs;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -18,3 +21,9 @@ Artisan::command('bookings:remind', function (BookingService $bookings) {
 })->purpose('Rappels aux clients 24 h et 2 h avant leur rendez-vous');
 
 Schedule::command('bookings:remind')->everyFiveMinutes()->withoutOverlapping();
+
+Artisan::command('media:thumbs', function () {
+    $paths = Salon::whereNotNull('cover')->pluck('cover')->merge(SalonPhoto::pluck('path'))->unique();
+    $made = $paths->filter(fn ($p) => Thumbs::make($p) !== null)->count();
+    $this->info("{$made} vignette(s) prête(s) sur {$paths->count()} image(s).");
+})->purpose('Crée les vignettes manquantes des photos de salons (économie de données, U3)');

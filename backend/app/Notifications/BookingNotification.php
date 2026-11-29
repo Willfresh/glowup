@@ -40,6 +40,12 @@ abstract class BookingNotification extends GlowNotification
         return (string) $this->booking->service?->name;
     }
 
+    /** « mar. 8 déc. 10:00 » : date courte pour les SMS. */
+    protected function shortWhen(): string
+    {
+        return $this->booking->starts_at->copy()->setTimezone(config('glowup.timezone'))->locale('fr')->isoFormat('ddd D MMM HH:mm');
+    }
+
     protected function salonName(): string
     {
         return (string) $this->booking->salon?->name;

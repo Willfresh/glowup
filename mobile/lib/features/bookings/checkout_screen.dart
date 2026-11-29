@@ -92,7 +92,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _phoneError = e.fieldErrors['phone']);
-      if (e.fieldErrors['phone'] == null) GlowSnack.error(context, e.message);
+      if (e.isNetwork) {
+        // U4 : la demande est peut-être partie. Réessayer ne crée pas de 2e paiement.
+        GlowSnack.error(
+          context,
+          'Connexion instable. Si une demande de paiement est arrivée sur votre téléphone, validez-la ; '
+          'sinon réessayez : vous ne paierez pas deux fois.',
+        );
+      } else if (e.fieldErrors['phone'] == null) {
+        GlowSnack.error(context, e.message);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -245,7 +254,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text('Cette page se met à jour automatiquement.', style: t.bodySmall, textAlign: TextAlign.center),
+            Text(
+              'Cette page se met à jour automatiquement, même si la connexion coupe un instant. '
+              'Ne relancez pas le paiement tant que la demande est sur votre téléphone.',
+              style: t.bodySmall,
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),

@@ -36,23 +36,40 @@ class PaymentManager
         };
     }
 
+    /** Fenêtre pendant laquelle un nouvel appui sur « Payer » réutilise la demande en cours. */
+    private const RETRY_REUSE_MINUTES = 2;
+
     public function start(Booking $booking, string $method, ?string $phone): Payment
     {
         $provider = $this->providerFor($method);
         abort_if($provider === 'flutterwave', 422, 'Le paiement par carte arrive bientôt. Utilisez T-Money ou Flooz.');
+
+        // U4 : réponse perdue (réseau faible) puis nouvel appui sur « Payer » : on renvoie
+        // la demande en cours au lieu d'en créer une 2e (deux invites, risque de payer deux fois).
+        $phoneHash = $phone ? hash('sha256', $phone) : null;
+        $recent = $booking->payments()->where('status', 'pending')
+            ->where('created_at', '>=', now()->subMinutes(self::RETRY_REUSE_MINUTES))
+            ->latest('id')->get()
+            ->first(fn (Payment $p) => ($p->payload['method'] ?? null) === $method && ($p->payload['phone_hash'] ?? null) === $phoneHash);
+        if ($recent) {
+            return $recent;
+        }
 
         $payment = $booking->payments()->forceCreate([
             'booking_id' => $booking->id,
             'provider' => $provider,
             'amount' => $booking->price,
             'status' => 'pending',
-            'payload' => ['method' => $method],
+            'payload' => ['method' => $method, 'phone_hash' => $phoneHash],
         ]);
 
         $result = $this->gateway($provider)->initiate($payment, $method, $phone);
         $payment->forceFill([
             'provider_ref' => $result['provider_ref'],
-            'payload' => ['method' => $method, 'instructions' => $result['instructions'], 'redirect_url' => $result['redirect_url']],
+            'payload' => [
+                'method' => $method, 'phone_hash' => $phoneHash,
+                'instructions' => $result['instructions'], 'redirect_url' => $result['redirect_url'],
+            ],
         ])->save();
 
         return $payment;
@@ -90,9 +107,18 @@ class PaymentManager
                 return 'amount_mismatch';
             }
 
-            $payment->forceFill(['status' => 'succeeded', 'paid_at' => now()])->save();
-
             $booking = Booking::whereKey($payment->booking_id)->lockForUpdate()->first();
+
+            // U5 : RDV déjà payé par une autre demande : ce paiement est un doublon à
+            // rembourser ; le rendez-vous, lui, reste confirmé et payé.
+            if ($booking->payment_status === 'paid') {
+                $payment->forceFill(['status' => 'duplicate', 'paid_at' => now()])->save();
+                Log::warning('Paiement en double à rembourser', ['payment' => $payment->id, 'booking' => $booking->reference]);
+
+                return 'ok';
+            }
+
+            $payment->forceFill(['status' => 'succeeded', 'paid_at' => now()])->save();
             if ($booking->status === 'pending_payment') {
                 $booking->forceFill(['status' => 'confirmed', 'payment_status' => 'paid', 'expires_at' => null])->save();
                 // Une seule fois, au passage à « confirmé » (N5), envoyées après la transaction (N4).

@@ -189,11 +189,24 @@ class ProBooking {
     required this.serviceName,
     this.cancelReason,
     this.cancelledBy,
+    this.source = 'app',
   });
 
   final String reference;
   final String status;
   final String paymentStatus;
+
+  /// `app` (réservé et payé en ligne) ou `salon` (appel, client de passage).
+  final String source;
+  bool get addedBySalon => source == 'salon';
+
+  String get paymentLabel => switch (paymentStatus) {
+    'on_site' => 'À régler au salon',
+    'paid' => 'Payé en ligne',
+    'refund_due' => 'Remboursement en cours',
+    'refunded' => 'Remboursé',
+    _ => 'Non payé',
+  };
   final int price;
   final DateTime startsAt;
   final DateTime endsAt;
@@ -236,6 +249,7 @@ class ProBooking {
       serviceName: '${service['name'] ?? ''}',
       cancelReason: _str(j['cancel_reason']),
       cancelledBy: _str(j['cancelled_by']),
+      source: '${j['source'] ?? 'app'}',
     );
   }
 }

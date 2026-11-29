@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
+import '../../core/data_saver.dart';
 import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
 import '../../core/widgets/ui.dart';
@@ -90,6 +91,23 @@ class ProfileScreen extends ConsumerWidget {
                     onTap: () => ref.read(themeModeProvider.notifier).state = m,
                   ),
               ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xl, AppSpacing.screen, AppSpacing.xs),
+              child: Text('Données mobiles'.toUpperCase(), style: t.labelSmall),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+              child: Container(
+                decoration: BoxDecoration(color: context.colors.surface, borderRadius: AppRadius.content),
+                child: SwitchListTile(
+                  value: ref.watch(dataSaverProvider),
+                  onChanged: (v) => ref.read(dataSaverProvider.notifier).set(v),
+                  title: Text('Économiseur de données', style: t.titleSmall),
+                  subtitle: Text('Photos allégées et plans chargés seulement si vous les demandez.', style: t.bodySmall),
+                  shape: RoundedRectangleBorder(borderRadius: AppRadius.content),
+                ),
+              ),
             ),
             if (user != null) ...[
               const SizedBox(height: AppSpacing.xl),

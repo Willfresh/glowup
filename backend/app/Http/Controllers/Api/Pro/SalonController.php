@@ -8,6 +8,7 @@ use App\Models\Salon;
 use App\Support\Geo;
 use App\Support\Media;
 use App\Support\Phone;
+use App\Support\Thumbs;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -74,7 +75,7 @@ class SalonController extends ProController
         $path = $this->storeImage($request, $salon);
 
         if ($salon->cover && ! str_starts_with($salon->cover, 'http')) {
-            Storage::disk('public')->delete($salon->cover);
+            Storage::disk('public')->delete([$salon->cover, Thumbs::pathFor($salon->cover)]);
         }
         $salon->cover = $path;
         $salon->save();
@@ -99,7 +100,7 @@ class SalonController extends ProController
     {
         $item = $this->salon($request)->photos()->findOrFail($photo);
         if (! str_starts_with($item->path, 'http')) {
-            Storage::disk('public')->delete($item->path);
+            Storage::disk('public')->delete([$item->path, Thumbs::pathFor($item->path)]);
         }
         $item->delete();
 
@@ -150,7 +151,7 @@ class SalonController extends ProController
         $km = Geo::km((float) $data['latitude'], (float) $data['longitude'], $city->latitude, $city->longitude);
         if ($km > self::MAX_KM_FROM_CITY) {
             throw ValidationException::withMessages([
-                'latitude' => "Cette position est à ".round($km)." km de {$city->name}. Relevez-la depuis le salon, ou corrigez la ville.",
+                'latitude' => 'Cette position est à '.round($km)." km de {$city->name}. Relevez-la depuis le salon, ou corrigez la ville.",
             ]);
         }
     }
@@ -162,11 +163,14 @@ class SalonController extends ProController
         /** @var UploadedFile $file */
         $file = $request->file('image');
 
-        return $file->storeAs(
+        $path = $file->storeAs(
             'salons/'.$salon->id,
             Str::random(32).'.'.($file->guessExtension() ?? 'jpg'),
             'public',
         );
+        Thumbs::make($path);
+
+        return $path;
     }
 
     private function uniqueSlug(string $name): string

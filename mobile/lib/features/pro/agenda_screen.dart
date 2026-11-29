@@ -4,6 +4,8 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/api/api_client.dart';
+import '../../core/api/models.dart';
 import '../../core/api/pro_models.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
@@ -25,6 +27,27 @@ class AgendaScreen extends ConsumerStatefulWidget {
 class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   late final DateTime _today = DateUtils.dateOnly(DateTime.now());
   late DateTime _day = _today;
+
+  Future<void> _addBooking(ProSalon salon, String day) async {
+    final services = salon.services.where((x) => x.isActive).toList();
+    if (services.isEmpty) {
+      GlowSnack.error(context, "Ajoutez d'abord une prestation active.");
+      return;
+    }
+    final added = await showModalBottomSheet<bool>(
+      useRootNavigator: true,
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: context.colors.surface,
+      builder: (_) => _WalkInSheet(services: services, day: _day),
+    );
+    if (added == true && mounted) {
+      ref.invalidate(proAgendaProvider(day));
+      GlowSnack.success(context, "Rendez-vous ajouté à l'agenda.");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +72,15 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   eyebrow: s.name,
                   title: 'Agenda',
                   showBack: false,
-                  actions: const [NotificationBell()],
+                  actions: [
+                    GlowRoundButton(
+                      icon: IconsaxPlusLinear.add,
+                      semanticLabel: 'Ajouter un rendez-vous',
+                      onTap: () => _addBooking(s, day),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    const NotificationBell(),
+                  ],
                 ),
                 if (!s.isApproved)
                   Padding(
@@ -81,7 +112,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                               GlowEmptyState(
                                 icon: IconsaxPlusLinear.calendar_2,
                                 title: 'Aucun rendez-vous',
-                                subtitle: 'Les réservations payées apparaissent ici automatiquement.',
+                                subtitle:
+                                    'Les réservations payées apparaissent ici automatiquement. '
+                                    'Un appel ou une cliente de passage ? Ajoutez-la vous-même.',
+                                actionLabel: 'Ajouter un rendez-vous',
+                                onAction: () => _addBooking(s, day),
                               ),
                             ],
                           );
@@ -323,7 +358,12 @@ class _ProBookingCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xxs),
-                    Text(booking.serviceName, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall),
+                    Text(
+                      booking.addedBySalon ? '${booking.serviceName} · ${booking.paymentLabel}' : booking.serviceName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall,
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
@@ -338,6 +378,134 @@ class _ProBookingCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Rendez-vous pris par téléphone ou client de passage : même grille de
+/// créneaux et même capacité que l'appli (S10), réglé au salon.
+class _WalkInSheet extends ConsumerStatefulWidget {
+  const _WalkInSheet({required this.services, required this.day});
+
+  final List<ProService> services;
+  final DateTime day;
+
+  @override
+  ConsumerState<_WalkInSheet> createState() => _WalkInSheetState();
+}
+
+class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  late ProService _service = widget.services.first;
+  Slot? _slot;
+  bool _busy = false;
+  Map<String, String> _errors = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _name.addListener(() => setState(() {})); // le bouton s'active dès que le nom est saisi
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _errors = const {};
+    });
+    try {
+      await ref
+          .read(proRepositoryProvider)
+          .addBooking(
+            serviceId: _service.id,
+            startsAt: _slot!.startsAt,
+            clientName: _name.text.trim(),
+            clientPhone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
+          );
+      if (mounted) Navigator.of(context).pop(true);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _errors = e.fieldErrors);
+      if (e.fieldErrors.isEmpty) {
+        GlowSnack.error(context, e.message);
+        ref.invalidate(proSlotsProvider((serviceId: _service.id, day: apiDay(widget.day))));
+        setState(() => _slot = null);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final slots = ref.watch(proSlotsProvider((serviceId: _service.id, day: apiDay(widget.day))));
+    final dayLabel = DateFormat('EEEE d MMMM', 'fr').format(widget.day);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xl),
+        children: [
+          Text('Ajouter un rendez-vous', style: t.headlineSmall),
+          const SizedBox(height: AppSpacing.xxs),
+          Text('${dayLabel[0].toUpperCase()}${dayLabel.substring(1)} · réglé au salon', style: t.bodySmall),
+          const SizedBox(height: AppSpacing.md),
+          ProField(label: 'Nom du client', controller: _name, hint: 'Ex. : Ama K.', error: _errors['client_name']),
+          ProField(
+            label: 'Téléphone (facultatif)',
+            controller: _phone,
+            hint: '+228 90 00 00 00',
+            keyboardType: TextInputType.phone,
+            icon: IconsaxPlusLinear.call,
+            error: _errors['client_phone'],
+          ),
+          const GlowFieldLabel('Prestation'),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final sv in widget.services)
+                GlowChip(
+                  label: '${sv.name} · ${MoneyFormatter().format(sv.price)}',
+                  selected: sv.id == _service.id,
+                  onTap: () => setState(() {
+                    _service = sv;
+                    _slot = null;
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const GlowFieldLabel('Heure'),
+          slots.when(
+            loading: () => const GlowLoaderCentered(padding: EdgeInsets.all(AppSpacing.md)),
+            error: (e, _) => Text('$e', style: t.bodySmall),
+            data: (list) => list.isEmpty
+                ? Text('Plus de place ce jour-là pour cette prestation.', style: t.bodySmall)
+                : Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final sl in list)
+                        GlowChip(label: sl.time, selected: sl.time == _slot?.time, onTap: () => setState(() => _slot = sl)),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          PillButton(
+            label: _busy ? 'Ajout…' : (_slot == null ? 'Choisissez une heure' : 'Ajouter à ${_slot!.time}'),
+            onPressed: _slot == null || _busy || _name.text.trim().length < 2 ? null : _save,
+          ),
+        ],
       ),
     );
   }

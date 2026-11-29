@@ -54,5 +54,12 @@ return [
     ],
 
     // Lien des boutons dans les e-mails (site public).
+    /*
+    | SMS (confirmation, rappel de la veille, annulation par le salon).
+    | `log` : écrits dans le journal (aucun fournisseur choisi pour l'instant) ;
+    | `none` : désactivés. Un fournisseur réel s'ajoute derrière App\Sms\SmsSender.
+    */
+    'sms_driver' => env('SMS_DRIVER', 'log'),
+
     'web_url' => env('GLOWUP_WEB_URL', 'http://localhost:3010'),
 ];

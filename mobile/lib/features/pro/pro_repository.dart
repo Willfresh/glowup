@@ -71,6 +71,28 @@ class ProRepository {
   Future<ReviewItem> replyToReview(int id, String reply) =>
       _call(() async => ReviewItem.fromJson(_data(await _dio.post('/pro/reviews/$id/reply', data: {'reply': reply}))));
 
+  /// Rendez-vous pris par téléphone ou client de passage (S10).
+  Future<ProBooking> addBooking({
+    required int serviceId,
+    required DateTime startsAt,
+    required String clientName,
+    String? clientPhone,
+  }) => _call(
+    () async => ProBooking.fromJson(
+      _data(
+        await _dio.post(
+          '/pro/bookings',
+          data: {
+            'service_id': serviceId,
+            'starts_at': startsAt.toUtc().toIso8601String(),
+            'client_name': clientName,
+            'client_phone': ?clientPhone,
+          },
+        ),
+      ),
+    ),
+  );
+
   Future<ProBooking> act(String reference, String action, {String? reason}) => _call(
     () async =>
         ProBooking.fromJson(_data(await _dio.post('/pro/bookings/$reference/$action', data: {'reason': ?reason}))),
@@ -98,6 +120,16 @@ final proAgendaProvider = FutureProvider.family<List<ProBooking>, String>((ref, 
   try {
     final res = await ref.read(dioProvider).get('/pro/bookings', queryParameters: {'from': day, 'to': day});
     return [for (final b in res.data['data'] as List) ProBooking.fromJson((b as Map).cast<String, dynamic>())];
+  } catch (e) {
+    throw ApiException.from(e);
+  }
+});
+
+/// Créneaux libres vus par le salon (sans délai de réservation en ligne).
+final proSlotsProvider = FutureProvider.autoDispose.family<List<Slot>, ({int serviceId, String day})>((ref, key) async {
+  try {
+    final res = await ref.read(dioProvider).get('/pro/slots', queryParameters: {'service_id': key.serviceId, 'date': key.day});
+    return [for (final s in res.data['data']['slots'] as List) Slot.fromJson((s as Map).cast<String, dynamic>())];
   } catch (e) {
     throw ApiException.from(e);
   }

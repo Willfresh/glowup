@@ -91,6 +91,28 @@ async function loadSlots() {
 watch([serviceId, date], loadSlots)
 onMounted(() => { if (serviceId.value) loadSlots() })
 
+/** Prochaines disponibilités (prestation la plus courte), chargées dans le navigateur. */
+const next = ref<{ service: { id: number; name: string }; date: string | null; slots: { time: string; starts_at: string }[] } | null>(null)
+onMounted(async () => {
+  try {
+    next.value = (await $fetch<{ data: any }>(`/salons/${slug}/next-slots`, { baseURL: config.public.apiBase })).data
+  } catch { /* facultatif : la fiche reste utilisable */ }
+})
+const nextDay = computed(() => {
+  const d = next.value?.date
+  if (!d) return ''
+  const idx = dayList.value.findIndex((x) => x.iso === d)
+  if (idx === 0) return "aujourd'hui"
+  if (idx === 1) return 'demain'
+  return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))
+})
+function pickNext(s: { starts_at: string }) {
+  if (!next.value?.date) return
+  serviceId.value = next.value.service.id
+  date.value = next.value.date
+  slot.value = s.starts_at
+}
+
 const panel = ref<HTMLElement>()
 function choose(id: number) {
   serviceId.value = id
@@ -201,7 +223,20 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
       <!-- Panneau de réservation -->
       <aside ref="panel" class="book" aria-labelledby="book-title">
         <h2 id="book-title">Réserver</h2>
-        <p v-if="!service" class="muted">Choisissez une prestation pour voir les créneaux libres.</p>
+        <!-- Sans prestation choisie, le panneau la propose lui-même (pas de bouton grisé). -->
+        <div v-if="!service" class="pick">
+          <div v-if="next?.slots.length" class="next">
+            <p class="small"><strong>Prochaines disponibilités, {{ nextDay }}</strong><br><span class="muted">pour « {{ next.service.name }} »</span></p>
+            <div class="next__slots">
+              <button v-for="s in next.slots" :key="s.starts_at" type="button" class="slot num" @click="pickNext(s)">{{ s.time }}</button>
+            </div>
+          </div>
+          <p class="muted small">Quelle prestation ?</p>
+          <button v-for="s in salon.services" :key="s.id" type="button" class="pick__item" @click="choose(s.id)">
+            <span>{{ s.name }} <span class="muted small">· {{ durationLabel(s.duration_min) }}</span></span>
+            <span class="num">{{ formatMoney(s.price) }}</span>
+          </button>
+        </div>
         <template v-else>
           <p class="book__service"><strong>{{ service.name }}</strong> · {{ durationLabel(service.duration_min) }} · <span class="num">{{ formatMoney(service.price) }}</span></p>
           <div class="days" role="listbox" aria-label="Jour">
@@ -216,9 +251,10 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
             <button v-for="s in slots ?? []" v-else :key="s.starts_at" class="slot num" :class="{ 'is-selected': slot === s.starts_at }" @click="slot = s.starts_at">{{ s.time }}</button>
           </div>
         </template>
-        <button class="btn book__cta" :disabled="!slot || booking" @click="reserve">
-          {{ booking ? 'Réservation…' : slot ? `Réserver à ${slots?.find((s) => s.starts_at === slot)?.time ?? ''}` : 'Choisir un créneau' }}
+        <button v-if="service" class="btn book__cta" :disabled="!slot || booking" @click="reserve">
+          {{ booking ? 'Réservation…' : slot ? `Réserver à ${slots?.find((s) => s.starts_at === slot)?.time ?? ''}` : 'Choisissez un horaire' }}
         </button>
+        <button v-if="service" type="button" class="link book__change" @click="serviceId = null">Changer de prestation</button>
         <p class="muted small">Paiement T-Money ou Flooz à l'étape suivante. Annulation gratuite jusqu'à 24 h avant.</p>
       </aside>
     </div>
@@ -276,6 +312,15 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
 .hours dd { margin: 0; text-align: right; }
 .link { color: var(--color-primary); font-weight: 500; text-decoration: none; }
 .plan { margin: var(--space-4) 0 var(--space-3); }
+.next { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--color-bg); border-radius: var(--radius-md); margin-bottom: var(--space-2); }
+.next__slots { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.next__slots .slot { padding: var(--space-2) var(--space-4); }
+.pick { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.pick p { margin: 0; }
+.pick__item { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-line);
+  border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; }
+.pick__item:hover { border-color: var(--color-ink); }
+.book__change { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; justify-self: start; margin-top: var(--space-2); }
 
 .book { position: sticky; top: calc(var(--space-16) + var(--space-8)); display: grid; gap: var(--space-4); background: var(--color-surface);
   border-radius: var(--radius-lg); padding: var(--space-6); box-shadow: var(--shadow-soft); scroll-margin-top: calc(var(--space-16) + var(--space-8)); }

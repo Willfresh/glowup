@@ -16,6 +16,10 @@ class ApiException implements Exception {
   final int? status;
   final Map<String, String> fieldErrors;
 
+  /// Pas de réponse du serveur (réseau coupé, délai dépassé) : l'action a pu
+  /// aboutir quand même ; c'est à l'écran de le dire (U4).
+  bool get isNetwork => status == null;
+
   factory ApiException.from(Object error) {
     if (error is ApiException) return error;
     if (error is DioException) {

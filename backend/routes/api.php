@@ -29,6 +29,7 @@ Route::prefix('v1')->group(function () {
     Route::get('salons', [SalonController::class, 'index']);
     Route::get('salons/{salon:slug}', [SalonController::class, 'show']);
     Route::get('salons/{salon:slug}/slots', [SalonController::class, 'slots'])->middleware('throttle:60,1');
+    Route::get('salons/{salon:slug}/next-slots', [SalonController::class, 'nextSlots'])->middleware('throttle:60,1');
     Route::get('salons/{salon:slug}/reviews', [ReviewController::class, 'index']);
 
     // Notifications des prestataires de paiement (authentifiées par signature / contre-appel).
@@ -79,6 +80,8 @@ Route::prefix('v1')->group(function () {
             Route::delete('closures/{closure}', [Pro\ScheduleController::class, 'deleteClosure'])->whereNumber('closure');
 
             Route::get('bookings', [Pro\AgendaController::class, 'index']);
+            Route::get('slots', [Pro\AgendaController::class, 'slots']);
+            Route::post('bookings', [Pro\AgendaController::class, 'store'])->middleware('throttle:60,1');
             Route::post('bookings/{reference}/complete', [Pro\AgendaController::class, 'complete']);
             Route::post('bookings/{reference}/no-show', [Pro\AgendaController::class, 'noShow']);
             Route::post('bookings/{reference}/cancel', [Pro\AgendaController::class, 'cancel']);

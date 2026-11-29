@@ -12,8 +12,13 @@ const distance = computed(() => {
 
 <template>
   <NuxtLink :to="`/salons/${salon.slug}`" class="card-salon" :class="`card-salon--${size ?? 'normal'}`">
-    <img v-if="salon.cover" :src="salon.cover" :alt="`Salon ${salon.name}`" loading="lazy" class="card-salon__img">
-    <span v-else class="card-salon__img card-salon__img--empty" aria-hidden="true">{{ salon.name.charAt(0) }}</span>
+    <img v-if="salon.cover" :src="salon.cover_thumb ?? salon.cover" :alt="`Salon ${salon.name}`" loading="lazy" class="card-salon__img">
+    <!-- Sans photo : pas d'image d'illustration (on croirait voir le salon), une composition sobre. -->
+    <span v-else class="card-salon__img card-salon__img--empty" aria-hidden="true">
+      <AppLogo :size="220" class="card-salon__mark" />
+      <span class="card-salon__initial">{{ salon.name.charAt(0) }}</span>
+      <span class="eyebrow card-salon__soon">Photos à venir</span>
+    </span>
     <span class="card-salon__panel">
       <span class="eyebrow">{{ salonTypes[salon.type] ?? salon.type }} · {{ place }}<template v-if="distance"> · {{ distance }}</template></span>
       <span class="card-salon__name">{{ salon.name }}</span>
@@ -31,7 +36,11 @@ const distance = computed(() => {
 .card-salon--large { aspect-ratio: 4 / 4.6; }
 .card-salon__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform calc(var(--motion-base) * 2) var(--ease-out); }
 .card-salon:hover .card-salon__img { transform: scale(1.04); }
-.card-salon__img--empty { display: grid; place-items: center; font-family: var(--font-display); font-size: var(--step-5); color: var(--color-primary); }
+.card-salon__img--empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); padding-bottom: 30%; overflow: hidden;
+  background: radial-gradient(120% 90% at 80% 10%, var(--color-decor-soft), var(--color-primary-soft)); color: var(--color-primary); }
+.card-salon__mark { position: absolute; right: -18%; bottom: 8%; opacity: .12; }
+.card-salon__initial { font-family: var(--font-display); font-size: var(--step-5); line-height: 1; }
+.card-salon__soon { color: var(--color-primary); }
 .card-salon__panel { position: absolute; left: var(--space-3); right: var(--space-3); bottom: var(--space-3); display: grid; gap: var(--space-1);
   background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-4); }
 .card-salon__name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--step-2); line-height: 1.1; }

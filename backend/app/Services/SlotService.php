@@ -20,9 +20,10 @@ use Carbon\CarbonImmutable;
 class SlotService
 {
     /**
+     * @param  CarbonImmutable|null  $earliest  premier départ possible (défaut : maintenant + délai de réservation)
      * @return list<array{time: string, starts_at: string}>
      */
-    public function forDate(Salon $salon, Service $service, string $date): array
+    public function forDate(Salon $salon, Service $service, string $date, ?CarbonImmutable $earliest = null): array
     {
         $tz = config('glowup.timezone');
         $day = CarbonImmutable::createFromFormat('Y-m-d', $date, $tz)->startOfDay();
@@ -38,7 +39,7 @@ class SlotService
 
         $duration = $service->duration_min;
         $step = (int) config('glowup.slot_step');
-        $earliest = CarbonImmutable::now()->addMinutes((int) config('glowup.min_lead'));
+        $earliest ??= CarbonImmutable::now()->addMinutes((int) config('glowup.min_lead'));
 
         $bookings = Booking::query()
             ->where('salon_id', $salon->id)

@@ -78,6 +78,16 @@ class BookingTest extends TestCase
         $this->book('2026-12-08T11:00:00Z')->assertCreated();
     }
 
+    public function test_retrying_the_same_booking_returns_it_instead_of_refusing(): void
+    {
+        // U4 : réponse perdue, la cliente renvoie la même demande : on lui rend sa réservation.
+        Sanctum::actingAs($this->client);
+        $ref = $this->book()->assertCreated()->json('data.reference');
+
+        $this->book()->assertOk()->assertJsonPath('data.reference', $ref);
+        $this->assertSame(1, Booking::count());
+    }
+
     public function test_slot_must_be_a_real_available_slot(): void
     {
         Sanctum::actingAs($this->client);

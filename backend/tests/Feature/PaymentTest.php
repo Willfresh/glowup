@@ -154,4 +154,42 @@ class PaymentTest extends TestCase
     {
         $this->webhook(['provider_ref' => 'nope', 'status' => 'succeeded', 'amount' => 7500])->assertNotFound();
     }
+
+    public function test_retry_after_network_loss_reuses_the_pending_payment(): void
+    {
+        // U4 : la réponse s'est perdue, la cliente appuie à nouveau : pas de 2e demande.
+        $first = $this->pay()->assertCreated()->json('data.id');
+        $this->assertSame($first, $this->pay()->assertCreated()->json('data.id'));
+        $this->assertSame(1, Payment::count());
+
+        // Autre numéro ou autre moyen : c'est un nouveau paiement.
+        $this->pay(['method' => 'flooz', 'phone' => '+22899000001'])->assertCreated();
+        $this->assertSame(2, Payment::count());
+
+        // Demande restée sans réponse plus de 2 minutes : on peut relancer.
+        $this->travel(3)->minutes();
+        $this->pay(['method' => 'flooz', 'phone' => '+22899000001'])->assertCreated();
+        $this->assertSame(3, Payment::count());
+    }
+
+    public function test_paid_booking_cannot_be_paid_again(): void
+    {
+        $p = Payment::find($this->pay()->json('data.id'));
+        $this->webhook(['provider_ref' => $p->provider_ref, 'status' => 'succeeded', 'amount' => 7500])->assertOk();
+
+        $this->pay()->assertStatus(409);
+    }
+
+    public function test_second_successful_payment_is_flagged_without_breaking_the_booking(): void
+    {
+        $a = Payment::find($this->pay()->json('data.id'));
+        $b = Payment::find($this->pay(['method' => 'flooz', 'phone' => '+22899000001'])->json('data.id'));
+        $this->webhook(['provider_ref' => $a->provider_ref, 'status' => 'succeeded', 'amount' => 7500])->assertOk();
+        $this->webhook(['provider_ref' => $b->provider_ref, 'status' => 'succeeded', 'amount' => 7500])->assertOk();
+
+        // U5 : le RDV reste confirmé et payé ; le doublon est à rembourser.
+        $booking = Booking::where('reference', $this->ref)->first();
+        $this->assertSame(['confirmed', 'paid'], [$booking->status, $booking->payment_status]);
+        $this->assertSame('duplicate', $b->fresh()->status);
+    }
 }

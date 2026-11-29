@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Support\Media;
+use App\Support\Thumbs;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,6 +20,7 @@ class SalonResource extends JsonResource
             'city' => $this->city,
             'district' => $this->district,
             'cover' => Media::url($this->cover),
+            'cover_thumb' => Thumbs::url($this->cover), // listes : vignette légère (U3)
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             'location_exact' => (bool) $this->location_exact,

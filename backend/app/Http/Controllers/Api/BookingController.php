@@ -44,7 +44,7 @@ class BookingController extends Controller
 
         $booking = $service->create($request->user(), $salon, $srv, CarbonImmutable::parse($data['starts_at'])->utc());
 
-        return (new BookingResource($booking->load(self::WITH)))->response()->setStatusCode(201);
+        return (new BookingResource($booking->load(self::WITH)))->response()->setStatusCode($booking->wasRecentlyCreated ? 201 : 200);
     }
 
     public function show(Request $request, string $reference): BookingResource

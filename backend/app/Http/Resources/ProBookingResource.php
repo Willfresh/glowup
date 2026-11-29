@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Booking;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -9,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Réservation vue par le salon : contact du client inclus (S9 — uniquement
  * pour les RDV de ce salon, jamais dans l'API publique).
  *
- * @mixin \App\Models\Booking
+ * @mixin Booking
  */
 class ProBookingResource extends JsonResource
 {
@@ -25,10 +26,12 @@ class ProBookingResource extends JsonResource
             'cancelled_at' => $this->cancelled_at?->toIso8601ZuluString(),
             'cancelled_by' => $this->cancelled_by,
             'cancel_reason' => $this->cancel_reason,
-            'client' => $this->whenLoaded('user', fn () => [
-                'name' => $this->user->name,
-                'phone' => $this->user->phone,
-            ]),
+            'source' => $this->source ?? 'app',
+            // Compte client, ou nom et téléphone saisis par le salon (S11).
+            'client' => [
+                'name' => $this->user?->name ?? $this->client_name,
+                'phone' => $this->user?->phone ?? $this->client_phone,
+            ],
             'service' => $this->whenLoaded('service', fn () => [
                 'id' => $this->service->id,
                 'name' => $this->service->name,

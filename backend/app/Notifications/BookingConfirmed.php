@@ -20,4 +20,17 @@ class BookingConfirmed extends BookingNotification
         return sprintf('%s le %s. Montant payé : %s. Référence %s.',
             $this->service(), self::when($this->booking->starts_at), self::money($this->booking->price), $this->booking->reference);
     }
+
+    public function sendsSms(): bool
+    {
+        return true;
+    }
+
+    public function toSms(object $notifiable): string
+    {
+        $paid = $this->booking->payment_status === 'on_site' ? 'A regler au salon' : 'Paye';
+
+        return self::sms(sprintf('GlowUp : RDV confirme chez %s, %s (%s). %s. Ref %s',
+            $this->salonName(), $this->shortWhen(), $this->service(), $paid, $this->booking->reference));
+    }
 }

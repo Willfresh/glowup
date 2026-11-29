@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Services\ReviewService;
 use App\Support\Media;
+use App\Support\Thumbs;
 use Illuminate\Http\Request;
 
 /** Fiche salon complète. @mixin \App\Models\Salon */
@@ -22,6 +23,7 @@ class SalonDetailResource extends SalonResource
                 : false,
             'price_from' => $this->services->min('price'),
             'photos' => $this->photos->map(fn ($p) => Media::url($p->path))->values(),
+            'photo_thumbs' => $this->photos->map(fn ($p) => Thumbs::url($p->path))->values(),
             'opening_hours' => $this->openingHours->map(fn ($h) => [
                 'weekday' => $h->weekday,
                 'opens_at' => $h->opens_at,

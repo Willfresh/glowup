@@ -28,6 +28,27 @@ class ProScheduleTest extends ProTestCase
             ->assertJsonCount(0, 'data.slots');
     }
 
+    public function test_new_hours_cannot_strand_upcoming_bookings(): void
+    {
+        $this->booking(); // mardi 8 déc. 10:00
+        $this->booking(['starts_at' => '2026-12-01 10:00:00', 'status' => 'completed']); // passé : ignoré
+        $this->booking(['starts_at' => '2026-12-09 10:00:00', 'status' => 'cancelled']); // annulé : ignoré
+        Sanctum::actingAs($this->owner);
+        $week = fn (array $days, string $open = '09:00') => ['hours' => array_map(
+            fn ($d) => ['weekday' => $d, 'opens_at' => $open, 'closes_at' => '18:00'], $days,
+        )];
+
+        // Mardi retiré : le rendez-vous de mardi serait hors horaires.
+        $this->putJson('/api/v1/pro/hours', $week([1, 3, 4, 5, 6]))
+            ->assertStatus(409)
+            ->assertJsonPath('message', fn ($m) => str_contains($m, '1 rendez-vous') && str_contains($m, 'mar. 8 déc. à 10:00'));
+        // Ouverture repoussée à 11:00 : même problème.
+        $this->putJson('/api/v1/pro/hours', $week([1, 2, 3, 4, 5, 6], '11:00'))->assertStatus(409);
+        // Horaires qui gardent le rendez-vous : acceptés.
+        $this->putJson('/api/v1/pro/hours', $week([2, 3]))->assertOk();
+        $this->assertSame(2, $this->salon->openingHours()->count());
+    }
+
     public function test_hours_are_validated(): void
     {
         Sanctum::actingAs($this->owner);

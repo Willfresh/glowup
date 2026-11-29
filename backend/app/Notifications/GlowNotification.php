@@ -3,11 +3,14 @@
 namespace App\Notifications;
 
 use App\Notifications\Channels\PushChannel;
+use App\Notifications\Channels\SmsChannel;
 use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 /**
  * Base des notifications GlowUp : un même contenu (titre, texte, lien) décliné
@@ -43,9 +46,46 @@ abstract class GlowNotification extends Notification implements ShouldQueue
         return $this->body($notifiable);
     }
 
+    /**
+     * Aussi par SMS ? Réservé aux messages qui comptent (confirmation, rappel de
+     * la veille, annulation par le salon) : un SMS coûte (N6).
+     */
+    public function sendsSms(): bool
+    {
+        return false;
+    }
+
+    /** SMS : une seule page de 160 caractères sans accents (N7). */
+    public function toSms(object $notifiable): string
+    {
+        return self::sms('GlowUp : '.$this->title($notifiable).'. '.$this->body($notifiable));
+    }
+
+    protected static function sms(string $text): string
+    {
+        $text = str_replace(['«', '»', '’', '–', '…'], ['"', '"', "'", '-', '...'], $text);
+        $ascii = (string) preg_replace('/[^\x20-\x7E]/', '', Str::ascii($text));
+        $ascii = trim((string) preg_replace('/\s+/', ' ', $ascii));
+
+        return strlen($ascii) <= 160 ? $ascii : rtrim(substr($ascii, 0, 157)).'...';
+    }
+
+    private function smsOn(object $notifiable): bool
+    {
+        return $this->sendsSms() && config('glowup.sms_driver') !== 'none'
+            && (bool) ($notifiable->routeNotificationFor(SmsChannel::class) ?? ($notifiable->phone ?? null));
+    }
+
     public function via(object $notifiable): array
     {
+        // Client sans compte (ajouté par le salon) : SMS seulement.
+        if ($notifiable instanceof AnonymousNotifiable) {
+            return $this->smsOn($notifiable) ? [SmsChannel::class] : [];
+        }
         $channels = ['database'];
+        if ($this->smsOn($notifiable)) {
+            $channels[] = SmsChannel::class;
+        }
         if (! empty($notifiable->email)) {
             $channels[] = 'mail';
         }

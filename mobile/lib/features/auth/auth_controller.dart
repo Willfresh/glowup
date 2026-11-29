@@ -1,7 +1,33 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/models.dart';
+
+/// Dernier profil connu, gardé sur le téléphone (U1) : l'appli s'ouvre tout de
+/// suite, même hors ligne, puis se met à jour quand le serveur répond.
+class UserCache {
+  const UserCache(this._storage);
+
+  static const _key = 'auth_user';
+  final FlutterSecureStorage _storage;
+
+  Future<AppUser?> read() async {
+    try {
+      final raw = await _storage.read(key: _key);
+      return raw == null ? null : AppUser.fromJson((jsonDecode(raw) as Map).cast<String, dynamic>());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> write(AppUser user) => _storage.write(key: _key, value: jsonEncode(user.toJson()));
+  Future<void> clear() => _storage.delete(key: _key);
+}
+
+final userCacheProvider = Provider<UserCache>((_) => const UserCache(FlutterSecureStorage()));
 
 /// Session : `null` = visiteur (la navigation publique reste possible).
 class AuthController extends AsyncNotifier<AppUser?> {
@@ -9,15 +35,46 @@ class AuthController extends AsyncNotifier<AppUser?> {
   Future<AppUser?> build() async {
     final tokens = ref.read(tokenStoreProvider);
     if (await tokens.load() == null) return null;
+    final cached = await ref.read(userCacheProvider).read();
+    if (cached != null) {
+      // U1 : pas d'attente réseau au démarrage ; vérification en arrière-plan.
+      Future(_refresh);
+      return cached;
+    }
+    return _fetchMe();
+  }
+
+  /// Profil à jour depuis le serveur. Jeton révoqué (401) : visiteur (U2).
+  /// Hors ligne : on garde le jeton (et le profil mémorisé s'il existe).
+  Future<AppUser?> _fetchMe() async {
     try {
       final res = await ref.read(dioProvider).get('/me');
-      return AppUser.fromJson(res.data['data'] as Map<String, dynamic>);
+      final user = AppUser.fromJson(res.data['data'] as Map<String, dynamic>);
+      await ref.read(userCacheProvider).write(user);
+      return user;
     } catch (e) {
-      final err = ApiException.from(e);
-      // Jeton expiré ou révoqué : on repart en visiteur. Hors ligne : on garde le jeton.
-      if (err.status == 401) await tokens.clear();
+      if (ApiException.from(e).status == 401) await _forget();
       return null;
     }
+  }
+
+  Future<void> _refresh() async {
+    try {
+      final res = await ref.read(dioProvider).get('/me');
+      final user = AppUser.fromJson(res.data['data'] as Map<String, dynamic>);
+      await ref.read(userCacheProvider).write(user);
+      state = AsyncData(user);
+    } catch (e) {
+      if (ApiException.from(e).status == 401) {
+        await _forget();
+        state = const AsyncData(null);
+      }
+    }
+  }
+
+  Future<void> _forget() async {
+    await ref.read(tokenStoreProvider).clear();
+    await ref.read(userCacheProvider).clear();
   }
 
   Future<void> login(String login, String password) =>
@@ -44,7 +101,7 @@ class AuthController extends AsyncNotifier<AppUser?> {
     } catch (_) {
       // Déconnexion locale même si le serveur est injoignable.
     }
-    await ref.read(tokenStoreProvider).clear();
+    await _forget();
     state = const AsyncData(null);
   }
 
@@ -53,7 +110,9 @@ class AuthController extends AsyncNotifier<AppUser?> {
       final res = await ref.read(dioProvider).post(path, data: body);
       final data = res.data['data'] as Map<String, dynamic>;
       await ref.read(tokenStoreProvider).save('${data['token']}');
-      state = AsyncData(AppUser.fromJson(data['user'] as Map<String, dynamic>));
+      final user = AppUser.fromJson(data['user'] as Map<String, dynamic>);
+      await ref.read(userCacheProvider).write(user);
+      state = AsyncData(user);
     } catch (e) {
       throw ApiException.from(e);
     }

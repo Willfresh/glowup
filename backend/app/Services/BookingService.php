@@ -8,10 +8,13 @@ use App\Models\Service;
 use App\Models\User;
 use App\Notifications\BookingCancelledByClient;
 use App\Notifications\BookingCancelledBySalon;
+use App\Notifications\BookingConfirmed;
 use App\Notifications\BookingReminder;
+use App\Notifications\Channels\SmsChannel;
 use App\Notifications\ReviewRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -31,6 +34,16 @@ class BookingService
     public function create(User $user, Salon $salon, Service $service, CarbonImmutable $startsAt): Booking
     {
         abort_if($salon->user_id === $user->id, 403, 'Vous ne pouvez pas réserver dans votre propre salon.');
+
+        // U4 : même demande renvoyée (réponse perdue sur un réseau faible) : on rend la réservation en cours.
+        $same = Booking::where('user_id', $user->id)->where('salon_id', $salon->id)->where('service_id', $service->id)
+            ->where('starts_at', $startsAt->utc())->where('status', 'pending_payment')->where('expires_at', '>', now())
+            ->first();
+        if ($same) {
+            $same->wasRecentlyCreated = false;
+
+            return $same;
+        }
 
         $pending = Booking::where('user_id', $user->id)
             ->where('status', 'pending_payment')->where('expires_at', '>', now())->count();
@@ -61,6 +74,48 @@ class BookingService
                 'expires_at' => now()->addMinutes((int) config('glowup.payment_hold')),
             ]);
         });
+    }
+
+    /**
+     * Rendez-vous ajouté par le salon (appel, client de passage) : mêmes
+     * créneaux et même capacité que l'appli (S10), sans le délai de réservation
+     * en ligne ; confirmé d'office, réglé au salon, sans compte client.
+     */
+    public function createBySalon(Salon $salon, Service $service, CarbonImmutable $startsAt, string $name, ?string $phone): Booking
+    {
+        $booking = DB::transaction(function () use ($salon, $service, $startsAt, $name, $phone) {
+            Salon::whereKey($salon->id)->lockForUpdate()->first();
+
+            $local = $startsAt->setTimezone(config('glowup.timezone'));
+            // Un client de passage peut s'installer jusqu'à 30 min après le début du créneau.
+            $free = collect($this->slots->forDate($salon, $service, $local->toDateString(), CarbonImmutable::now()->subMinutes(30)))
+                ->pluck('starts_at');
+
+            if (! $free->contains($startsAt->utc()->toIso8601ZuluString())) {
+                throw new HttpException(409, 'Ce créneau est complet ou en dehors de vos horaires.');
+            }
+
+            return Booking::forceCreate([
+                'reference' => $this->newReference(),
+                'user_id' => null,
+                'source' => 'salon',
+                'client_name' => $name,
+                'client_phone' => $phone,
+                'salon_id' => $salon->id,
+                'service_id' => $service->id,
+                'starts_at' => $startsAt->utc(),
+                'ends_at' => $startsAt->utc()->addMinutes($service->duration_min),
+                'price' => $service->price,
+                'status' => 'confirmed',
+                'payment_status' => 'on_site',
+            ]);
+        });
+        // Client sans compte : confirmation par SMS s'il a laissé un numéro.
+        if ($phone) {
+            Notification::route(SmsChannel::class, $phone)->notify(new BookingConfirmed($booking->load(['salon', 'service'])));
+        }
+
+        return $booking;
     }
 
     /** Annulation par le client (Q4 : gratuite jusqu'à N heures avant). */
@@ -163,7 +218,12 @@ class BookingService
                 if ($claimed === 0 || $tooLate || $superseded) {
                     continue;
                 }
-                $booking->user?->notify(new BookingReminder($booking, $kind));
+                if ($booking->user) {
+                    $booking->user->notify(new BookingReminder($booking, $kind));
+                } elseif ($booking->client_phone) {
+                    // RDV ajouté par le salon : rappel par SMS (celui de la veille seulement, N8).
+                    Notification::route(SmsChannel::class, $booking->client_phone)->notify(new BookingReminder($booking, $kind));
+                }
                 $sent++;
             }
         }
@@ -185,7 +245,12 @@ class BookingService
 
         // Prévenir l'autre partie. Une réservation jamais payée ne concernait pas encore le salon.
         if ($by === 'salon') {
-            $booking->user->notify(new BookingCancelledBySalon($booking));
+            if ($booking->user) {
+                $booking->user->notify(new BookingCancelledBySalon($booking));
+            } elseif ($booking->client_phone) {
+                // RDV saisi par le salon pour un client sans compte : prévenu par SMS.
+                Notification::route(SmsChannel::class, $booking->client_phone)->notify(new BookingCancelledBySalon($booking));
+            }
         } elseif (! $wasUnpaid) {
             $booking->salon->owner->notify(new BookingCancelledByClient($booking));
         }

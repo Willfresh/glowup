@@ -4,10 +4,12 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 
 import '../../core/api/models.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/glow_logo.dart';
 import '../../core/widgets/visuals.dart';
 
-/// Photo de salon ; sans photo, un monogramme serif sur fond café doux
-/// (élégant plutôt qu'une icône grise) — la photo reste le héros dès qu'elle existe.
+/// Photo de salon. Sans photo : pas d'image d'illustration (on croirait voir le
+/// salon), mais une composition sobre : le peigne GlowUp en filigrane, l'initiale
+/// et, sur les grands formats, « Photos à venir ».
 class SalonImage extends StatelessWidget {
   const SalonImage({super.key, required this.name, this.url, this.monogramStyle, this.fit = BoxFit.cover});
 
@@ -18,17 +20,7 @@ class SalonImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = Theme.of(context).textTheme;
-    final fallback = ColoredBox(
-      color: c.primarySoft,
-      child: Center(
-        child: Text(
-          name.isEmpty ? '·' : name.characters.first.toUpperCase(),
-          style: (monogramStyle ?? t.displayLarge)?.copyWith(color: c.primary),
-        ),
-      ),
-    );
+    final fallback = _NoPhoto(name: name, monogramStyle: monogramStyle);
     if (url == null) return fallback;
     return CachedNetworkImage(
       imageUrl: url!,
@@ -36,6 +28,62 @@ class SalonImage extends StatelessWidget {
       fadeInDuration: AppDurations.micro,
       placeholder: (_, _) => const GlowSkeleton(radius: BorderRadius.zero), // reflet pendant le téléchargement
       errorWidget: (_, _, _) => fallback,
+    );
+  }
+}
+
+class _NoPhoto extends StatelessWidget {
+  const _NoPhoto({required this.name, this.monogramStyle});
+
+  final String name;
+  final TextStyle? monogramStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final initial = name.isEmpty ? '·' : name.characters.first.toUpperCase();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final large = box.maxHeight > 220 && box.maxWidth > 160;
+        final side = box.biggest.shortestSide.isFinite ? box.biggest.shortestSide : 120.0;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(.7, -.6),
+              radius: 1.2,
+              colors: [c.decorSoft, c.primarySoft],
+            ),
+          ),
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              // Peigne en filigrane, débordant du cadre.
+              Positioned(
+                right: -side * .18,
+                bottom: -side * .12,
+                child: Opacity(
+                  opacity: .12,
+                  child: GlowLogo(size: side * .9, color: c.primary, barColor: c.primary),
+                ),
+              ),
+              Align(
+                alignment: large ? const Alignment(0, -.25) : Alignment.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(initial, style: (monogramStyle ?? t.displayLarge)?.copyWith(color: c.primary)),
+                    if (large) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text('PHOTOS À VENIR', style: t.labelSmall?.copyWith(color: c.primary)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -122,7 +170,7 @@ class SalonFeatureCard extends StatelessWidget {
             children: [
               Hero(
                 tag: 'salon-${salon.slug}',
-                child: SalonImage(name: salon.name, url: salon.cover),
+                child: SalonImage(name: salon.name, url: salon.listImage),
               ),
               Positioned(
                 left: AppSpacing.sm,
@@ -190,7 +238,7 @@ class SalonTile extends StatelessWidget {
                 child: SizedBox(
                   width: 84,
                   height: 84,
-                  child: SalonImage(name: salon.name, url: salon.cover, monogramStyle: t.headlineMedium),
+                  child: SalonImage(name: salon.name, url: salon.listImage, monogramStyle: t.headlineMedium),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

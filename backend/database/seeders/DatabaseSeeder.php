@@ -10,6 +10,7 @@ use App\Models\Salon;
 use App\Models\User;
 use App\Services\ReviewService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -147,8 +148,33 @@ class DatabaseSeeder extends Seeder
             [-2, '14:00', 2, 1, 'completed'],
             [-3, '10:00', 3, 1, 'no_show'],
         ];
+        // Jours d'ouverture seulement : « 0 » = aujourd'hui ou le prochain jour ouvert,
+        // « 1 » = le jour ouvert suivant, « -1 » = le dernier jour ouvert passé…
+        $openDays = $akossiwa->openingHours()->pluck('weekday')->all();
+        $openDay = function (int $n) use ($today, $openDays) {
+            $d = $today->copy();
+            $step = $n < 0 ? -1 : 1;
+            if ($n < 0) {
+                $d->subDay();
+            }
+            $left = $n < 0 ? -$n - 1 : $n;
+            while (true) {
+                if (in_array($d->isoWeekday(), $openDays, true)) {
+                    if ($left === 0) {
+                        return $d;
+                    }
+                    $left--;
+                }
+                $d->addDays($step);
+            }
+        };
+        $isToday = $openDay(0)->isSameDay($today);
         foreach ($demo as $k => [$day, $time, $ci, $si, $status]) {
-            $starts = $today->copy()->addDays($day)->setTimeFromTimeString($time)->utc();
+            // Les heures « relatives à maintenant » n'ont de sens qu'aujourd'hui.
+            if ($day === 0 && ! $isToday) {
+                $time = $k === 0 ? '10:00' : '15:00';
+            }
+            $starts = $openDay($day)->setTimeFromTimeString($time)->utc();
             Booking::forceCreate([
                 'reference' => 'GUDEMO'.str_pad((string) $k, 2, '0', STR_PAD_LEFT),
                 'user_id' => $clients[$ci]->id, 'salon_id' => $akossiwa->id, 'service_id' => $srv[$si]->id,
@@ -221,5 +247,8 @@ class DatabaseSeeder extends Seeder
             'status' => 'cancelled', 'payment_status' => 'refund_due', 'cancelled_at' => now(), 'cancelled_by' => 'salon',
             'cancel_reason' => 'Coiffeuse absente ce jour-là',
         ]);
+
+        // Vignettes légères des photos de démo (U3).
+        Artisan::call('media:thumbs');
     }
 }

@@ -81,6 +81,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                         itemBuilder: (context, i) => BookingCard(
                           booking: list[i],
                           onTap: () => context.push('/booking/${list[i].reference}'),
+                          onRebook: list[i].canRebook ? () => context.push(list[i].rebookPath) : null,
                         ).entrance(context, i),
                       );
                     },
@@ -348,6 +349,12 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ],
+                if (b.canRebook)
+                  PillButton(
+                    label: 'Reprendre ce rendez-vous',
+                    trailing: IconsaxPlusLinear.repeat,
+                    onPressed: () => context.push(b.rebookPath),
+                  ),
                 const SizedBox(height: AppSpacing.sm),
                 TextButton(onPressed: () => context.push('/salon/${b.salonSlug}'), child: const Text('Voir le salon')),
               ],

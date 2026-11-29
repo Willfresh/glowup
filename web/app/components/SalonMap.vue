@@ -76,7 +76,7 @@ const place = (s: any) => [s.district, s.city].filter(Boolean).join(', ')
       {{ split.onMap.length ? notice : "Aucun salon de cette zone n'a encore placé sa position exacte. Passez en liste pour les voir." }}
     </p>
     <NuxtLink v-if="selected" :to="`/salons/${selected.slug}`" class="salon-map__card">
-      <img v-if="selected.cover" :src="selected.cover" alt="" class="salon-map__thumb">
+      <img v-if="selected.cover" :src="selected.cover_thumb ?? selected.cover" alt="" class="salon-map__thumb">
       <span v-else class="salon-map__thumb salon-map__thumb--empty" aria-hidden="true">{{ selected.name.charAt(0) }}</span>
       <span class="salon-map__text">
         <span class="eyebrow">{{ salonTypes[selected.type] ?? selected.type }} · {{ place(selected) }}</span>

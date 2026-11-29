@@ -62,7 +62,8 @@ async function signOut() {
       <NuxtLink v-if="tab === 'upcoming'" to="/salons" class="btn">Trouver un salon</NuxtLink>
     </div>
     <div v-else class="list">
-      <NuxtLink v-for="(b, i) in list" :key="b.reference" :to="`/rdv/${b.reference}`" class="item reveal" :style="{ '--i': i }">
+      <div v-for="(b, i) in list" :key="b.reference" class="row reveal" :style="{ '--i': i }">
+      <NuxtLink :to="`/rdv/${b.reference}`" class="item">
         <span class="date">
           <span class="date__month">{{ part(b.starts_at, { month: 'short' }) }}</span>
           <span class="date__day num">{{ part(b.starts_at, { day: 'numeric' }) }}</span>
@@ -74,6 +75,11 @@ async function signOut() {
         </span>
         <StatusPill :tone="statuses[b.status]?.tone ?? 'neutral'" :label="statuses[b.status]?.label ?? b.status" />
       </NuxtLink>
+      <!-- Rendez-vous passé : même salon, même prestation, nouveau créneau. -->
+      <NuxtLink v-if="tab === 'past' && b.service?.id" class="rebook" :to="{ path: `/salons/${b.salon.slug}`, query: { prestation: b.service.id } }">
+        Reprendre ce rendez-vous →
+      </NuxtLink>
+      </div>
     </div>
   </div>
 </template>
@@ -96,4 +102,6 @@ async function signOut() {
 .date__time { font-size: var(--step--1); }
 .item__body { display: grid; gap: var(--space-1); min-width: 0; }
 .empty { text-align: center; padding: var(--space-12) 0; display: grid; gap: var(--space-4); justify-items: center; }
+.row { display: grid; gap: var(--space-1); }
+.rebook { justify-self: start; margin-left: var(--space-4); color: var(--color-primary); font-weight: 500; text-decoration: none; font-size: var(--step--1); }
 </style>

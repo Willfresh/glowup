@@ -57,26 +57,12 @@ class _Attribution extends StatelessWidget {
     return Align(
       alignment: Alignment.bottomLeft,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xxs,
-          AppSpacing.xxs,
-          AppSpacing.xxs,
-          AppSpacing.xxs + bottom,
-        ),
+        padding: EdgeInsets.fromLTRB(AppSpacing.xxs, AppSpacing.xxs, AppSpacing.xxs, AppSpacing.xxs + bottom),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: c.surface.withValues(alpha: .85),
-            borderRadius: AppRadius.small,
-          ),
+          decoration: BoxDecoration(color: c.surface.withValues(alpha: .85), borderRadius: AppRadius.small),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: 2,
-            ),
-            child: Text(
-              MapTiles.attribution,
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+            child: Text(MapTiles.attribution, style: Theme.of(context).textTheme.labelSmall),
           ),
         ),
       ),
@@ -104,17 +90,10 @@ class SalonPin extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.ink,
           shape: BoxShape.circle,
-          border: Border.all(
-            color: selected ? c.decor : c.surface,
-            width: selected ? 3 : 2,
-          ),
+          border: Border.all(color: selected ? c.decor : c.surface, width: selected ? 3 : 2),
           boxShadow: AppShadows.soft(c),
         ),
-        child: Icon(
-          IconsaxPlusBold.shop,
-          size: selected ? 20 : 16,
-          color: c.onInk,
-        ),
+        child: Icon(IconsaxPlusBold.shop, size: selected ? 20 : 16, color: c.onInk),
       ),
     );
   }
@@ -144,13 +123,7 @@ class _HerePin extends StatelessWidget {
 
 /// Carte des résultats (onglet Explorer). Toucher une épingle montre le salon.
 class SalonsMapView extends StatefulWidget {
-  const SalonsMapView({
-    super.key,
-    required this.salons,
-    required this.onOpen,
-    this.here,
-    this.bottomInset = 0,
-  });
+  const SalonsMapView({super.key, required this.salons, required this.onOpen, this.here, this.bottomInset = 0});
 
   final List<SalonSummary> salons;
   final ValueChanged<SalonSummary> onOpen;
@@ -169,9 +142,7 @@ class _SalonsMapViewState extends State<SalonsMapView> {
   @override
   Widget build(BuildContext context) {
     final split = MapSplit.of(widget.salons);
-    final points = [
-      for (final s in split.onMap) LatLng(s.latitude!, s.longitude!),
-    ];
+    final points = [for (final s in split.onMap) LatLng(s.latitude!, s.longitude!)];
     final fit = [...points, ?widget.here];
 
     return Stack(
@@ -180,38 +151,23 @@ class _SalonsMapViewState extends State<SalonsMapView> {
           // Juste au-dessus de la barre flottante (bottomInset garde une marge pour les listes).
           attributionInset: widget.bottomInset - AppSpacing.xxl - AppSpacing.md,
           options: MapOptions(
-            initialCenter: fit.isEmpty
-                ? const LatLng(6.1319, 1.2228)
-                : fit.first,
+            initialCenter: fit.isEmpty ? const LatLng(6.1319, 1.2228) : fit.first,
             initialZoom: MapTiles.cityZoom,
             initialCameraFit: fit.length > 1
                 ? CameraFit.coordinates(
                     coordinates: fit,
                     // Bas : place pour la fiche du salon choisi, au-dessus de la barre.
-                    padding: EdgeInsets.fromLTRB(
-                      56,
-                      96,
-                      56,
-                      widget.bottomInset + 140,
-                    ),
+                    padding: EdgeInsets.fromLTRB(56, 96, 56, widget.bottomInset + 140),
                     maxZoom: MapTiles.streetZoom,
                   )
                 : null,
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-            ),
+            interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
             onTap: (_, _) => setState(() => _selected = null),
           ),
           children: [
             MarkerLayer(
               markers: [
-                if (widget.here != null)
-                  Marker(
-                    point: widget.here!,
-                    width: 24,
-                    height: 24,
-                    child: const _HerePin(),
-                  ),
+                if (widget.here != null) Marker(point: widget.here!, width: 24, height: 24, child: const _HerePin()),
                 for (final s in split.onMap)
                   Marker(
                     point: LatLng(s.latitude!, s.longitude!),
@@ -239,10 +195,7 @@ class _SalonsMapViewState extends State<SalonsMapView> {
             child: _Notice(
               split.onMap.isEmpty
                   ? "Aucun salon de cette zone n'a encore placé sa position exacte. Passez en liste pour les voir."
-                  : [
-                      ?split.hiddenText,
-                      'Touchez une épingle pour voir le salon.',
-                    ].join('\n'),
+                  : [?split.hiddenText, 'Touchez une épingle pour voir le salon.'].join('\n'),
             ),
           ),
         ),
@@ -251,10 +204,7 @@ class _SalonsMapViewState extends State<SalonsMapView> {
             left: AppSpacing.screen,
             right: AppSpacing.screen,
             bottom: widget.bottomInset + AppSpacing.sm,
-            child: SalonTile(
-              salon: _selected!,
-              onTap: () => widget.onOpen(_selected!),
-            ),
+            child: SalonTile(salon: _selected!, onTap: () => widget.onOpen(_selected!)),
           ),
       ],
     );
@@ -271,70 +221,89 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: AppRadius.content,
-        boxShadow: AppShadows.soft(c),
-      ),
-      child: Text(
-        text,
-        style: style ?? Theme.of(context).textTheme.bodySmall,
-        textAlign: TextAlign.center,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.content, boxShadow: AppShadows.soft(c)),
+      child: Text(text, style: style ?? Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
     );
   }
 }
 
 /// Petite carte de la fiche salon (position exacte seulement, L8) + itinéraire.
-class SalonMiniMap extends StatelessWidget {
-  const SalonMiniMap({
-    super.key,
-    required this.lat,
-    required this.lng,
-    this.height = 180,
-  });
+class SalonMiniMap extends StatefulWidget {
+  const SalonMiniMap({super.key, required this.lat, required this.lng, this.height = 180, this.onDemand = false});
 
   final double lat;
   final double lng;
   final double height;
 
+  /// Économiseur de données : le plan ne se charge que si on le demande (U3).
+  final bool onDemand;
+
+  @override
+  State<SalonMiniMap> createState() => _SalonMiniMapState();
+}
+
+class _SalonMiniMapState extends State<SalonMiniMap> {
+  bool _shown = false;
+
+  double get lat => widget.lat;
+  double get lng => widget.lng;
+
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final point = LatLng(lat, lng);
+    final hidden = widget.onDemand && !_shown;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
           borderRadius: AppRadius.content,
           child: SizedBox(
-            height: height,
-            child: GlowMap(
-              options: MapOptions(
-                initialCenter: point,
-                initialZoom: MapTiles.streetZoom,
-                // Aperçu fixe : le défilement de la page ne doit pas être capturé par la carte.
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.none,
-                ),
-                onTap: (_, _) => _directions(),
-              ),
-              children: [
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: point,
-                      width: SalonPin.size,
-                      height: SalonPin.size,
-                      child: const SalonPin(selected: true),
+            height: hidden ? null : widget.height,
+            child: hidden
+                ? Material(
+                    color: c.bg,
+                    child: InkWell(
+                      onTap: () => setState(() => _shown = true),
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Row(
+                          children: [
+                            Icon(IconsaxPlusLinear.map_1, color: c.ink),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                'Afficher le plan (économiseur de données activé)',
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  )
+                : GlowMap(
+                    options: MapOptions(
+                      initialCenter: point,
+                      initialZoom: MapTiles.streetZoom,
+                      // Aperçu fixe : le défilement de la page ne doit pas être capturé par la carte.
+                      interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+                      onTap: (_, _) => _directions(),
+                    ),
+                    children: [
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: point,
+                            width: SalonPin.size,
+                            height: SalonPin.size,
+                            child: const SalonPin(selected: true),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -347,18 +316,13 @@ class SalonMiniMap extends StatelessWidget {
     );
   }
 
-  void _directions() =>
-      launchUrl(directionsUri(lat, lng), mode: LaunchMode.externalApplication);
+  void _directions() => launchUrl(directionsUri(lat, lng), mode: LaunchMode.externalApplication);
 }
 
 /// Espace pro : placer le salon en déplaçant la carte sous une épingle fixe.
 /// Renvoie la position choisie, ou `null` si la pro abandonne.
 class PickOnMapScreen extends StatefulWidget {
-  const PickOnMapScreen({
-    super.key,
-    required this.start,
-    required this.startIsExact,
-  });
+  const PickOnMapScreen({super.key, required this.start, required this.startIsExact});
 
   final LatLng start;
 
@@ -383,12 +347,8 @@ class _PickOnMapScreenState extends State<PickOnMapScreen> {
           GlowMap(
             options: MapOptions(
               initialCenter: widget.start,
-              initialZoom: widget.startIsExact
-                  ? MapTiles.streetZoom + 1
-                  : MapTiles.cityZoom + 2,
-              interactionOptions: const InteractionOptions(
-                flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-              ),
+              initialZoom: widget.startIsExact ? MapTiles.streetZoom + 1 : MapTiles.cityZoom + 2,
+              interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onPositionChanged: (camera, _) => _center = camera.center,
             ),
           ),
@@ -397,11 +357,7 @@ class _PickOnMapScreenState extends State<PickOnMapScreen> {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: SalonPin.size),
-                child: Icon(
-                  IconsaxPlusBold.location,
-                  size: SalonPin.size,
-                  color: c.ink,
-                ),
+                child: Icon(IconsaxPlusBold.location, size: SalonPin.size, color: c.ink),
               ),
             ),
           ),
@@ -427,10 +383,7 @@ class _PickOnMapScreenState extends State<PickOnMapScreen> {
                     ],
                   ),
                   const Spacer(),
-                  PillButton(
-                    label: 'Placer mon salon ici',
-                    onPressed: () => Navigator.of(context).pop(_center),
-                  ),
+                  PillButton(label: 'Placer mon salon ici', onPressed: () => Navigator.of(context).pop(_center)),
                 ],
               ),
             ),
