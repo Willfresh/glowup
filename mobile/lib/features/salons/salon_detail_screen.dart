@@ -12,6 +12,7 @@ import '../auth/auth_controller.dart';
 import '../bookings/booking_repository.dart';
 import '../reviews/review_widgets.dart';
 import 'salon_repository.dart';
+import '../map/salon_map.dart';
 import 'salon_widgets.dart';
 
 /// Fiche salon : photo héros plein écran, panneau qui remonte, barre basse
@@ -49,7 +50,15 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
     }
   }
 
-  static const _days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+  static const _days = [
+    'Lundi',
+    'Mardi',
+    'Mercredi',
+    'Jeudi',
+    'Vendredi',
+    'Samedi',
+    'Dimanche',
+  ];
 
   void _book(SalonDetail salon) {
     final user = ref.read(authProvider).valueOrNull;
@@ -78,10 +87,15 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
         data: (salon) => _content(context, salon),
         loading: () => const GlowLoaderCentered(),
         error: (e, _) => SafeArea(
-          child: GlowErrorState(message: '$e', onRetry: () => ref.invalidate(salonDetailProvider(widget.slug))),
+          child: GlowErrorState(
+            message: '$e',
+            onRetry: () => ref.invalidate(salonDetailProvider(widget.slug)),
+          ),
         ),
       ),
-      bottomNavigationBar: async.valueOrNull == null ? null : _bottomBar(context, async.value!),
+      bottomNavigationBar: async.valueOrNull == null
+          ? null
+          : _bottomBar(context, async.value!),
     );
   }
 
@@ -109,7 +123,9 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                       tag: 'salon-${s.slug}',
                       child: SalonImage(
                         name: s.name,
-                        url: s.cover ?? (salon.photos.isEmpty ? null : salon.photos.first),
+                        url:
+                            s.cover ??
+                            (salon.photos.isEmpty ? null : salon.photos.first),
                       ),
                     ),
                     Positioned(
@@ -118,15 +134,21 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                       child: GlowRoundButton(
                         icon: IconsaxPlusLinear.arrow_left,
                         semanticLabel: 'Retour',
-                        onTap: () => context.canPop() ? context.pop() : context.go('/home'),
+                        onTap: () => context.canPop()
+                            ? context.pop()
+                            : context.go('/home'),
                       ),
                     ),
                     Positioned(
                       top: top + AppSpacing.xs,
                       right: AppSpacing.screen,
                       child: GlowRoundButton(
-                        icon: (_favorite ?? salon.isFavorite) ? IconsaxPlusBold.heart : IconsaxPlusLinear.heart,
-                        iconColor: (_favorite ?? salon.isFavorite) ? c.decor : null,
+                        icon: (_favorite ?? salon.isFavorite)
+                            ? IconsaxPlusBold.heart
+                            : IconsaxPlusLinear.heart,
+                        iconColor: (_favorite ?? salon.isFavorite)
+                            ? c.decor
+                            : null,
                         semanticLabel: 'Favori',
                         onTap: () => _toggleFavorite(salon),
                       ),
@@ -137,17 +159,31 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
               Transform.translate(
                 offset: const Offset(0, -AppRadius.sheetValue),
                 child: Container(
-                  decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.sheet),
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xl, AppSpacing.screen, 0),
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    borderRadius: AppRadius.sheet,
+                  ),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    AppSpacing.xl,
+                    AppSpacing.screen,
+                    0,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${s.typeLabel} · ${s.place}'.toUpperCase(), style: t.labelSmall),
+                      Text(
+                        '${s.typeLabel} · ${s.place}'.toUpperCase(),
+                        style: t.labelSmall,
+                      ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(s.name, style: t.displaySmall),
                       const SizedBox(height: AppSpacing.sm),
                       if (s.ratingCount == 0)
-                        Text("Nouveau sur GlowUp · pas encore d'avis", style: t.bodySmall)
+                        Text(
+                          "Nouveau sur GlowUp · pas encore d'avis",
+                          style: t.bodySmall,
+                        )
                       else
                         Row(
                           children: [
@@ -161,7 +197,10 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                         ),
                       if (salon.description != null) ...[
                         const SizedBox(height: AppSpacing.md),
-                        Text(salon.description!, style: t.bodyMedium?.copyWith(color: c.inkMuted)),
+                        Text(
+                          salon.description!,
+                          style: t.bodyMedium?.copyWith(color: c.inkMuted),
+                        ),
                       ],
                       if (salon.photos.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xl),
@@ -188,17 +227,23 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                       const SizedBox(height: AppSpacing.sm),
                       for (var d = 1; d <= 7; d++)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxs,
+                          ),
                           child: Row(
                             children: [
-                              Expanded(child: Text(_days[d - 1], style: t.bodyMedium)),
+                              Expanded(
+                                child: Text(_days[d - 1], style: t.bodyMedium),
+                              ),
                               Text(
                                 salon.hours
                                     .where((h) => h.weekday == d)
                                     .map((h) => '${h.opensAt} – ${h.closesAt}')
                                     .join(', ')
                                     .ifEmpty('Fermé'),
-                                style: t.bodyMedium?.copyWith(color: c.inkMuted),
+                                style: t.bodyMedium?.copyWith(
+                                  color: c.inkMuted,
+                                ),
                               ),
                             ],
                           ),
@@ -207,17 +252,34 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                         const SizedBox(height: AppSpacing.md),
                         Row(
                           children: [
-                            Icon(IconsaxPlusLinear.location, size: 18, color: c.inkMuted),
+                            Icon(
+                              IconsaxPlusLinear.location,
+                              size: 18,
+                              color: c.inkMuted,
+                            ),
                             const SizedBox(width: AppSpacing.xs),
-                            Expanded(child: Text(salon.address!, style: t.bodyMedium)),
+                            Expanded(
+                              child: Text(salon.address!, style: t.bodyMedium),
+                            ),
                           ],
                         ),
+                      ],
+                      // Position exacte seulement : le centre de la ville n'est pas une adresse (L8).
+                      if (s.locationExact &&
+                          s.latitude != null &&
+                          s.longitude != null) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        SalonMiniMap(lat: s.latitude!, lng: s.longitude!),
                       ],
                       const SizedBox(height: AppSpacing.xl),
                       Row(
                         children: [
                           Expanded(child: Text('Avis', style: t.headlineSmall)),
-                          if (s.ratingCount > 0) RatingInline(avg: s.ratingAvg, count: s.ratingCount),
+                          if (s.ratingCount > 0)
+                            RatingInline(
+                              avg: s.ratingAvg,
+                              count: s.ratingCount,
+                            ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -229,7 +291,9 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                       else
                         for (final r in salon.reviews)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.lg,
+                            ),
                             child: ReviewTile(review: r),
                           ),
                       const SizedBox(height: AppSpacing.xxl),
@@ -247,9 +311,14 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
   Widget _bottomBar(BuildContext context, SalonDetail salon) {
     final c = context.colors;
     final t = Theme.of(context).textTheme;
-    final selected = salon.services.where((s) => s.id == _serviceId).firstOrNull;
+    final selected = salon.services
+        .where((s) => s.id == _serviceId)
+        .firstOrNull;
     final price =
-        selected?.price ?? salon.services.map((s) => s.price).fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+        selected?.price ??
+        salon.services
+            .map((s) => s.price)
+            .fold<int?>(null, (a, b) => a == null || b < a ? b : a);
 
     return Container(
       decoration: BoxDecoration(
@@ -268,10 +337,17 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text((selected == null ? 'À partir de' : selected.durationLabel).toUpperCase(), style: t.labelSmall),
+              Text(
+                (selected == null ? 'À partir de' : selected.durationLabel)
+                    .toUpperCase(),
+                style: t.labelSmall,
+              ),
               // Prix en Poppins : les chiffres « elzéviriens » de Playfair se lisent mal.
               if (price != null)
-                Text(MoneyFormatter().format(price), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                Text(
+                  MoneyFormatter().format(price),
+                  style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
             ],
           ),
           const SizedBox(width: AppSpacing.md),
@@ -293,7 +369,11 @@ extension on String {
 }
 
 class _ServiceRow extends StatelessWidget {
-  const _ServiceRow({required this.service, required this.selected, required this.onTap});
+  const _ServiceRow({
+    required this.service,
+    required this.selected,
+    required this.onTap,
+  });
 
   final ServiceItem service;
   final bool selected;
@@ -326,19 +406,32 @@ class _ServiceRow extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xxs),
                     Row(
                       children: [
-                        Icon(IconsaxPlusLinear.clock, size: 14, color: c.inkMuted),
+                        Icon(
+                          IconsaxPlusLinear.clock,
+                          size: 14,
+                          color: c.inkMuted,
+                        ),
                         const SizedBox(width: AppSpacing.xxs),
                         Text(service.durationLabel, style: t.bodySmall),
-                        if (service.categoryName != null) Text(' · ${service.categoryName}', style: t.bodySmall),
+                        if (service.categoryName != null)
+                          Text(
+                            ' · ${service.categoryName}',
+                            style: t.bodySmall,
+                          ),
                       ],
                     ),
                   ],
                 ),
               ),
-              Text(MoneyFormatter().format(service.price), style: t.titleSmall?.copyWith(color: c.primary)),
+              Text(
+                MoneyFormatter().format(service.price),
+                style: t.titleSmall?.copyWith(color: c.primary),
+              ),
               const SizedBox(width: AppSpacing.sm),
               Icon(
-                selected ? IconsaxPlusBold.tick_circle : IconsaxPlusLinear.add_circle,
+                selected
+                    ? IconsaxPlusBold.tick_circle
+                    : IconsaxPlusLinear.add_circle,
                 color: selected ? c.primary : c.inkMuted,
               ),
             ],
@@ -375,7 +468,11 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
     try {
       final booking = await ref
           .read(bookingRepositoryProvider)
-          .create(salonSlug: widget.slug, serviceId: widget.service.id, startsAt: _slot!.startsAt);
+          .create(
+            salonSlug: widget.slug,
+            serviceId: widget.service.id,
+            startsAt: _slot!.startsAt,
+          );
       if (!mounted) return;
       ref.invalidate(myBookingsProvider);
       final router = GoRouter.of(context);
@@ -396,28 +493,42 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = Theme.of(context).textTheme;
-    final key = (slug: widget.slug, serviceId: widget.service.id, date: DateFormat('yyyy-MM-dd').format(_date));
+    final key = (
+      slug: widget.slug,
+      serviceId: widget.service.id,
+      date: DateFormat('yyyy-MM-dd').format(_date),
+    );
     final slots = ref.watch(slotsProvider(key));
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.md),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.md,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GlowSheetTitle(
             widget.service.name,
-            subtitle: '${widget.service.durationLabel} · ${MoneyFormatter().format(widget.service.price)}',
+            subtitle:
+                '${widget.service.durationLabel} · ${MoneyFormatter().format(widget.service.price)}',
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xs),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.sm,
+              AppSpacing.screen,
+              AppSpacing.xs,
+            ),
             child: Text('Jour'.toUpperCase(), style: t.labelSmall),
           ),
           SizedBox(
             height: 76,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screen,
+              ),
               itemCount: _dates.length,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
               itemBuilder: (_, i) {
@@ -431,13 +542,20 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
                   child: AnimatedContainer(
                     duration: AppDurations.micro,
                     width: 58,
-                    decoration: BoxDecoration(color: selected ? c.ink : c.bg, borderRadius: AppRadius.content),
+                    decoration: BoxDecoration(
+                      color: selected ? c.ink : c.bg,
+                      borderRadius: AppRadius.content,
+                    ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          DateFormat.E('fr').format(d).replaceAll('.', '').toUpperCase(),
-                          style: t.labelSmall?.copyWith(color: selected ? c.onInk : c.inkMuted),
+                          DateFormat.E(
+                            'fr',
+                          ).format(d).replaceAll('.', '').toUpperCase(),
+                          style: t.labelSmall?.copyWith(
+                            color: selected ? c.onInk : c.inkMuted,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
@@ -456,22 +574,34 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, AppSpacing.xs),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.lg,
+              AppSpacing.screen,
+              AppSpacing.xs,
+            ),
             child: Text('Créneau'.toUpperCase(), style: t.labelSmall),
           ),
           ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .3, minHeight: 80),
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * .3,
+              minHeight: 80,
+            ),
             child: slots.when(
               data: (list) => list.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.screen,
+                      ),
                       child: Text(
                         'Aucun créneau libre ce jour-là. Essayez une autre date.',
                         style: t.bodyMedium?.copyWith(color: c.inkMuted),
                       ),
                     )
                   : SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.screen,
+                      ),
                       child: Wrap(
                         spacing: AppSpacing.xs,
                         runSpacing: AppSpacing.xs,
@@ -487,13 +617,23 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
                     ),
               loading: () => const GlowLoaderCentered(),
               error: (e, _) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-                child: Text('$e', style: t.bodyMedium?.copyWith(color: c.danger)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screen,
+                ),
+                child: Text(
+                  '$e',
+                  style: t.bodyMedium?.copyWith(color: c.danger),
+                ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.lg,
+              AppSpacing.screen,
+              0,
+            ),
             child: PillButton(
               label: _busy
                   ? 'Réservation…'
@@ -531,7 +671,11 @@ class _Gallery extends StatelessWidget {
             itemCount: photos.length,
             itemBuilder: (_, i) => InteractiveViewer(
               child: Center(
-                child: SalonImage(name: name, url: photos[i], fit: BoxFit.contain),
+                child: SalonImage(
+                  name: name,
+                  url: photos[i],
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ),

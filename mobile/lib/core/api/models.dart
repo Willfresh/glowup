@@ -52,6 +52,9 @@ class SalonSummary {
     required this.ratingCount,
     this.priceFrom,
     this.distanceKm,
+    this.latitude,
+    this.longitude,
+    this.locationExact = false,
   });
 
   final int id;
@@ -59,6 +62,11 @@ class SalonSummary {
   final String name;
   final String type;
   final String city;
+
+  /// Centre de la ville tant que [locationExact] est faux (CONCEPTION §13, L8).
+  final double? latitude;
+  final double? longitude;
+  final bool locationExact;
   final String? district;
   final String? cover;
   final double ratingAvg;
@@ -89,6 +97,9 @@ class SalonSummary {
     ratingCount: _int(j['rating_count']),
     priceFrom: j['price_from'] == null ? null : _int(j['price_from']),
     distanceKm: j['distance_km'] == null ? null : _double(j['distance_km']),
+    latitude: j['latitude'] == null ? null : _double(j['latitude']),
+    longitude: j['longitude'] == null ? null : _double(j['longitude']),
+    locationExact: j['location_exact'] == true,
   );
 }
 

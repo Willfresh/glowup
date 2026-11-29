@@ -9,13 +9,17 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "theme": "node --experimental-strip-types tool/generate-theme.ts",
-    "test": "node --experimental-strip-types --test test/palette.test.ts test/area.test.ts",
+    "test": "node --experimental-strip-types --test test/palette.test.ts test/area.test.ts test/map.test.ts",
     "check": "bash tool/check-design-rules.sh"
   },
   "dependencies": {
     "gsap": "^3.12.7",
+    "leaflet": "^1.9.4",
     "nuxt": "^4.7.0",
     "vue": "^3.5.45",
     "vue-router": "^5.4.0"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23"
   }
 }

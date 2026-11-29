@@ -40,8 +40,6 @@ String? precisionProblem(double accuracyM) => accuracyM <= maxAccuracyM
     : 'Position trop imprécise (${accuracyLabel(accuracyM)}). '
           'Activez la « position exacte » pour GlowUp, sortez près d\'une fenêtre, puis réessayez.';
 
-Uri mapsUri(SalonSpot s) => Uri.parse('https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}');
-
 class ImprecisePositionException implements Exception {
   const ImprecisePositionException(this.message, {this.needsSettings = false});
 

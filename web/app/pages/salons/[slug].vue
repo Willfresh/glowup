@@ -189,8 +189,11 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
           <div>
             <h2>Adresse</h2>
             <p>{{ salon.address ?? place }}</p>
-            <a v-if="salon.location_exact" class="link" target="_blank" rel="noopener"
-               :href="`https://www.google.com/maps/search/?api=1&query=${salon.latitude},${salon.longitude}`">Voir sur la carte →</a>
+            <!-- Plan seulement si la position est exacte : le centre de la ville n'est pas une adresse (L8). -->
+            <template v-if="salon.location_exact">
+              <ClientOnly><SalonMap :salons="[salon]" mini class="plan" /></ClientOnly>
+              <a class="link" target="_blank" rel="noopener" :href="directionsUrl(salon.latitude, salon.longitude)">Itinéraire →</a>
+            </template>
           </div>
         </div>
       </article>
@@ -272,6 +275,7 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
 .hours { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-6); margin: 0; }
 .hours dd { margin: 0; text-align: right; }
 .link { color: var(--color-primary); font-weight: 500; text-decoration: none; }
+.plan { margin: var(--space-4) 0 var(--space-3); }
 
 .book { position: sticky; top: calc(var(--space-16) + var(--space-8)); display: grid; gap: var(--space-4); background: var(--color-surface);
   border-radius: var(--radius-lg); padding: var(--space-6); box-shadow: var(--shadow-soft); scroll-margin-top: calc(var(--space-16) + var(--space-8)); }

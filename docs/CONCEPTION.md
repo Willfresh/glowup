@@ -326,3 +326,25 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | L8 | Le centre de la ville présenté comme l'adresse du salon | Drapeau `location_exact` ; carte et GeoCoordinates seulement si exact |
 | L9 | Position relevée ailleurs qu'au salon (chez soi, autre ville) | Coordonnées dans le Togo, les deux ensemble, à ≤ 50 km du centre de la ville choisie (422 sinon) ; jamais de repli sur une ancienne position |
 | L10 | Position trop floue (permission « approximative », intérieur) | Redemande de la permission exacte, sinon lien vers les réglages ; précision > 100 m refusée |
+
+## 14. Module « Cartes » (29/11)
+
+### Besoin
+- **Cliente** : voir les salons de sa zone sur une carte (onglet Explorer de l'appli, page /salons du site : bascule Liste / Carte), toucher une épingle pour voir le salon ; sur la fiche salon, un plan et un bouton « Itinéraire ».
+- **Salon** : placer son salon en déplaçant la carte sous une épingle (utile si la gérante remplit sa fiche hors du salon), en plus du relevé GPS sur place (§13).
+
+### Choix techniques
+- Appli : `flutter_map` + `latlong2` ; site : Leaflet 1.9, chargé seulement dans le navigateur.
+- Fond de carte : tuiles OpenStreetMap, URL et crédit configurables (`MAP_TILES_URL` / `MAP_TILES_ATTRIBUTION` côté appli, `app/utils/map.ts` côté site). Assombri en mode sombre dans l'appli.
+- Aucune nouvelle route d'API : la carte affiche les résultats de la recherche (`GET /salons`), qui portent `latitude`, `longitude` et `location_exact`.
+- « Itinéraire » ouvre Google Maps (application ou site) vers la position exacte.
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| M1 | Salons au centre de leur ville empilés au mauvais endroit | Seuls les salons `location_exact` sont sur la carte ; message « N salons sans position précise ne sont pas sur la carte » ; plan de la fiche absent sinon |
+| M2 | Tuiles OSM publiques : usage modéré seulement, crédit obligatoire | Crédit toujours affiché ; **passer à un fournisseur de tuiles (MapTiler, Stadia…) avant le lancement**, en changeant seulement la configuration |
+| M3 | Réseau lent ou coupé | La liste reste l'affichage par défaut ; la carte ne bloque rien |
+| M4 | Position placée à la main loin du salon | Même contrôle serveur que le relevé GPS (≤ 50 km de la ville, dans le Togo, L9) |
+| M5 | Leaflet (navigateur seulement) au rendu serveur | Composant dans `<ClientOnly>`, Leaflet importé dans `onMounted` |
+| M6 | La carte capture le défilement de la page | Molette désactivée sur le site ; plan de la fiche figé (aucun geste) |

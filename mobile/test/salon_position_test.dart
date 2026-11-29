@@ -43,8 +43,4 @@ void main() {
     expect(accuracyLabel(2400), '±2,4 km');
     expect(const SalonSpot(1, 2).accuracyText, isNull);
   });
-
-  test('lien de carte vers la position exacte', () {
-    expect(mapsUri(const SalonSpot(6.9012, 0.6321)).toString(), 'https://www.google.com/maps/search/?api=1&query=6.9012,0.6321');
-  });
 }

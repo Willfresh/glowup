@@ -29,6 +29,10 @@ const { data, pending } = await useFetch<{ data: any[]; meta?: { radius_km?: num
   })),
 })
 const salons = computed(() => data.value?.data ?? [])
+
+/** Liste ou carte (CONCEPTION §14) ; la position n'apparaît pas dans l'URL (L1). */
+const view = ref<'list' | 'map'>('list')
+const here = computed<[number, number] | null>(() => (zone.value?.mode === 'near' ? [zone.value.lat, zone.value.lng] : null))
 const expandedTo = computed(() => (data.value?.meta?.expanded ? data.value.meta.radius_km : undefined))
 
 onMounted(restore)
@@ -85,10 +89,16 @@ useSeoMeta({
       </div>
     </header>
 
+    <div class="bar">
     <p class="count muted" aria-live="polite">
       {{ pending ? 'Recherche…' : `${salons.length} salon${salons.length > 1 ? 's' : ''}` }}
       <template v-if="!pending && expandedTo"> · rien tout près, voici les plus proches (jusqu'à {{ expandedTo }} km)</template>
     </p>
+      <div class="views" role="group" aria-label="Affichage">
+        <button type="button" :aria-pressed="view === 'list'" @click="view = 'list'">Liste</button>
+        <button type="button" :aria-pressed="view === 'map'" @click="view = 'map'"><AppIcon name="pin" /> Carte</button>
+      </div>
+    </div>
 
     <div v-if="pending && !salons.length" class="grid">
       <div v-for="i in 6" :key="i" class="skeleton card-skel" />
@@ -98,6 +108,9 @@ useSeoMeta({
       <p class="muted">Essayez une autre prestation, un autre quartier ou une autre zone.</p>
       <button class="btn btn--secondary" @click="picker?.open()">Changer de zone</button>
     </div>
+    <ClientOnly v-else-if="view === 'map'">
+      <SalonMap :salons="salons" :here="here" />
+    </ClientOnly>
     <div v-else class="grid">
       <SalonCard v-for="(s, i) in salons" :key="s.slug" :salon="s" class="reveal" :style="{ '--i': i }" />
     </div>
@@ -121,7 +134,13 @@ useSeoMeta({
 .chip { flex: none; border: 1px solid var(--color-line); background: var(--color-surface); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); cursor: pointer;
   transition: background var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out); }
 .chip.is-active { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
-.count { margin: 0 0 var(--space-4); font-size: var(--step--1); }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.count { margin: 0; font-size: var(--step--1); }
+.views { display: inline-flex; padding: var(--space-1); gap: var(--space-1); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-pill); flex: none; }
+.views button { display: inline-flex; align-items: center; gap: var(--space-1); border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--step--1);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); cursor: pointer; }
+.views button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-on-ink); }
+.views :deep(.icon) { width: 16px; height: 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
 .card-skel { aspect-ratio: 4 / 5; border-radius: var(--radius-lg); }
 .empty { text-align: center; padding: var(--space-16) 0; display: grid; gap: var(--space-3); justify-items: center; }
