@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Profil = mesures de performance contre l'API locale (http). Jamais en release. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

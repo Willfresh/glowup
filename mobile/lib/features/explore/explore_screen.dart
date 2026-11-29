@@ -102,17 +102,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             // Filtres de réservation : quand, ouvert, budget (CONCEPTION §15).
             GlowChipRow(
               children: [
+                // Interrupteurs : simples puces (la flèche est réservée aux filtres qui ouvrent un choix).
                 for (final a in Availability.values)
-                  GlowFilterPill(
+                  GlowChip(
                     icon: IconsaxPlusLinear.calendar_tick,
                     label: a.label,
-                    active: query.available == a,
+                    selected: query.available == a,
                     onTap: () => _setQuery(query.copyWith(available: query.available == a ? null : a)),
                   ),
-                GlowFilterPill(
+                GlowChip(
                   icon: IconsaxPlusLinear.clock,
                   label: 'Ouvert maintenant',
-                  active: query.openNow,
+                  selected: query.openNow,
                   onTap: () => _setQuery(query.copyWith(openNow: !query.openNow)),
                 ),
                 GlowFilterPill(

@@ -19,6 +19,7 @@ const dispo = computed(() => (['aujourdhui', 'demain'].includes(String(route.que
 const ouvert = computed(() => route.query.ouvert === '1')
 const budget = computed(() => Number(route.query.budget) || 0)
 const budgets = [3000, 5000, 10000, 20000]
+const dispoOptions = [['aujourdhui', "Dispo aujourd'hui"], ['demain', 'Dispo demain']] as const
 
 const urlCity = computed(() => cities.value?.data.find((c) => c.slug === ville.value))
 /** La ville de l'URL prime ; sinon la zone choisie dans ce navigateur. */
@@ -96,7 +97,7 @@ useSeoMeta({
                 @click="setQuery({ categorie: c.slug })">{{ c.name }}</button>
       </div>
       <div class="chips" role="group" aria-label="Filtres">
-        <button v-for="[v, label] in [['aujourdhui', 'Dispo aujourd'hui'], ['demain', 'Dispo demain']]" :key="v" class="chip" :aria-pressed="dispo === v"
+        <button v-for="[v, label] in dispoOptions" :key="v" class="chip" :aria-pressed="dispo === v"
                 :class="{ 'is-active': dispo === v }" @click="setQuery({ dispo: dispo === v ? undefined : v })">{{ label }}</button>
         <button class="chip" :aria-pressed="ouvert" :class="{ 'is-active': ouvert }" @click="setQuery({ ouvert: ouvert ? undefined : '1' })">Ouvert maintenant</button>
         <label class="chip chip--select" :class="{ 'is-active': budget }">

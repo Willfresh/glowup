@@ -20,23 +20,26 @@ class SalonImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = _NoPhoto(name: name, monogramStyle: monogramStyle);
-    if (url == null) return fallback;
+    if (url == null) return _NoPhoto(name: name, monogramStyle: monogramStyle);
     return CachedNetworkImage(
       imageUrl: url!,
       fit: fit,
       fadeInDuration: AppDurations.micro,
       placeholder: (_, _) => const GlowSkeleton(radius: BorderRadius.zero), // reflet pendant le téléchargement
-      errorWidget: (_, _, _) => fallback,
+      // Photo existante mais non chargée (réseau faible) : pas de « Photos à venir ».
+      errorWidget: (_, _, _) => _NoPhoto(name: name, monogramStyle: monogramStyle, soon: false),
     );
   }
 }
 
 class _NoPhoto extends StatelessWidget {
-  const _NoPhoto({required this.name, this.monogramStyle});
+  const _NoPhoto({required this.name, this.monogramStyle, this.soon = true});
 
   final String name;
   final TextStyle? monogramStyle;
+
+  /// Le salon n'a vraiment pas de photo (sinon : chargement raté, on ne dit rien).
+  final bool soon;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +76,7 @@ class _NoPhoto extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(initial, style: (monogramStyle ?? t.displayLarge)?.copyWith(color: c.primary)),
-                    if (large) ...[
+                    if (large && soon) ...[
                       const SizedBox(height: AppSpacing.xxs),
                       Text('PHOTOS À VENIR', style: t.labelSmall?.copyWith(color: c.primary)),
                     ],
