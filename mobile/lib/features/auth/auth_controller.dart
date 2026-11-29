@@ -123,3 +123,13 @@ final authProvider = AsyncNotifierProvider<AuthController, AppUser?>(AuthControl
 
 /// Page d'accueil selon le compte : l'agenda pour un salon, l'accueil sinon.
 String homeFor(AppUser? user) => user != null && user.isSalon ? '/pro/agenda' : '/home';
+
+/// Après connexion : retour à la page d'origine (avec ses paramètres, ex. la
+/// prestation choisie). Un salon va dans son espace, sauf s'il en venait.
+String afterLogin(String? from, AppUser? user) {
+  if (user != null && user.isSalon && (from == null || !from.startsWith('/pro/'))) return '/pro/agenda';
+  return from ?? homeFor(user);
+}
+
+/// Lien vers la connexion qui ramène à [from] (encodé : `?` et `&` survivent).
+String loginPath(String from) => '/login?from=${Uri.encodeComponent(from)}';

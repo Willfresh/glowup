@@ -38,7 +38,7 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
 
   Future<void> _toggleFavorite(SalonDetail salon) async {
     if (ref.read(authProvider).valueOrNull == null) {
-      context.push('/login?from=/salon/${widget.slug}');
+      context.push(loginPath('/salon/${widget.slug}'));
       return;
     }
     final next = !(_favorite ?? salon.isFavorite);
@@ -75,7 +75,8 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
   void _book(SalonDetail salon, {DateTime? date, Slot? slot}) {
     final user = ref.read(authProvider).valueOrNull;
     if (user == null) {
-      context.push('/login?from=/salon/${widget.slug}');
+      // La prestation choisie survit à la connexion.
+      context.push(loginPath('/salon/${widget.slug}${_serviceId == null ? '' : '?service=$_serviceId'}'));
       return;
     }
     final service = salon.services.firstWhere((s) => s.id == _serviceId);
@@ -84,7 +85,13 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _BookingSheet(slug: widget.slug, service: service, initialDate: date, initialSlot: slot),
+      builder: (_) => _BookingSheet(
+        slug: widget.slug,
+        service: service,
+        openWeekdays: {for (final h in salon.hours) h.weekday},
+        initialDate: date,
+        initialSlot: slot,
+      ),
     );
   }
 
@@ -189,6 +196,7 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                       ],
                       _NextSlotsCard(
                         slug: widget.slug,
+                        serviceId: _serviceId,
                         onPick: (next, slot) {
                           setState(() => _serviceId = next.serviceId);
                           _book(salon, date: next.date, slot: slot);
@@ -333,16 +341,19 @@ extension on String {
 /// « Prochaines disponibilités » : les premiers créneaux libres, réservables en
 /// deux gestes. Discret s'il n'y a rien (pas d'écran vide ni d'erreur bloquante).
 class _NextSlotsCard extends ConsumerWidget {
-  const _NextSlotsCard({required this.slug, required this.onPick});
+  const _NextSlotsCard({required this.slug, required this.onPick, this.serviceId});
 
   final String slug;
+
+  /// Prestation choisie (ou reprise) : ses créneaux à elle.
+  final int? serviceId;
   final void Function(NextSlots next, Slot slot) onPick;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final t = Theme.of(context).textTheme;
-    final next = ref.watch(nextSlotsProvider(slug)).valueOrNull;
+    final next = ref.watch(nextSlotsProvider((slug: slug, serviceId: serviceId))).valueOrNull;
     if (next == null || next.slots.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg),
@@ -470,10 +481,19 @@ class _ServiceRow extends StatelessWidget {
 
 /// Choix du jour et du créneau (créneaux calculés par l'API).
 class _BookingSheet extends ConsumerStatefulWidget {
-  const _BookingSheet({required this.slug, required this.service, this.initialDate, this.initialSlot});
+  const _BookingSheet({
+    required this.slug,
+    required this.service,
+    this.openWeekdays = const {},
+    this.initialDate,
+    this.initialSlot,
+  });
 
   final String slug;
   final ServiceItem service;
+
+  /// Jours d'ouverture (1 = lundi) : les autres sont grisés, comme sur le site.
+  final Set<int> openWeekdays;
 
   /// Ouverture depuis « Prochaines disponibilités » : jour et heure déjà choisis.
   final DateTime? initialDate;
@@ -488,7 +508,8 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
     14,
     (i) => DateUtils.dateOnly(DateTime.now()).add(Duration(days: i)),
   );
-  late DateTime _date = widget.initialDate ?? _dates.first;
+  bool _isOpen(DateTime d) => widget.openWeekdays.isEmpty || widget.openWeekdays.contains(d.weekday);
+  late DateTime _date = widget.initialDate ?? _dates.firstWhere(_isOpen, orElse: () => _dates.first);
   late Slot? _slot = widget.initialSlot;
   bool _busy = false;
 
@@ -546,32 +567,39 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
               itemBuilder: (_, i) {
                 final d = _dates[i];
                 final selected = d == _date;
+                final open = _isOpen(d);
                 return GestureDetector(
-                  onTap: () => setState(() {
-                    _date = d;
-                    _slot = null;
-                  }),
-                  child: AnimatedContainer(
-                    duration: AppDurations.micro,
-                    width: 58,
-                    decoration: BoxDecoration(color: selected ? c.ink : c.bg, borderRadius: AppRadius.content),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          DateFormat.E('fr').format(d).replaceAll('.', '').toUpperCase(),
-                          style: t.labelSmall?.copyWith(color: selected ? c.onInk : c.inkMuted),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          '${d.day}',
-                          // Chiffres en Poppins (alignés), pas en Playfair.
-                          style: t.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: selected ? c.onInk : c.ink,
+                  onTap: open
+                      ? () => setState(() {
+                          _date = d;
+                          _slot = null;
+                        })
+                      : null,
+                  child: Opacity(
+                    opacity: open ? 1 : .45,
+                    child: AnimatedContainer(
+                      duration: AppDurations.micro,
+                      width: 58,
+                      decoration: BoxDecoration(color: selected ? c.ink : c.bg, borderRadius: AppRadius.content),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            DateFormat.E('fr').format(d).replaceAll('.', '').toUpperCase(),
+                            style: t.labelSmall?.copyWith(color: selected ? c.onInk : c.inkMuted),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(
+                            '${d.day}',
+                            // Chiffres en Poppins (alignés), pas en Playfair.
+                            style: t.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: selected ? c.onInk : c.ink,
+                            ),
+                          ),
+                          if (!open) Text('fermé', style: t.labelSmall?.copyWith(color: c.inkMuted)),
+                        ],
+                      ),
                     ),
                   ),
                 );

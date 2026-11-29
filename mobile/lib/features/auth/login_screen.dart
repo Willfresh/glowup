@@ -40,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       await ref.read(authProvider.notifier).login(_login.text, _password.text);
-      if (mounted) context.go(widget.from ?? homeFor(ref.read(authProvider).valueOrNull));
+      if (mounted) context.go(afterLogin(widget.from, ref.read(authProvider).valueOrNull));
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _errors = e.fieldErrors);
@@ -83,6 +83,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: AppSpacing.xxl),
             TextField(
               controller: _login,
+              // Le message d'erreur s'efface dès qu'on corrige.
+              onChanged: (_) => _errors.isEmpty ? null : setState(() => _errors = const {}),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.email, AutofillHints.telephoneNumber],
@@ -95,6 +97,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _password,
+              onChanged: (_) => _errors.isEmpty ? null : setState(() => _errors = const {}),
               obscureText: _hidden,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submit(),
@@ -125,7 +128,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 Text('Pas encore de compte ?', style: t.bodyMedium?.copyWith(color: c.inkMuted)),
                 TextButton(
-                  onPressed: () => context.push('/register${widget.from == null ? '' : '?from=${widget.from}'}'),
+                  onPressed: () => context.push('/register${widget.from == null ? '' : '?from=${Uri.encodeComponent(widget.from!)}'}'),
                   child: const Text('Créer un compte'),
                 ),
               ],

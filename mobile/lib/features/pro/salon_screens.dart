@@ -750,6 +750,9 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
   bool _busy = false;
   bool _dirty = false;
 
+  /// Refus du serveur (ex. rendez-vous hors horaires) : affiché en entier, pas en toast.
+  String? _saveError;
+
   String _fmt(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   TimeOfDay _parse(String s) => TimeOfDay(hour: int.parse(s.substring(0, 2)), minute: int.parse(s.substring(3, 5)));
@@ -775,7 +778,10 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
       GlowSnack.error(context, '${weekdayNames[invalid.first.weekday - 1]} : la fermeture doit suivre l\'ouverture.');
       return;
     }
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _saveError = null;
+    });
     try {
       await ref.read(proRepositoryProvider).saveHours(ranges);
       ref.invalidate(proSalonProvider);
@@ -783,7 +789,7 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
       setState(() => _dirty = false);
       GlowSnack.show(context, 'Horaires enregistrés.');
     } catch (e) {
-      if (mounted) GlowSnack.error(context, '$e');
+      if (mounted) setState(() => _saveError = '$e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -882,6 +888,21 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
                 ],
               ),
             ),
+            if (_saveError != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(color: context.colors.surface, borderRadius: AppRadius.content),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(IconsaxPlusLinear.danger, size: 20, color: context.colors.danger),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: Text(_saveError!, style: Theme.of(context).textTheme.bodyMedium)),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
             PillButton(
               label: _busy ? 'Enregistrement…' : 'Enregistrer les horaires',

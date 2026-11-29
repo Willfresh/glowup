@@ -30,7 +30,7 @@ class GlowSnack {
       GlowSnackType.error => IconsaxPlusBold.danger,
       GlowSnackType.info => IconsaxPlusBold.info_circle,
     };
-    AppToast.show(context, title: message, icon: icon);
+    AppToast.show(context, title: message, icon: icon, visible: AppDurations.readingTime(message));
   }
 
   static void success(BuildContext c, String m) => show(c, m, type: GlowSnackType.success);

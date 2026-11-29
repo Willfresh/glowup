@@ -101,6 +101,7 @@ glowup/
 | R6 | **Absences (no-show)** | Perte de CA salon | Rappels push ; statut `no_show` ; acompte possible plus tard (Q4) |
 | R7 | **Réseau mobile lent / coupé** | App inutilisable | Images compressées + cache, états vides/erreur soignés, requêtes reprises |
 | R8 | **Fuseaux/heures** | RDV décalés | UTC en base, conversion unique côté API |
+| R9 | **Une cliente à deux endroits à la fois** | RDV qui se chevauchent dans deux salons | Réservation refusée (409) si un RDV de la cliente chevauche déjà ce créneau |
 | R9 | **Données perso** (téléphone, position) | Fuite | Téléphone du client visible par le salon seulement pour ses RDV ; position non stockée côté client |
 | R10 | **Dépendance paiement** (PayGate indisponible) | Plus de réservations | Deux prestataires derrière la même interface ; message clair si indisponible |
 
@@ -348,3 +349,34 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | M4 | Position placée à la main loin du salon | Même contrôle serveur que le relevé GPS (≤ 50 km de la ville, dans le Togo, L9) |
 | M5 | Leaflet (navigateur seulement) au rendu serveur | Composant dans `<ClientOnly>`, Leaflet importé dans `onMounted` |
 | M6 | La carte capture le défilement de la page | Molette désactivée sur le site ; plan de la fiche figé (aucun geste) |
+
+## 15. Module « Expérience » (29/11) — issu d'un parcours complet
+
+### Ce qui a changé
+- **Fiche salon** : le bouton principal n'est jamais grisé (il propose la liste des prestations) ; « Prochaines disponibilités » (prestation choisie, sinon la plus courte) réservables en deux gestes ; jours fermés grisés ; un salon sans photo a un visuel sobre « Photos à venir » (pas d'image d'illustration trompeuse), une photo qui ne charge pas n'affiche pas ce texte.
+- **Recherche** : « Dispo aujourd'hui / demain » (au moins un créneau libre), « Ouvert maintenant », « Budget » (une prestation de la catégorie choisie à ce prix ou moins). Site : filtres dans l'URL (`dispo`, `ouvert`, `budget`).
+- **Reprendre un rendez-vous** passé : même salon, même prestation. La prestation survit à la connexion.
+- **Espace salon** : RDV ajoutés par le salon (appel, client de passage), réglés au salon (`source = salon`, `payment_status = on_site`), sans compte client ; formulaire « Informations » en 4 sections ; horaires refusés s'ils laissent des RDV à venir hors ouverture ; jours fermés signalés dans l'agenda.
+- **Démarrage** : profil mémorisé sur le téléphone, ouverture immédiate même hors ligne, vérification en arrière-plan.
+- **Données mobiles** : vignettes JPEG 640 px pour les listes (`cover_thumb`, `photo_thumbs`, commande `media:thumbs`) ; économiseur de données (plans chargés à la demande).
+- **SMS** : confirmation, rappel de la veille, annulation par le salon ; aussi pour les clients sans compte ajoutés par le salon. Pilote `log` tant qu'aucun fournisseur n'est choisi (`SMS_DRIVER`).
+- **Messages** : un toast reste affiché le temps d'être lu ; l'annulation gratuite n'est jamais promise à moins de 24 h.
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| F1 | « Dispo » faux ou coûteux | Calcul réel des créneaux, sur 100 salons au plus (pas de pagination pour ce filtre) |
+| F2 | Budget trompeur (prestation bon marché d'une autre catégorie) | Catégorie et prix testés sur la même prestation |
+| F3 | Créneau « dispo » qui n'est plus réservable (délai d'1 h) | Même règle que la réservation |
+| S10 | RDV saisi par le salon qui contourne la capacité | Mêmes créneaux et même capacité (sans le délai de réservation en ligne) |
+| S11 | Client sans compte jamais prévenu | SMS au numéro saisi (confirmation, rappel, annulation) |
+| S12 | Chiffre d'affaires faussé | RDV « au salon » comptés dans les stats du salon, pas dans l'activité en ligne de l'admin |
+| U1 | Démarrage bloqué par un réseau lent | Profil mémorisé, `/me` en arrière-plan |
+| U2 | Session révoquée mais profil mémorisé | 401 en arrière-plan → déconnexion et oubli du profil |
+| U3 | Photos lourdes sur réseau mobile | Vignettes 640 px + économiseur de données |
+| U4 | Réponse perdue puis nouvel appui (réservation, paiement) | Réessai sûr : même réservation rendue ; même demande de paiement réutilisée 2 min |
+| U5 | Payé deux fois malgré tout | Second paiement marqué `duplicate`, RDV intact, listé dans l'admin « Remboursements » |
+| N6 | Coût des SMS | Seulement 3 messages ; pilote désactivable (`none`) |
+| N7 | SMS coupé ou facturé double (accents → Unicode) | Texte sans accents, 160 caractères au plus |
+| N8 | Trop de SMS de rappel | Un seul rappel par SMS (la veille) |
+

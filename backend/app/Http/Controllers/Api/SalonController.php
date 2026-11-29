@@ -101,11 +101,14 @@ class SalonController extends Controller
      * Prochains créneaux libres, pour la prestation la plus courte (la fiche
      * salon les montre sans demander de choisir d'abord). Cherche sur 14 jours.
      */
-    public function nextSlots(Salon $salon, SlotService $slots): JsonResponse
+    public function nextSlots(Request $request, Salon $salon, SlotService $slots): JsonResponse
     {
         abort_unless($salon->status === 'approved', 404);
 
-        $service = $salon->services()->where('is_active', true)->orderBy('duration_min')->orderBy('price')->first();
+        // Prestation demandée (ex. « Reprendre ce rendez-vous »), sinon la plus courte.
+        $active = $salon->services()->where('is_active', true);
+        $service = ($request->integer('service_id') ? (clone $active)->find($request->integer('service_id')) : null)
+            ?? $active->orderBy('duration_min')->orderBy('price')->first();
         if (! $service) {
             return response()->json(['data' => null]);
         }

@@ -17,6 +17,11 @@ class AppDurations {
   static const Duration stagger = Duration(milliseconds: 60);
   static const Duration toastVisible = Duration(seconds: 2);
 
+  /// Durée d'affichage d'un message : 2 s minimum, ~60 ms par caractère, 8 s au plus
+  /// (un message long doit pouvoir être lu en entier).
+  static Duration readingTime(String text) =>
+      Duration(milliseconds: (text.length * 60).clamp(toastVisible.inMilliseconds, 8000));
+
   // Ajouts (hors kit) : animations d'ambiance longues.
   static const Duration slow = Duration(milliseconds: 500);
   static const Duration loader = Duration(milliseconds: 1100);

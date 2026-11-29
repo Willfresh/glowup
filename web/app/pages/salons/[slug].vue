@@ -255,7 +255,7 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
           {{ booking ? 'Réservation…' : slot ? `Réserver à ${slots?.find((s) => s.starts_at === slot)?.time ?? ''}` : 'Choisissez un horaire' }}
         </button>
         <button v-if="service" type="button" class="link book__change" @click="serviceId = null">Changer de prestation</button>
-        <p class="muted small">Paiement T-Money ou Flooz à l'étape suivante. Annulation gratuite jusqu'à 24 h avant.</p>
+        <p class="muted small">Paiement T-Money ou Flooz à l'étape suivante. {{ slot ? cancellationNote(slot) : "Annulation gratuite jusqu'à 24 h avant." }}</p>
       </aside>
     </div>
 

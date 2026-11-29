@@ -53,7 +53,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           );
       if (!mounted) return;
       GlowSnack.success(context, 'Bienvenue sur ${AppConfig.appName} !');
-      context.go(widget.from ?? homeFor(ref.read(authProvider).valueOrNull));
+      context.go(afterLogin(widget.from, ref.read(authProvider).valueOrNull));
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _errors = e.fieldErrors);

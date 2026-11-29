@@ -45,6 +45,18 @@ class BookingService
             return $same;
         }
 
+        // R9 : pas deux rendez-vous qui se chevauchent pour la même cliente, même dans deux salons.
+        $end = $startsAt->addMinutes($service->duration_min);
+        $clash = Booking::with('salon:id,name')->where('user_id', $user->id)->occupying()
+            ->where('starts_at', '<', $end->utc())->where('ends_at', '>', $startsAt->utc())
+            ->first();
+        if ($clash) {
+            throw new HttpException(409, sprintf(
+                'Vous avez déjà un rendez-vous à ce moment-là : %s à %s. Choisissez une autre heure.',
+                $clash->salon->name, $clash->starts_at->copy()->setTimezone(config('glowup.timezone'))->format('H:i'),
+            ));
+        }
+
         $pending = Booking::where('user_id', $user->id)
             ->where('status', 'pending_payment')->where('expires_at', '>', now())->count();
         abort_if($pending >= config('glowup.max_pending_per_user'), 429,

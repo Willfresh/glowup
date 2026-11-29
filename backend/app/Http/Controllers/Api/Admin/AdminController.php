@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProSalonResource;
 use App\Models\AdminLog;
 use App\Models\Booking;
+use App\Models\Payment;
+use App\Models\Review;
 use App\Models\Salon;
 use App\Models\User;
 use App\Notifications\RefundIssued;
@@ -40,6 +42,7 @@ class AdminController extends Controller
 
         $salons = Salon::query()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status');
         $refunds = Booking::where('payment_status', 'refund_due');
+        $duplicates = Payment::where('status', 'duplicate');
 
         return response()->json(['data' => [
             'users' => [
@@ -64,7 +67,11 @@ class AdminController extends Controller
                 'count' => (clone $refunds)->count(),
                 'amount' => (int) (clone $refunds)->sum('price'),
             ],
-            'reviews_reported' => \App\Models\Review::whereNotNull('reported_at')->where('status', 'visible')->count(),
+            'duplicate_payments' => [
+                'count' => (clone $duplicates)->count(),
+                'amount' => (int) (clone $duplicates)->sum('amount'),
+            ],
+            'reviews_reported' => Review::whereNotNull('reported_at')->where('status', 'visible')->count(),
         ]]);
     }
 
@@ -238,6 +245,52 @@ class AdminController extends Controller
         $booking->user?->notify(new RefundIssued($booking));
 
         return response()->json(['data' => $this->refundRow($booking->load(['user', 'salon', 'service', 'payments']))]);
+    }
+
+    /** U5 : paiements reçus en double pour un même RDV (réseau faible), à rembourser. */
+    public function duplicatePayments(): JsonResponse
+    {
+        $payments = Payment::with(['booking.user', 'booking.salon', 'booking.service'])
+            ->where('status', 'duplicate')->orderBy('paid_at')->limit(200)->get();
+
+        return response()->json(['data' => $payments->map(fn (Payment $p) => $this->duplicateRow($p))->values()]);
+    }
+
+    public function markPaymentRefunded(Request $request, Payment $payment): JsonResponse
+    {
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:255']]);
+        $payment = DB::transaction(function () use ($payment) {
+            $p = Payment::whereKey($payment->id)->lockForUpdate()->first();
+            abort_unless($p->status === 'duplicate', 409, "Ce paiement n'est pas un doublon à rembourser.");
+            $p->forceFill(['status' => 'refunded'])->save();
+
+            return $p;
+        });
+        AdminLog::record($request->user(), 'payment.refunded', 'payment', $payment->id,
+            array_filter(['booking' => $payment->booking?->reference, 'amount' => $payment->amount, 'note' => $data['note'] ?? null]));
+
+        return response()->json(['data' => $this->duplicateRow($payment->load(['booking.user', 'booking.salon', 'booking.service']))]);
+    }
+
+    private function duplicateRow(Payment $p): array
+    {
+        $b = $p->booking;
+
+        return [
+            'id' => $p->id,
+            'status' => $p->status,
+            'amount' => $p->amount,
+            'method' => $p->payload['method'] ?? null,
+            'provider_ref' => $p->provider_ref,
+            'paid_at' => $p->paid_at?->toIso8601ZuluString(),
+            'booking' => [
+                'reference' => $b?->reference,
+                'starts_at' => $b?->starts_at?->toIso8601ZuluString(),
+                'service' => $b?->service?->name,
+                'salon' => $b?->salon?->name,
+                'client' => ['name' => $b?->user?->name, 'phone' => $b?->user?->phone],
+            ],
+        ];
     }
 
     // ---------- Journal ----------

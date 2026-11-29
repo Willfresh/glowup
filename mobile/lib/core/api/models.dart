@@ -3,6 +3,14 @@ library;
 
 import 'package:intl/intl.dart';
 
+/// Délai d'annulation gratuite (CONCEPTION Q4, `glowup.free_cancellation_hours`).
+const Duration kFreeCancellation = Duration(hours: 24);
+
+/// Message d'annulation à montrer avant de payer : jamais de promesse intenable.
+String cancellationNote(DateTime startsAt, DateTime now) => startsAt.difference(now) > kFreeCancellation
+    ? "Annulation gratuite jusqu'à 24 h avant le rendez-vous."
+    : "Rendez-vous dans moins de 24 h : il ne pourra plus être annulé dans l'appli. En cas d'empêchement, appelez le salon.";
+
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 double _double(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 

@@ -102,6 +102,7 @@ const methods = [{ v: 'tmoney', l: 'T-Money' }, { v: 'flooz', l: 'Flooz' }] as c
               <label for="phone">Numéro {{ method === 'tmoney' ? 'T-Money' : 'Flooz' }}</label>
               <input id="phone" v-model="phone" class="input" type="tel" placeholder="+228 90 00 00 00" autocomplete="tel">
             </div>
+            <p class="muted small">{{ cancellationNote(booking.starts_at) }}</p>
             <button class="btn" :disabled="busy || !phone" @click="pay">{{ busy ? 'Envoi…' : `Payer ${formatMoney(booking.price)}` }}</button>
             <p v-if="booking.payment?.status === 'failed'" class="error">Le paiement n'a pas abouti. Vous pouvez réessayer.</p>
           </template>

@@ -131,7 +131,7 @@ class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMi
                       children: [
                         Text(
                           widget.title,
-                          maxLines: 2,
+                          maxLines: 4,
                           overflow: TextOverflow.ellipsis,
                           style: text.labelLarge?.copyWith(color: c.onInk),
                         ),

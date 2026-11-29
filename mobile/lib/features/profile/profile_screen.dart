@@ -146,7 +146,7 @@ class GuestPrompt extends StatelessWidget {
       title: title ?? 'Connectez-vous',
       subtitle: 'Créez un compte ou connectez-vous pour réserver et suivre vos rendez-vous.',
       actionLabel: 'Se connecter',
-      onAction: () => context.push('/login?from=$from'),
+      onAction: () => context.push(loginPath(from)),
     );
   }
 }

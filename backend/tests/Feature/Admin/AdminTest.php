@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Models\Salon;
 use App\Models\Service;
 use App\Models\User;
@@ -251,5 +252,30 @@ class AdminTest extends TestCase
             ->assertJsonPath('data.0.action', 'booking.refunded')
             ->assertJsonPath('data.0.details.note', 'T-Money réf. 8841')
             ->assertJsonPath('data.0.admin.name', $this->admin->name);
+    }
+
+    public function test_duplicate_payments_are_listed_and_marked_refunded(): void
+    {
+        // U5 : un RDV payé deux fois (réseau faible) : le doublon apparaît à rembourser.
+        $booking = $this->booking(Salon::factory()->approved()->create());
+        $dup = Payment::forceCreate([
+            'booking_id' => $booking->id, 'provider' => 'fake', 'amount' => $booking->price, 'status' => 'duplicate',
+            'provider_ref' => 'FAKE-DUP-1', 'paid_at' => now(), 'payload' => ['method' => 'flooz'],
+        ]);
+        Sanctum::actingAs($this->admin);
+
+        $this->getJson('/api/v1/admin/stats')->assertJsonPath('data.duplicate_payments.count', 1);
+        $this->getJson('/api/v1/admin/duplicate-payments')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $dup->id)
+            ->assertJsonPath('data.0.booking.reference', $booking->reference)
+            ->assertJsonPath('data.0.method', 'flooz');
+
+        $this->postJson("/api/v1/admin/payments/{$dup->id}/refunded", ['note' => 'Flooz réf. 77'])
+            ->assertOk()->assertJsonPath('data.status', 'refunded');
+        $this->postJson("/api/v1/admin/payments/{$dup->id}/refunded")->assertStatus(409);
+        $this->getJson('/api/v1/admin/duplicate-payments')->assertJsonCount(0, 'data');
+        $this->assertSame('paid', $booking->fresh()->payment_status); // le RDV, lui, reste payé
+        $this->getJson('/api/v1/admin/logs')->assertJsonPath('data.0.action', 'payment.refunded');
     }
 }

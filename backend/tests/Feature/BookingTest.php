@@ -88,6 +88,22 @@ class BookingTest extends TestCase
         $this->assertSame(1, Booking::count());
     }
 
+    public function test_client_cannot_be_in_two_salons_at_the_same_time(): void
+    {
+        // R9 : une cliente ne peut pas avoir deux rendez-vous qui se chevauchent, même dans deux salons.
+        $other = Salon::factory()->approved()->withStandardHours()->create(['seats' => 1, 'name' => 'Kossi Barber Club']);
+        $otherService = Service::factory()->for($other)->create(['duration_min' => 60]);
+        Sanctum::actingAs($this->client);
+        $this->book('2026-12-08T10:00:00Z')->assertCreated();
+
+        $res = $this->postJson('/api/v1/bookings', ['salon' => $other->slug, 'service_id' => $otherService->id, 'starts_at' => '2026-12-08T10:30:00Z']);
+        $res->assertStatus(409);
+        $this->assertStringContainsString($this->salon->name, $res->json('message'));
+
+        // Juste après : accepté. Un RDV annulé ou expiré ne bloque pas.
+        $this->postJson('/api/v1/bookings', ['salon' => $other->slug, 'service_id' => $otherService->id, 'starts_at' => '2026-12-08T11:00:00Z'])->assertCreated();
+    }
+
     public function test_slot_must_be_a_real_available_slot(): void
     {
         Sanctum::actingAs($this->client);

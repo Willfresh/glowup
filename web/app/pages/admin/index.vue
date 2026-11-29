@@ -46,8 +46,8 @@ const today = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Africa/Lome', weekda
         </NuxtLink>
         <NuxtLink to="/admin/remboursements" class="kpi reveal" style="--i: 1">
           <span class="eyebrow">Remboursements</span>
-          <strong class="kpi__value num">{{ formatMoney(stats.refunds_due.amount) }}</strong>
-          <span class="muted">{{ stats.refunds_due.count }} à effectuer</span>
+          <strong class="kpi__value num">{{ formatMoney(stats.refunds_due.amount + (stats.duplicate_payments?.amount ?? 0)) }}</strong>
+          <span class="muted">{{ stats.refunds_due.count + (stats.duplicate_payments?.count ?? 0) }} à effectuer<template v-if="stats.duplicate_payments?.count"> (dont {{ stats.duplicate_payments.count }} doublon{{ stats.duplicate_payments.count > 1 ? 's' : '' }})</template></span>
         </NuxtLink>
         <div class="kpi reveal" style="--i: 2">
           <span class="eyebrow">Chiffre du mois</span>

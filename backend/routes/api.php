@@ -106,6 +106,8 @@ Route::prefix('v1')->group(function () {
             Route::post('users/{user}/reactivate', 'reactivateUser');
             Route::get('refunds', 'refunds');
             Route::post('bookings/{reference}/refunded', 'markRefunded');
+            Route::get('duplicate-payments', 'duplicatePayments');
+            Route::post('payments/{payment}/refunded', 'markPaymentRefunded');
             Route::get('logs', 'logs');
         });
         Route::prefix('admin')->middleware(EnsureAdmin::class)->group(function () {

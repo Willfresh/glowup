@@ -226,7 +226,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ),
       ),
       const SizedBox(height: AppSpacing.sm),
-      Text('Annulation gratuite jusqu\'à 24 h avant le rendez-vous.', style: t.bodySmall?.copyWith(color: c.inkMuted)),
+      // Jamais de promesse d'annulation gratuite à moins de 24 h du rendez-vous.
+      if (_booking != null)
+        Text(cancellationNote(_booking!.startsAt, DateTime.now()), style: t.bodySmall?.copyWith(color: c.inkMuted)),
       const SizedBox(height: AppSpacing.xl),
       PillButton(
         label: _busy ? 'Envoi…' : 'Payer $price',

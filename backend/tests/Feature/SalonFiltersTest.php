@@ -122,6 +122,20 @@ class SalonFiltersTest extends TestCase
         $this->assertSame(['11:00', '11:30', '12:00', '12:30'], array_column($res->json('data.slots'), 'time'));
     }
 
+    public function test_next_slots_can_target_a_given_service(): void
+    {
+        $salon = $this->salon(['slug' => 'akossiwa'], 3000, 30);
+        $long = Service::factory()->for($salon)->create(['name' => 'Nattes', 'duration_min' => 90]);
+
+        // « Reprendre ce rendez-vous » : les créneaux de la prestation reprise.
+        $this->getJson("/api/v1/salons/akossiwa/next-slots?service_id={$long->id}")->assertOk()
+            ->assertJsonPath('data.service.name', 'Nattes');
+        // Prestation d'un autre salon : ignorée, on revient à la plus courte.
+        $other = Service::factory()->for(Salon::factory()->approved())->create();
+        $this->getJson("/api/v1/salons/akossiwa/next-slots?service_id={$other->id}")->assertOk()
+            ->assertJsonPath('data.service.duration_min', 30);
+    }
+
     public function test_next_slots_moves_to_the_next_open_day(): void
     {
         $salon = $this->salon(['slug' => 'akossiwa'], 3000, 30);

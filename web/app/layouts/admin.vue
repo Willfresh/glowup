@@ -10,7 +10,7 @@ const counts = useState<{ pending: number; refunds: number; reviews: number }>('
 async function refreshCounts() {
   try {
     const s = await api<{ data: any }>('/admin/stats')
-    counts.value = { pending: s.data.salons.pending, refunds: s.data.refunds_due.count, reviews: s.data.reviews_reported ?? 0 }
+    counts.value = { pending: s.data.salons.pending, refunds: s.data.refunds_due.count + (s.data.duplicate_payments?.count ?? 0), reviews: s.data.reviews_reported ?? 0 }
   } catch {
     /* le bandeau d'erreur de la page suffit */
   }

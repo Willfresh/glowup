@@ -131,10 +131,13 @@ final salonDetailProvider = FutureProvider.family<SalonDetail, String>((ref, slu
   }
 });
 
-/// Prochains créneaux libres (fiche salon). `null` : aucune prestation.
-final nextSlotsProvider = FutureProvider.autoDispose.family<NextSlots?, String>((ref, slug) async {
+/// Prochains créneaux libres (fiche salon) : de la prestation choisie, sinon de
+/// la plus courte. `null` : aucune prestation.
+final nextSlotsProvider = FutureProvider.autoDispose.family<NextSlots?, ({String slug, int? serviceId})>((ref, key) async {
   try {
-    final res = await ref.watch(dioProvider).get('/salons/$slug/next-slots');
+    final res = await ref
+        .watch(dioProvider)
+        .get('/salons/${key.slug}/next-slots', queryParameters: {'service_id': ?key.serviceId});
     final data = res.data['data'];
     return data == null ? null : NextSlots.fromJson((data as Map).cast<String, dynamic>());
   } catch (e) {

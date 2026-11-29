@@ -19,6 +19,35 @@ async function load() {
 }
 onMounted(load)
 
+/** U5 : paiements reçus en double (réseau faible). Le RDV reste payé ; le doublon est à rendre. */
+const duplicates = ref<any[]>([])
+const dupTarget = ref<any>(null)
+const dupDialog = ref()
+async function loadDuplicates() {
+  try {
+    duplicates.value = (await api<{ data: any[] }>('/admin/duplicate-payments')).data
+  } catch { duplicates.value = [] }
+}
+onMounted(loadDuplicates)
+function askDup(d: any) {
+  dupTarget.value = d
+  dupDialog.value.open()
+}
+async function confirmDup(note: string) {
+  dupDialog.value.busy = true
+  try {
+    await api(`/admin/payments/${dupTarget.value.id}/refunded`, { method: 'POST', body: { note: note || undefined } })
+    duplicates.value = duplicates.value.filter((d) => d.id !== dupTarget.value.id)
+    notifyAdminChanged()
+    dupDialog.value.close()
+    show(`Doublon de ${formatMoney(dupTarget.value.amount)} remboursé.`)
+  } catch (e: any) {
+    toastError(e.message)
+  } finally {
+    dupDialog.value.busy = false
+  }
+}
+
 const total = computed(() => (refunds.value ?? []).reduce((s, r) => s + r.price, 0))
 
 function ask(r: any) {
@@ -83,6 +112,30 @@ const methodLabel = (m?: string) => ({ tmoney: 'T-Money', flooz: 'Flooz', card: 
       </div>
     </template>
 
+    <section v-if="duplicates.length" class="dups">
+      <h2>Paiements en double</h2>
+      <p class="muted">Le client a payé deux fois le même rendez-vous (réseau coupé pendant le paiement). Le rendez-vous reste payé : rendez le second paiement.</p>
+      <div class="list">
+        <article v-for="d in duplicates" :key="d.id" class="card refund">
+          <div class="refund__amount">
+            <span class="eyebrow">Doublon</span>
+            <strong class="num">{{ formatMoney(d.amount) }}</strong>
+            <span class="muted small">{{ methodLabel(d.method) }}</span>
+          </div>
+          <div class="refund__body">
+            <p><strong>{{ d.booking.client.name }}</strong> · <a :href="`tel:${d.booking.client.phone}`">{{ d.booking.client.phone }}</a></p>
+            <p class="muted">{{ d.booking.service }} chez {{ d.booking.salon }} · prévu le {{ formatDateTime(d.booking.starts_at) }}</p>
+            <p class="muted small">Réservation {{ d.booking.reference }} · paiement {{ d.provider_ref }} reçu le {{ formatDateTime(d.paid_at) }}</p>
+          </div>
+          <button class="btn" @click="askDup(d)"><AppIcon name="check" /> Marquer remboursé</button>
+        </article>
+      </div>
+    </section>
+    <ReasonDialog ref="dupDialog" title="Confirmer le remboursement du doublon ?"
+                  :text="dupTarget ? `${formatMoney(dupTarget.amount)} à ${dupTarget.booking.client.name} (${dupTarget.booking.client.phone}).` : ''"
+                  label="Référence de l'opération (facultatif)" placeholder="Ex. : Flooz réf. 1207…"
+                  confirm="C'est remboursé" optional @confirm="confirmDup" />
+
     <ReasonDialog ref="dialog" title="Confirmer le remboursement ?"
                   :text="target ? `${formatMoney(target.price)} à ${target.client.name} (${target.client.phone}).` : ''"
                   label="Référence de l'opération (facultatif)" placeholder="Ex. : T-Money réf. 8841…"
@@ -104,6 +157,8 @@ const methodLabel = (m?: string) => ({ tmoney: 'T-Money', flooz: 'Flooz', card: 
 .refund__amount strong { font-size: var(--step-2); }
 .refund__body p { margin: 0 0 var(--space-1); }
 .small { font-size: var(--step--1); }
+.dups { display: grid; gap: var(--space-3); }
+.dups h2, .dups > p { margin: 0; }
 @media (max-width: 860px) {
   .refund { grid-template-columns: 1fr; gap: var(--space-4); }
   .refund__amount { border-right: 0; padding: 0; }

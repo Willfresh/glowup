@@ -64,6 +64,8 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           data: (s) {
             if (s == null) return const NoSalonYet();
             final day = apiDay(_day);
+            // Jour fermé (horaires ou fermeture exceptionnelle) : rien à ajouter.
+            final off = s.closures.any((cl) => apiDay(cl.date) == day) || !s.hours.any((h) => h.weekday == _day.weekday);
             final bookings = ref.watch(proAgendaProvider(day));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +78,9 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     GlowRoundButton(
                       icon: IconsaxPlusLinear.add,
                       semanticLabel: 'Ajouter un rendez-vous',
-                      onTap: () => _addBooking(s, day),
+                      onTap: off
+                          ? () => GlowSnack.show(context, 'Le salon est fermé ce jour-là. Choisissez un jour ouvert.')
+                          : () => _addBooking(s, day),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     const NotificationBell(),
@@ -111,12 +115,13 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                             children: [
                               GlowEmptyState(
                                 icon: IconsaxPlusLinear.calendar_2,
-                                title: 'Aucun rendez-vous',
-                                subtitle:
-                                    'Les réservations payées apparaissent ici automatiquement. '
-                                    'Un appel ou une cliente de passage ? Ajoutez-la vous-même.',
-                                actionLabel: 'Ajouter un rendez-vous',
-                                onAction: () => _addBooking(s, day),
+                                title: off ? 'Fermé ce jour-là' : 'Aucun rendez-vous',
+                                subtitle: off
+                                    ? 'Vos horaires ou une fermeture exceptionnelle : aucune réservation possible.'
+                                    : 'Les réservations payées apparaissent ici automatiquement. '
+                                          'Un appel ou une cliente de passage ? Ajoutez-la vous-même.',
+                                actionLabel: off ? null : 'Ajouter un rendez-vous',
+                                onAction: off ? null : () => _addBooking(s, day),
                               ),
                             ],
                           );
@@ -358,16 +363,16 @@ class _ProBookingCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      booking.addedBySalon ? '${booking.serviceName} · ${booking.paymentLabel}' : booking.serviceName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.bodySmall,
-                    ),
+                    Text(booking.serviceName, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall),
                     const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
                         ProStatusPill(booking: booking),
+                        // Saisi par le salon : réglé sur place, pas en ligne.
+                        if (booking.addedBySalon) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          Text('Au salon', style: t.labelSmall?.copyWith(color: c.inkMuted)),
+                        ],
                         const Spacer(),
                         Text(MoneyFormatter().format(booking.price), style: t.labelLarge),
                       ],
