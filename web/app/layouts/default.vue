@@ -19,6 +19,10 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 watch(() => route.fullPath, () => { menuOpen.value = false })
 
 const year = new Date().getFullYear()
+
+/** Pied de page : les villes qui ont des salons (référentiel en base, CONCEPTION §13). */
+const { data: cities } = await useCities()
+const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.salons_count > 0).slice(0, 8))
 </script>
 
 <template>
@@ -32,7 +36,6 @@ const year = new Date().getFullYear()
         </NuxtLink>
         <nav class="nav" :class="{ 'nav--open': menuOpen }" aria-label="Navigation principale">
           <NuxtLink to="/salons">Trouver un salon</NuxtLink>
-          <NuxtLink to="/tresses-lome">Tresses à Lomé</NuxtLink>
           <NuxtLink to="/pros">Vous avez un salon ?</NuxtLink>
           <!-- La session n'est connue que dans le navigateur : pas d'écart au rendu serveur. -->
           <ClientOnly>
@@ -57,11 +60,11 @@ const year = new Date().getFullYear()
       <div class="footer__inner">
         <div class="footer__brand">
           <NuxtLink to="/" class="lockup lockup--light"><AppLogo :size="36" /><span>GlowUp</span></NuxtLink>
-          <p>Les salons de coiffure, barbiers et instituts de Lomé et du Togo, réservés et payés en mobile money.</p>
+          <p>Les salons de coiffure, barbiers et instituts partout au Togo, réservés et payés en mobile money.</p>
         </div>
         <div class="footer__col">
-          <h2 class="eyebrow">À Lomé</h2>
-          <NuxtLink v-for="c in categories" :key="c.slug" :to="`/${c.slug}-lome`">{{ c.name }}</NuxtLink>
+          <h2 class="eyebrow">Par ville</h2>
+          <NuxtLink v-for="c in footerCities" :key="c.slug" :to="{ path: '/salons', query: { ville: c.slug } }">{{ c.name }}</NuxtLink>
         </div>
         <div class="footer__col">
           <h2 class="eyebrow">GlowUp</h2>

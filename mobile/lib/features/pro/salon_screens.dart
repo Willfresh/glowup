@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
+import '../location/area_chooser.dart';
 import '../salons/salon_widgets.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
@@ -368,7 +369,7 @@ class SalonFormScreen extends ConsumerStatefulWidget {
 class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
   late final ProSalon? _s = widget.initial;
   late final _name = TextEditingController(text: _s?.name);
-  late final _city = TextEditingController(text: _s?.city ?? 'Lomé');
+  late final _city = TextEditingController(text: _s?.city);
   late final _district = TextEditingController(text: _s?.district);
   late final _address = TextEditingController(text: _s?.address);
   late final _phone = TextEditingController(text: _s?.phone);
@@ -452,7 +453,17 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            ProField(label: 'Ville', controller: _city, error: _errors['city']),
+            ProField(
+              label: 'Ville',
+              controller: _city,
+              hint: 'Choisir la ville',
+              icon: IconsaxPlusLinear.location,
+              error: _errors['city'],
+              onTap: () async {
+                final city = await showCityPicker(context);
+                if (city != null) setState(() => _city.text = city.name);
+              },
+            ),
             ProField(label: 'Quartier', controller: _district, hint: 'Ex. : Tokoin', error: _errors['district']),
             ProField(
               label: 'Adresse ou repère',

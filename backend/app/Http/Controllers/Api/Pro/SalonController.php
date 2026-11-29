@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Pro;
 
 use App\Http\Resources\ProSalonResource;
+use App\Models\City;
 use App\Models\Salon;
 use App\Support\Media;
 use App\Support\Phone;
@@ -99,13 +100,17 @@ class SalonController extends ProController
         if ($request->has('phone')) {
             $request->merge(['phone' => Phone::normalize($request->input('phone'))]);
         }
+        // Ville ramenée à son nom officiel du référentiel (« lome » → « Lomé ») (L4).
+        if ($request->filled('city') && $city = City::resolve($request->input('city'))) {
+            $request->merge(['city' => $city->name]);
+        }
         $req = $creating ? 'required' : 'sometimes';
 
         // `status`, `slug`, `rating_*` ne sont jamais lus ici (S2).
         return $request->validate([
             'name' => [$req, 'string', 'min:2', 'max:120'],
             'type' => [$req, Rule::in(Salon::TYPES)],
-            'city' => [$req, 'string', 'max:80'],
+            'city' => [$req, 'string', 'max:80', Rule::exists('cities', 'name')],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'phone' => ['sometimes', 'nullable', 'regex:/^\+?[0-9]{8,15}$/'],
             'district' => ['sometimes', 'nullable', 'string', 'max:80'],

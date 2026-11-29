@@ -73,6 +73,17 @@ class RatingInline extends StatelessWidget {
     final c = context.colors;
     final t = Theme.of(context).textTheme;
     final fg = onPhoto ? c.onPhoto : c.ink;
+    // Pas encore d'avis : « Nouveau » plutôt qu'un « 0,0 (0) » qui dessert le salon.
+    if (count == 0) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(IconsaxPlusLinear.magic_star, size: 14, color: c.decor),
+          const SizedBox(width: AppSpacing.xxs),
+          Text('Nouveau', style: t.labelLarge?.copyWith(color: fg)),
+        ],
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

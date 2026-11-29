@@ -7,16 +7,32 @@ const config = useRuntimeConfig()
 const router = useRouter()
 
 useSeoMeta({
-  title: 'GlowUp · Réservez coiffure, tresses, barbier et soins à Lomé',
-  description: 'Trouvez un salon vérifié à Lomé, choisissez votre créneau et payez en T-Money ou Flooz. Tresses, coupe, barbier, ongles, soins du visage.',
+  title: 'GlowUp · Réservez coiffure, tresses, barbier et soins au Togo',
+  description: 'Trouvez un salon vérifié près de chez vous au Togo, choisissez votre créneau et payez en T-Money ou Flooz. Tresses, coupe, barbier, ongles, soins du visage.',
   ogTitle: 'GlowUp · Votre prochain glow-up, réservé en 2 minutes',
-  ogDescription: 'Salons de coiffure, barbiers et instituts vérifiés à Lomé. Paiement T-Money et Flooz.',
+  ogDescription: 'Salons de coiffure, barbiers et instituts vérifiés partout au Togo. Paiement T-Money et Flooz.',
   ogImage: '/images/inspiration/01.webp',
 })
 
-const { data: salons } = await useFetch<{ data: any[] }>('/salons', { baseURL: config.public.apiBase, key: 'home-salons' })
+// Zone choisie (navigateur) : « autour de moi » ou une ville (CONCEPTION §13).
+const { area, restore } = useArea()
+const picker = ref()
+const { data: cities } = await useCities()
+const { data: salons } = await useFetch<{ data: any[] }>('/salons', {
+  baseURL: config.public.apiBase,
+  query: computed(() => areaQuery(area.value)),
+})
 const featured = computed(() => (salons.value?.data ?? []).slice(0, 6))
-const salonCount = computed(() => salons.value?.data.length ?? 0)
+const served = computed(() => (cities.value?.data ?? []).filter((c) => c.salons_count > 0))
+const salonCount = computed(() => served.value.reduce((n, c) => n + c.salons_count, 0))
+const featuredTitle = computed(() => {
+  const a = area.value
+  if (!a) return { eyebrow: 'À la une', lead: 'Les salons', em: 'les mieux notés' }
+  if (a.mode === 'near') return { eyebrow: 'Autour de vous', lead: 'Les salons', em: 'les plus proches' }
+  return a.center
+    ? { eyebrow: `Près de ${a.name}`, lead: 'Les salons', em: 'les plus proches' }
+    : { eyebrow: a.name, lead: 'Les mieux notés', em: `à ${a.name}` }
+})
 
 // Recherche du hero : prestation + quartier → page de résultats.
 const what = ref('')
@@ -51,6 +67,7 @@ let ctx: gsap.Context | undefined
 let observer: IntersectionObserver | undefined
 
 onMounted(() => {
+  restore()
   // Étapes : l'étape la plus visible pilote l'écran.
   observer = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) activeStep.value = Number((e.target as HTMLElement).dataset.step)
@@ -90,7 +107,7 @@ onBeforeUnmount(() => {
     <!-- 1. Hero : titre, recherche, mur de photos -->
     <section class="hero">
       <div class="hero__text">
-        <span class="eyebrow">Lomé · Kara · Salons vérifiés</span>
+        <span class="eyebrow">{{ served.length > 1 ? `${served.length} villes` : 'Togo' }} · Salons vérifiés</span>
         <h1>Votre prochain <em>glow-up</em>, réservé en 2&nbsp;minutes.</h1>
         <p class="hero__lead">Tresses, coupe, barbier, ongles, soins : trouvez un salon près de chez vous, choisissez l'heure, payez en T-Money ou Flooz.</p>
         <form class="search" role="search" @submit.prevent="search">
@@ -143,7 +160,7 @@ onBeforeUnmount(() => {
         <h2>Qu'est-ce qu'on vous fait <em>aujourd'hui</em>&nbsp;?</h2>
       </div>
       <div class="cats">
-        <NuxtLink v-for="c in categories" :key="c.slug" :to="`/${c.slug}-lome`" class="cat">
+        <NuxtLink v-for="c in categories" :key="c.slug" :to="{ path: '/salons', query: { categorie: c.slug } }" class="cat">
           <img :src="categoryImage(c.slug)" :alt="c.name" loading="lazy">
           <span class="cat__name">{{ c.name }}</span>
         </NuxtLink>
@@ -151,18 +168,28 @@ onBeforeUnmount(() => {
     </section>
 
     <!-- 4. Salons à la une -->
-    <section v-if="featured.length" class="section">
+    <section class="section">
       <div class="section__head section__head--row" data-reveal>
         <div>
-          <span class="eyebrow">À la une</span>
-          <h2>Les salons <em>les mieux notés</em></h2>
+          <span class="eyebrow">{{ featuredTitle.eyebrow }}</span>
+          <h2>{{ featuredTitle.lead }} <em>{{ featuredTitle.em }}</em></h2>
         </div>
-        <NuxtLink to="/salons" class="link-arrow">Tous les salons →</NuxtLink>
+        <div class="featured__actions">
+          <ClientOnly>
+            <button type="button" class="zone" @click="picker?.open()">
+              <AppIcon name="pin" /><span>{{ areaLabel(area) }}</span><AppIcon name="chevron" />
+            </button>
+          </ClientOnly>
+          <NuxtLink to="/salons" class="link-arrow">Tous les salons →</NuxtLink>
+        </div>
       </div>
-      <div class="salons">
-        <SalonCard v-for="(s, i) in featured" :key="s.slug" :salon="s" :size="i === 0 ? 'large' : 'normal'" :class="{ 'salons__first': i === 0 }" />
+      <p v-if="!featured.length" class="muted">Pas encore de salon dans cette zone. Choisissez une autre ville ou « Tout le Togo ».</p>
+      <div v-else class="salons">
+        <SalonCard v-for="(s, i) in featured" :key="s.slug" :salon="s" :size="i === 0 && featured.length >= 3 ? 'large' : 'normal'" :class="{ 'salons__first': i === 0 && featured.length >= 3 }" />
       </div>
     </section>
+
+    <AreaPicker ref="picker" />
 
     <!-- 5. Comment ça marche : téléphone fixe, étapes qui défilent -->
     <section class="section how">
@@ -251,6 +278,11 @@ em { font-style: italic; color: var(--color-primary); }
 .section__head { display: grid; gap: var(--space-3); margin-bottom: var(--space-12); }
 .section__head h2 { font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05; max-width: 18ch; }
 .section__head--row { display: flex; justify-content: space-between; align-items: end; gap: var(--space-6); flex-wrap: wrap; }
+.featured__actions { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.zone { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-ink); font: inherit; cursor: pointer; }
+.zone :deep(.icon:first-child) { color: var(--color-decor); }
+.zone:hover { border-color: var(--color-ink); }
 .link-arrow { font-weight: 500; text-decoration: none; color: var(--color-primary); }
 
 .cats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory;

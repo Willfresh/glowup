@@ -136,6 +136,7 @@ class ProField extends StatelessWidget {
     this.keyboardType,
     this.maxLines = 1,
     this.icon,
+    this.onTap,
   });
 
   final String label;
@@ -145,6 +146,9 @@ class ProField extends StatelessWidget {
   final TextInputType? keyboardType;
   final int maxLines;
   final IconData? icon;
+
+  /// Champ de choix (non saisissable) : ouvre un sélecteur au toucher.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +161,8 @@ class ProField extends StatelessWidget {
           TextField(
             controller: controller,
             keyboardType: keyboardType,
+            readOnly: onTap != null,
+            onTap: onTap,
             maxLines: maxLines,
             minLines: 1,
             textInputAction: maxLines > 1 ? TextInputAction.newline : TextInputAction.next,
@@ -165,6 +171,7 @@ class ProField extends StatelessWidget {
               errorText: error,
               errorMaxLines: 3,
               prefixIcon: icon == null ? null : Icon(icon),
+              suffixIcon: onTap == null ? null : const Icon(IconsaxPlusLinear.arrow_down_1),
             ),
           ),
         ],

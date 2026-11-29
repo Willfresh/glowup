@@ -14,6 +14,7 @@ import 'features/explore/explore_screen.dart';
 import 'features/design_preview/palette_preview_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/notifications/notifications.dart';
+import 'features/location/area_chooser.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/pro/agenda_screen.dart';
 import 'features/pro/pro_repository.dart';
@@ -33,6 +34,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
     GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+    GoRoute(path: '/location', builder: (_, _) => const LocationChoiceScreen()),
     GoRoute(path: '/design', builder: (_, _) => const PalettePreviewScreen()), // planche de la charte
     GoRoute(
       path: '/login',

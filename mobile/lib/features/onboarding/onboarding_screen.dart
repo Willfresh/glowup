@@ -33,7 +33,7 @@ const _slides = [
   _Slide(
     'Inspiration',
     'Trouvez le style\nqui vous ressemble',
-    'Tresses, coupes, soins, maquillage : les meilleurs salons de Lomé et du Togo, en photos.',
+    'Tresses, coupes, soins, maquillage : les meilleurs salons du Togo, près de chez vous, en photos.',
   ),
   _Slide(
     'Réservation',
@@ -68,7 +68,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _finish() async {
     await ref.read(onboardingStoreProvider).markDone();
-    if (mounted) context.go('/home');
+    // Étape suivante : « Où cherchez-vous ? » (CONCEPTION §13).
+    if (mounted) context.go('/location');
   }
 
   void _next() {

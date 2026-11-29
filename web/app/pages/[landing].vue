@@ -1,17 +1,19 @@
 <script setup lang="ts">
 /**
- * Pages catégorie × ville pour le référencement : /tresses-lome, /barbier-kara…
+ * Pages catégorie × ville pour le référencement : /tresses-lome, /barbier-sokode…
+ * Toutes les villes du référentiel en base.
  * Toute autre adresse à ce niveau renvoie une vraie 404.
  */
 const route = useRoute()
 const config = useRuntimeConfig()
-const match = parseLanding(String(route.params.landing))
+const { data: cities } = await useCities()
+const match = parseLanding(String(route.params.landing), cities.value?.data ?? [])
 if (!match) throw createError({ statusCode: 404, statusMessage: 'Page introuvable' })
 const { category, city } = match
 
 const { data } = await useFetch<{ data: any[] }>('/salons', {
   baseURL: config.public.apiBase,
-  query: { category: category.slug, city: city.name },
+  query: { category: category.slug, city: city.slug },
   key: `landing-${category.slug}-${city.slug}`,
 })
 const salons = computed(() => data.value?.data ?? [])

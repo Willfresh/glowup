@@ -66,5 +66,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>GlowUp utilise votre position approximative pour afficher les salons autour de vous. Elle reste sur votre téléphone.</string>
 </dict>
 </plist>

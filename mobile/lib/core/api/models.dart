@@ -334,3 +334,55 @@ class Slot {
   factory Slot.fromJson(Map<String, dynamic> j) =>
       Slot(time: '${j['time']}', startsAt: DateTime.parse('${j['starts_at']}'));
 }
+
+/// Ville du référentiel (CONCEPTION §13). `salonsCount` : salons visibles.
+class City {
+  const City({
+    required this.name,
+    required this.slug,
+    this.region,
+    this.latitude,
+    this.longitude,
+    this.salonsCount = 0,
+  });
+
+  final String name;
+  final String slug;
+  final String? region;
+  final double? latitude;
+  final double? longitude;
+  final int salonsCount;
+
+  factory City.fromJson(Map<String, dynamic> j) => City(
+    name: '${j['name']}',
+    slug: '${j['slug']}',
+    region: j['region'] as String?,
+    latitude: j['latitude'] == null ? null : _double(j['latitude']),
+    longitude: j['longitude'] == null ? null : _double(j['longitude']),
+    salonsCount: _int(j['salons_count']),
+  );
+}
+
+/// Résultat d'une recherche de salons. En mode « autour de moi » : rayon
+/// réellement utilisé (élargi s'il n'y avait rien tout près) et ville la plus proche.
+class SalonResults {
+  const SalonResults(this.items, {this.radiusKm, this.expanded = false, this.nearestCity});
+
+  final List<SalonSummary> items;
+  final double? radiusKm;
+  final bool expanded;
+  final String? nearestCity;
+
+  bool get isEmpty => items.isEmpty;
+
+  factory SalonResults.fromJson(Map<String, dynamic> j) {
+    final meta = (j['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final city = (meta['city'] as Map?)?.cast<String, dynamic>();
+    return SalonResults(
+      [for (final s in j['data'] as List) SalonSummary.fromJson((s as Map).cast<String, dynamic>())],
+      radiusKm: meta['radius_km'] == null ? null : _double(meta['radius_km']),
+      expanded: meta['expanded'] == true,
+      nearestCity: city?['name'] as String?,
+    );
+  }
+}

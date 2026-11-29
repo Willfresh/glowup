@@ -32,6 +32,21 @@ class Salon extends Model
         ];
     }
 
+    /**
+     * Sans position précise, le salon prend le centre de sa ville : il reste
+     * trouvable par la recherche « autour de moi » (CONCEPTION §13).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Salon $salon) {
+            if (($salon->latitude === null || $salon->isDirty('city')) && ! $salon->isDirty('latitude')
+                && $city = City::where('name', $salon->city)->first()) {
+                $salon->latitude = $city->latitude;
+                $salon->longitude = $city->longitude;
+            }
+        });
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

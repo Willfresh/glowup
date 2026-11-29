@@ -294,3 +294,31 @@ Commande `bookings:remind` toutes les 5 minutes. Rappel 24 h et 2 h, **seulement
 | V5 | Contenu injurieux | Signalement, masquage admin, longueur limitée, texte échappé à l'affichage |
 | V6 | Vie privée de l'auteur | Prénom + initiale seulement |
 | V7 | Avis très tardif ou de vengeance | Délai de 30 jours après le RDV |
+
+---
+
+## 13. Module « Villes et proximité » (29/11)
+
+### Besoin
+La cliente voit d'abord les salons **près d'elle**. Au premier lancement (avant même l'inscription), elle choisit :
+- **Autour de moi** : position du téléphone ou du navigateur, salons triés par distance ;
+- **Une ville** : choisie dans une liste, sans ville écrite en dur dans le code.
+Le choix se change à tout moment depuis l'accueil et la recherche.
+
+### Règles
+- **Référentiel des villes en base** (table `cities` : nom, slug, région, coordonnées du centre), livré avec une quarantaine de villes du Togo et extensible sans toucher au code.
+- La ville d'un salon doit exister dans ce référentiel (fini « Lome », « Lomé  », « LOME »).
+- `GET /cities` renvoie les villes **qui ont des salons visibles** (avec leur nombre), triées par nombre de salons. `?all=1` renvoie tout le référentiel (choix de la ville d'un salon).
+- Recherche « autour de moi » : rayon de 10 km, **élargi automatiquement** (25, 50, 100, 200, 400 km) si aucun salon n'est trouvé. La réponse indique le rayon utilisé et la ville la plus proche.
+- **Vie privée** : la position est arrondie à 2 décimales (environ 1 km) avant envoi, n'est jamais enregistrée côté serveur et reste sur l'appareil. Permission « position approximative » seulement.
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| L1 | Position exacte de la cliente exposée | Arrondi à 2 décimales côté app/site, aucune écriture côté serveur |
+| L2 | Permission refusée, GPS coupé, délai dépassé | Jamais bloquant : on propose la liste des villes |
+| L3 | Aucun salon à proximité (ville sans salon) | Rayon élargi par paliers + message « les plus proches sont à X km » |
+| L4 | Villes en double ou mal orthographiées | Référentiel unique ; ville d'un salon validée contre la table (422 sinon) |
+| L5 | Utilisatrice hors du Togo | Rayon maximal atteint → liste vide + choix d'une ville |
+| L6 | Recherche lente avec beaucoup de salons | Pré-filtre par carré englobant sur un index (latitude, longitude) |
+| L7 | Page « tresses-<ville> » pour une ville inconnue | Slug résolu en base, 404 sinon |

@@ -2,6 +2,12 @@
 /** Carte salon du site public : photo en héros, encart blanc posé dessus (comme l'app). */
 const props = defineProps<{ salon: any; size?: 'large' | 'normal' }>()
 const place = computed(() => [props.salon.district, props.salon.city].filter(Boolean).join(', '))
+/** Recherche « autour de moi » : distance à vol d'oiseau (« 1,2 km », « 180 km »). */
+const distance = computed(() => {
+  const d = props.salon.distance_km
+  if (d == null) return ''
+  return d < 10 ? `${d.toFixed(1).replace('.', ',')} km` : `${Math.round(d)} km`
+})
 </script>
 
 <template>
@@ -9,7 +15,7 @@ const place = computed(() => [props.salon.district, props.salon.city].filter(Boo
     <img v-if="salon.cover" :src="salon.cover" :alt="`Salon ${salon.name}`" loading="lazy" class="card-salon__img">
     <span v-else class="card-salon__img card-salon__img--empty" aria-hidden="true">{{ salon.name.charAt(0) }}</span>
     <span class="card-salon__panel">
-      <span class="eyebrow">{{ salonTypes[salon.type] ?? salon.type }} · {{ place }}</span>
+      <span class="eyebrow">{{ salonTypes[salon.type] ?? salon.type }} · {{ place }}<template v-if="distance"> · {{ distance }}</template></span>
       <span class="card-salon__name">{{ salon.name }}</span>
       <span class="card-salon__meta">
         <span v-if="salon.rating_count" class="rating"><span class="star" aria-hidden="true">★</span> {{ String(salon.rating_avg).replace('.', ',') }} <span class="muted">({{ salon.rating_count }})</span></span>

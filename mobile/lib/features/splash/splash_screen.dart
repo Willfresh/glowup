@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
+import '../location/search_area.dart';
 import '../onboarding/onboarding_screen.dart';
 
 /// Écran de lancement : mosaïque de photos qui apparaît en cascade sous un
@@ -28,11 +29,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final results = await Future.wait([
       ref.read(onboardingStoreProvider).isDone().catchError((_) => true),
       ref.read(authProvider.future).catchError((_) => null),
+      ref.read(searchAreaStoreProvider).wasAsked().catchError((_) => true),
       Future<void>.delayed(AppDurations.splashHold),
     ]);
     if (!mounted) return;
     final onboarded = results[0] as bool;
-    context.go(onboarded ? homeFor(ref.read(authProvider).valueOrNull) : '/onboarding');
+    final user = ref.read(authProvider).valueOrNull;
+    final asked = results[2] as bool;
+    // Les pros gèrent leur salon : pas de question de zone pour eux.
+    context.go(
+      !onboarded
+          ? '/onboarding'
+          : !asked && !(user?.isSalon ?? false)
+          ? '/location'
+          : homeFor(user),
+    );
   }
 
   @override

@@ -146,16 +146,19 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                       const SizedBox(height: AppSpacing.xs),
                       Text(s.name, style: t.displaySmall),
                       const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        children: [
-                          RatingStars(rating: s.ratingAvg),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            '${s.ratingAvg.toStringAsFixed(1).replaceAll('.', ',')} · ${s.ratingCount} avis',
-                            style: t.bodySmall,
-                          ),
-                        ],
-                      ),
+                      if (s.ratingCount == 0)
+                        Text("Nouveau sur GlowUp · pas encore d'avis", style: t.bodySmall)
+                      else
+                        Row(
+                          children: [
+                            RatingStars(rating: s.ratingAvg),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              '${s.ratingAvg.toStringAsFixed(1).replaceAll('.', ',')} · ${s.ratingCount} avis',
+                              style: t.bodySmall,
+                            ),
+                          ],
+                        ),
                       if (salon.description != null) ...[
                         const SizedBox(height: AppSpacing.md),
                         Text(salon.description!, style: t.bodyMedium?.copyWith(color: c.inkMuted)),

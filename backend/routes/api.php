@@ -1,18 +1,19 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Controllers\Api\Admin\ReviewModerationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CityController;
 use App\Http\Controllers\Api\FavoriteController;
-use App\Http\Controllers\Api\Admin\ReviewModerationController;
 use App\Http\Controllers\Api\NotificationController;
-use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\PaymentWebhookController;
 use App\Http\Controllers\Api\Pro;
-use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\SalonController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureProAccount;
-use App\Http\Controllers\Api\SalonController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -24,6 +25,7 @@ Route::prefix('v1')->group(function () {
 
     // Public
     Route::get('categories', [CategoryController::class, 'index']);
+    Route::get('cities', [CityController::class, 'index']);
     Route::get('salons', [SalonController::class, 'index']);
     Route::get('salons/{salon:slug}', [SalonController::class, 'show']);
     Route::get('salons/{salon:slug}/slots', [SalonController::class, 'slots'])->middleware('throttle:60,1');

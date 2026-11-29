@@ -1,4 +1,4 @@
-/** Catégories et villes du site public (alignées sur la base : slugs identiques). */
+/** Catégories du site public (alignées sur la base : slugs identiques). Les villes viennent de l'API. */
 export const categories = [
   { slug: 'tresses', name: 'Tresses', plural: 'tresses', blurb: 'Box braids, nattes collées, vanilles : les mains qui savent tresser.' },
   { slug: 'coiffure', name: 'Coupe & coiffure', plural: 'coiffeuses', blurb: 'Brushing, défrisage, coiffures de cérémonie.' },
@@ -9,19 +9,17 @@ export const categories = [
   { slug: 'spa', name: 'Massage & spa', plural: 'spas', blurb: 'Massages relaxants, pierres chaudes, soins du corps.' },
 ] as const
 
-export const cities = [
-  { slug: 'lome', name: 'Lomé' },
-  { slug: 'kara', name: 'Kara' },
-] as const
-
 export const categoryImage = (slug: string) => `/images/categories/${slug}.webp`
 
-/** « tresses-lome » → { category, city } ; null si la combinaison n'existe pas. */
-export function parseLanding(slug: string) {
+/**
+ * « tresses-lome » → { category, city } ; null si la combinaison n'existe pas.
+ * Les villes viennent du référentiel en base (CONCEPTION §13, L7).
+ */
+export function parseLanding(slug: string, cities: readonly { slug: string; name: string }[]) {
   for (const c of categories) {
-    for (const v of cities) {
-      if (slug === `${c.slug}-${v.slug}`) return { category: c, city: v }
-    }
+    if (!slug.startsWith(`${c.slug}-`)) continue
+    const city = cities.find((v) => slug === `${c.slug}-${v.slug}`)
+    if (city) return { category: c, city }
   }
   return null
 }

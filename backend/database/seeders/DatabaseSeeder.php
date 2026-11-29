@@ -4,8 +4,11 @@ namespace Database\Seeders;
 
 use App\Models\Booking;
 use App\Models\Category;
+use App\Models\City;
+use App\Models\Review;
 use App\Models\Salon;
 use App\Models\User;
+use App\Services\ReviewService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -63,13 +66,24 @@ class DatabaseSeeder extends Seeder
             ['Beauté Royale Kara', 'institut', 'Kara centre', 9.5511, 1.1861, 2, 'Institut complet au cœur de Kara.', [
                 ['soins-visage', 'Soin éclat', 9000, 60], ['maquillage', 'Maquillage jour', 7000, 45],
             ]],
+            // Autres villes : la recherche par ville et « autour de moi » couvre tout le Togo.
+            ['Tresses & Co Kpalimé', 'coiffure', 'Centre-ville', 6.9010, 0.6320, 2, 'Tresses, vanilles et nattes au pied du mont Agou.', [
+                ['tresses', 'Vanilles', 8000, 150], ['tresses', 'Nattes collées', 4000, 90], ['coiffure', 'Brushing', 3000, 45],
+            ]],
+            ['Sokodé Style Barber', 'barbier', 'Komah', 8.9850, 1.1350, 2, 'Barbershop moderne : dégradés, barbe et soins homme.', [
+                ['barbier', 'Coupe dégradé', 2000, 30], ['barbier', 'Coupe + barbe', 3000, 45],
+            ]],
+            ['Éclat Atakpamé', 'institut', 'Djama', 7.5300, 1.1250, 1, 'Soins du visage et maquillage sur rendez-vous.', [
+                ['soins-visage', 'Soin hydratant visage', 8000, 60], ['maquillage', 'Maquillage jour', 6000, 45],
+            ]],
         ];
 
         foreach ($salons as $i => [$name, $type, $district, $lat, $lng, $seats, $desc, $services]) {
+            $city = City::nearest($lat, $lng)->name; // ville du référentiel, jamais écrite en dur
             $salon = new Salon([
                 'name' => $name, 'slug' => Str::slug($name), 'type' => $type, 'description' => $desc,
-                'phone' => '+2289100000'.$i, 'city' => $lat > 9 ? 'Kara' : 'Lomé', 'district' => $district,
-                'address' => $district.', '.($lat > 9 ? 'Kara' : 'Lomé'), 'latitude' => $lat, 'longitude' => $lng, 'seats' => $seats,
+                'phone' => '+22891'.str_pad((string) $i, 6, '0', STR_PAD_LEFT), 'city' => $city, 'district' => $district,
+                'address' => $district.', '.$city, 'latitude' => $lat, 'longitude' => $lng, 'seats' => $seats,
             ]);
             $salon->user_id = $i === 0 ? $owner->id : User::factory()->salonOwner()->create()->id;
             $salon->status = 'approved';
@@ -95,6 +109,9 @@ class DatabaseSeeder extends Seeder
             'zen-spa-baguida' => ['spa-2', 'spa-1', 'spa-4', 'spa-5'],
             'chez-yao-coiffure' => ['salon-4', 'barbier-4', 'tresses-2'],
             'beaute-royale-kara' => ['salon-3', 'soins-visage-3', 'maquillage-2', 'maquillage-4'],
+            'tresses-co-kpalime' => ['tresses-2', 'tresses-1', 'coiffure-1'],
+            'sokode-style-barber' => ['barbier-3', 'barbier-1', 'barbier-4'],
+            'eclat-atakpame' => ['soins-visage-3', 'maquillage-2', 'salon-2'],
             'glam-house' => ['coiffure-2'],
         ];
         $disk = Storage::disk('public');
@@ -153,7 +170,7 @@ class DatabaseSeeder extends Seeder
             'chez-yao-coiffure' => [[4, 'Coupe homme', 'Coupe propre, Yao prend son temps.']],
             'beaute-royale-kara' => [[5, 'Maquillage jour', 'Enfin un bon institut à Kara ! Maquillage très réussi.']],
         ];
-        $reviewService = app(\App\Services\ReviewService::class);
+        $reviewService = app(ReviewService::class);
         foreach ($samples as $slug => $items) {
             $salon = Salon::where('slug', $slug)->first();
             if (! $salon) {
@@ -169,7 +186,7 @@ class DatabaseSeeder extends Seeder
                     'ends_at' => $starts->copy()->addMinutes($service->duration_min), 'price' => $service->price,
                     'status' => 'completed', 'payment_status' => 'paid',
                 ]);
-                \App\Models\Review::forceCreate([
+                Review::forceCreate([
                     'booking_id' => $booking->id, 'user_id' => $booking->user_id, 'salon_id' => $salon->id,
                     'rating' => $rating, 'comment' => $comment, 'status' => 'visible',
                     'created_at' => $starts->copy()->addHours(5),

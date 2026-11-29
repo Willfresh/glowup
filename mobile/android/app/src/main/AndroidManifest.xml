@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Position approximative seulement (CONCEPTION §13, L1) : salons autour de moi. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
         android:label="GlowUp"
         android:name="${applicationName}"

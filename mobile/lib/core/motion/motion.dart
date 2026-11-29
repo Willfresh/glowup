@@ -26,6 +26,9 @@ class AppDurations {
   static const Duration heroRotation = Duration(seconds: 5);
   static const Duration splashHold = Duration(milliseconds: 2200);
 
+  /// Délai max pour obtenir la position avant de se rabattre sur la dernière connue.
+  static const Duration locate = Duration(seconds: 12);
+
   /// Lever du logo : dents qui montent une à une puis halo.
   static const Duration logoRise = Duration(milliseconds: 1500);
 

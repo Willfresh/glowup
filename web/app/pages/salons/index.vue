@@ -1,25 +1,42 @@
 <script setup lang="ts">
-/** Recherche de salons : prestation, ville, texte libre (rendu serveur, URL partageable). */
+/**
+ * Recherche de salons : prestation, texte libre et zone (CONCEPTION §13).
+ * `?ville=` garde une URL partageable et indexable ; « autour de moi » ne met
+ * jamais la position dans l'URL (L1) : elle reste dans le navigateur.
+ */
 const config = useRuntimeConfig()
 const route = useRoute()
 const router = useRouter()
+const { area, restore } = useArea()
+const { data: cities } = await useCities()
+const picker = ref()
 
 const categorie = computed(() => String(route.query.categorie ?? ''))
 const ville = computed(() => String(route.query.ville ?? ''))
 const q = ref(String(route.query.q ?? ''))
 
-const cityName = computed(() => cities.find((c) => c.slug === ville.value)?.name)
+const urlCity = computed(() => cities.value?.data.find((c) => c.slug === ville.value))
+/** La ville de l'URL prime ; sinon la zone choisie dans ce navigateur. */
+const zone = computed<Area | null>(() => (urlCity.value ? cityArea(urlCity.value) : area.value))
 const catName = computed(() => categories.find((c) => c.slug === categorie.value)?.name)
 
-const { data, pending } = await useFetch<{ data: any[] }>('/salons', {
+const { data, pending } = await useFetch<{ data: any[]; meta?: { radius_km?: number; expanded?: boolean } }>('/salons', {
   baseURL: config.public.apiBase,
   query: computed(() => ({
     category: categorie.value || undefined,
-    city: cityName.value,
     q: (route.query.q as string) || undefined,
+    ...areaQuery(zone.value),
   })),
 })
 const salons = computed(() => data.value?.data ?? [])
+const expandedTo = computed(() => (data.value?.meta?.expanded ? data.value.meta.radius_km : undefined))
+
+onMounted(restore)
+
+// Choisir une zone remplace la ville de l'URL (seulement sur un choix explicite).
+function onChosen() {
+  if (ville.value) setQuery({ ville: undefined })
+}
 
 function setQuery(patch: Record<string, string | undefined>) {
   router.replace({ query: { ...route.query, ...patch } })
@@ -29,7 +46,10 @@ watch(q, (v) => { clearTimeout(timer); timer = setTimeout(() => setQuery({ q: v.
 
 const heading = computed(() => {
   const what = catName.value ?? 'Tous les salons'
-  return cityName.value ? `${what} à ${cityName.value}` : what
+  const z = zone.value
+  if (!z) return what
+  if (z.mode === 'near') return `${what} autour de vous`
+  return z.center ? `${what} près de ${z.name}` : `${what} à ${z.name}`
 })
 useSeoMeta({
   title: () => `${heading.value} · GlowUp`,
@@ -47,10 +67,16 @@ useSeoMeta({
           <AppIcon name="search" />
           <input v-model="q" class="input" type="search" placeholder="Nom du salon, quartier, prestation…" aria-label="Rechercher">
         </label>
-        <select class="input select" :value="ville" aria-label="Ville" @change="setQuery({ ville: ($event.target as HTMLSelectElement).value || undefined })">
-          <option value="">Toutes les villes</option>
-          <option v-for="c in cities" :key="c.slug" :value="c.slug">{{ c.name }}</option>
-        </select>
+        <ClientOnly>
+          <button type="button" class="zone" :aria-label="`Zone : ${areaLabel(zone)}. Changer`" @click="picker?.open()">
+            <AppIcon name="pin" />
+            <span>{{ areaLabel(zone) }}</span>
+            <AppIcon name="chevron" />
+          </button>
+          <template #fallback>
+            <button type="button" class="zone" disabled><AppIcon name="pin" /><span>{{ urlCity?.name ?? 'Tout le Togo' }}</span></button>
+          </template>
+        </ClientOnly>
       </div>
       <div class="chips" role="list">
         <button role="listitem" class="chip" :class="{ 'is-active': !categorie }" @click="setQuery({ categorie: undefined })">Tout</button>
@@ -59,19 +85,23 @@ useSeoMeta({
       </div>
     </header>
 
-    <p class="count muted" aria-live="polite">{{ pending ? 'Recherche…' : `${salons.length} salon${salons.length > 1 ? 's' : ''}` }}</p>
+    <p class="count muted" aria-live="polite">
+      {{ pending ? 'Recherche…' : `${salons.length} salon${salons.length > 1 ? 's' : ''}` }}
+      <template v-if="!pending && expandedTo"> · rien tout près, voici les plus proches (jusqu'à {{ expandedTo }} km)</template>
+    </p>
 
     <div v-if="pending && !salons.length" class="grid">
       <div v-for="i in 6" :key="i" class="skeleton card-skel" />
     </div>
     <div v-else-if="!salons.length" class="empty">
       <h2>Aucun salon pour cette recherche</h2>
-      <p class="muted">Essayez une autre prestation ou un autre quartier.</p>
-      <button class="btn btn--secondary" @click="router.replace({ query: {} }); q = ''">Voir tous les salons</button>
+      <p class="muted">Essayez une autre prestation, un autre quartier ou une autre zone.</p>
+      <button class="btn btn--secondary" @click="picker?.open()">Changer de zone</button>
     </div>
     <div v-else class="grid">
       <SalonCard v-for="(s, i) in salons" :key="s.slug" :salon="s" class="reveal" :style="{ '--i': i }" />
     </div>
+    <AreaPicker ref="picker" @chosen="onChosen" />
   </div>
 </template>
 
@@ -83,7 +113,10 @@ useSeoMeta({
 .search { position: relative; flex: 1 1 320px; }
 .search .icon { position: absolute; left: var(--space-4); top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); }
 .search .input { padding-left: calc(var(--space-4) * 2 + 20px); }
-.select { width: auto; min-width: 200px; }
+.zone { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); min-height: 52px; border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-ink); font: inherit; cursor: pointer; }
+.zone :deep(.icon:first-child) { color: var(--color-decor); }
+.zone:hover { border-color: var(--color-ink); }
 .chips { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-1); }
 .chip { flex: none; border: 1px solid var(--color-line); background: var(--color-surface); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); cursor: pointer;
   transition: background var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out); }
