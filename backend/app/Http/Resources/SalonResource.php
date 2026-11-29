@@ -21,6 +21,7 @@ class SalonResource extends JsonResource
             'cover' => Media::url($this->cover),
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
+            'location_exact' => (bool) $this->location_exact,
             'rating_avg' => round((float) $this->rating_avg, 1),
             'rating_count' => (int) $this->rating_count,
             'price_from' => isset($this->price_from) ? (int) $this->price_from : null,

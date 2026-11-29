@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Pro;
 use App\Http\Resources\ProSalonResource;
 use App\Models\City;
 use App\Models\Salon;
+use App\Support\Geo;
 use App\Support\Media;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
@@ -14,10 +15,17 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class SalonController extends ProController
 {
     private const WITH = ['photos', 'openingHours', 'closures', 'services'];
+
+    /** Rectangle englobant le Togo, avec une marge d'une dizaine de km. */
+    private const TOGO = ['lat' => [6.0, 11.2], 'lng' => [-0.2, 1.9]];
+
+    /** Distance maximale entre la position relevée et le centre de la ville choisie. */
+    private const MAX_KM_FROM_CITY = 50;
 
     /** Mon salon, ou `null` si le compte n'en a pas encore. */
     public function show(Request $request): JsonResponse|ProSalonResource
@@ -34,6 +42,7 @@ class SalonController extends ProController
         abort_if($request->user()->salon()->exists(), 409, 'Votre compte a déjà un salon.');
 
         $data = $this->validated($request, creating: true);
+        $this->checkPosition($data, null);
         $salon = new Salon($data);
         $salon->user_id = $request->user()->id;
         $salon->slug = $this->uniqueSlug($data['name']);
@@ -46,7 +55,9 @@ class SalonController extends ProController
     public function update(Request $request): ProSalonResource
     {
         $salon = $this->salon($request);
-        $salon->fill($this->validated($request, creating: false));
+        $data = $this->validated($request, creating: false);
+        $this->checkPosition($data, $salon);
+        $salon->fill($data);
 
         // Un salon refusé repasse en revue après correction.
         if ($salon->status === 'rejected' && $salon->isDirty()) {
@@ -115,10 +126,33 @@ class SalonController extends ProController
             'phone' => ['sometimes', 'nullable', 'regex:/^\+?[0-9]{8,15}$/'],
             'district' => ['sometimes', 'nullable', 'string', 'max:80'],
             'address' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'latitude' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['sometimes', 'nullable', 'numeric', 'between:-180,180'],
+            // Togo et ses abords immédiats (L9) ; les deux ensemble, ou aucune.
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:'.self::TOGO['lat'][0].','.self::TOGO['lat'][1]],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:'.self::TOGO['lng'][0].','.self::TOGO['lng'][1]],
             'seats' => ['sometimes', 'integer', 'min:1', 'max:30'],
         ]);
+    }
+
+    /**
+     * L9 : une position relevée loin de la ville choisie vient presque toujours
+     * d'une pro qui n'était pas dans son salon. On refuse plutôt que d'égarer les clientes.
+     */
+    private function checkPosition(array $data, ?Salon $salon): void
+    {
+        if (! isset($data['latitude'], $data['longitude'])) {
+            return;
+        }
+        $cityName = $data['city'] ?? $salon?->city;
+        $city = $cityName ? City::where('name', $cityName)->first() : null;
+        if (! $city) {
+            return;
+        }
+        $km = Geo::km((float) $data['latitude'], (float) $data['longitude'], $city->latitude, $city->longitude);
+        if ($km > self::MAX_KM_FROM_CITY) {
+            throw ValidationException::withMessages([
+                'latitude' => "Cette position est à ".round($km)." km de {$city->name}. Relevez-la depuis le salon, ou corrigez la ville.",
+            ]);
+        }
     }
 
     /** S8 : images seulement, 5 Mo max, nom de fichier généré. */

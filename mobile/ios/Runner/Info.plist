@@ -67,6 +67,6 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>GlowUp utilise votre position approximative pour afficher les salons autour de vous. Elle reste sur votre téléphone.</string>
+	<string>GlowUp utilise votre position pour afficher les salons autour de vous (arrondie au kilomètre) et, si vous tenez un salon, pour le placer sur la carte.</string>
 </dict>
 </plist>

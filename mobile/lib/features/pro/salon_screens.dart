@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/pro_models.dart';
@@ -12,9 +14,11 @@ import '../../core/theme_mode.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import '../location/area_chooser.dart';
+import '../location/search_area.dart';
 import '../salons/salon_widgets.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
+import 'salon_position.dart';
 
 /// Les images sont réduites sur le téléphone avant l'envoi (réseau mobile, S8).
 const _maxImageSide = 1600.0;
@@ -376,6 +380,11 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
   late final _description = TextEditingController(text: _s?.description);
   late String _type = _s?.type ?? 'coiffure';
   late int _seats = _s?.seats ?? 1;
+  late SalonSpot? _spot = _s == null ? null : SalonSpot.of(_s);
+  bool _spotChanged = false;
+  bool _locating = false;
+  String? _spotError;
+  bool _spotNeedsSettings = false;
   Map<String, String> _errors = const {};
   bool _busy = false;
 
@@ -388,6 +397,40 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
     }
     super.dispose();
   }
+
+  Future<void> _locate() async {
+    setState(() {
+      _locating = true;
+      _spotError = null;
+      _spotNeedsSettings = false;
+    });
+    try {
+      final spot = await locateSalon();
+      if (!mounted) return;
+      setState(() {
+        _spot = spot;
+        _spotChanged = true;
+      });
+      GlowSnack.success(context, 'Position relevée (${spot.accuracyText}). Pensez à enregistrer.');
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _spotError = '$e';
+          _spotNeedsSettings =
+              (e is ImprecisePositionException && e.needsSettings) ||
+              (e is LocateException && e.reason == LocateFailure.deniedForever);
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  void _removeSpot() => setState(() {
+    _spot = null;
+    _spotChanged = true;
+    _spotError = null;
+  });
 
   String? _opt(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
@@ -405,6 +448,7 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
       'phone': _opt(_phone),
       'description': _opt(_description),
       'seats': _seats,
+      ...positionBody(_spot, changed: _spotChanged),
     };
     try {
       final repo = ref.read(proRepositoryProvider);
@@ -471,6 +515,17 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
               hint: 'Ex. : face à la pharmacie du Bel Air',
               error: _errors['address'],
             ),
+            const GlowFieldLabel('Position sur la carte'),
+            _PositionCard(
+              spot: _spot,
+              city: _city.text.trim(),
+              locating: _locating,
+              error: _spotError ?? _errors['latitude'] ?? _errors['longitude'],
+              onLocate: _locating ? null : _locate,
+              onRemove: _removeSpot,
+              onSettings: _spotNeedsSettings ? Geolocator.openAppSettings : null,
+            ),
+            const SizedBox(height: AppSpacing.md),
             ProField(
               label: 'Téléphone du salon',
               controller: _phone,
@@ -522,6 +577,98 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Position du salon : relevée sur place (GPS) ou, à défaut, centre de la ville (L8).
+class _PositionCard extends StatelessWidget {
+  const _PositionCard({
+    required this.spot,
+    required this.city,
+    required this.locating,
+    required this.error,
+    required this.onLocate,
+    required this.onRemove,
+    this.onSettings,
+  });
+
+  final SalonSpot? spot;
+  final String city;
+  final bool locating;
+  final String? error;
+  final VoidCallback? onLocate;
+  final VoidCallback onRemove;
+  final VoidCallback? onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final s = spot;
+    final where = city.isEmpty ? 'votre ville' : city;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.content),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(s != null ? IconsaxPlusBold.location_tick : IconsaxPlusLinear.location, color: c.ink, size: 22),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s != null ? 'Position exacte' : 'Position approximative',
+                      style: t.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      s != null
+                          ? [
+                              if (s.accuracyText != null) 'Relevée à ${s.accuracyText} près.',
+                              'Les clientes voient votre salon sur la carte et à la bonne distance.',
+                            ].join(' ')
+                          : 'Votre salon est placé au centre de $where. Depuis le salon, relevez sa position '
+                                'pour que les clientes du quartier vous trouvent en premier.',
+                      style: t.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (error != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(error!, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+            if (onSettings != null)
+              TextButton(onPressed: onSettings, child: const Text('Ouvrir les réglages')),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          PillButton(
+            label: locating
+                ? 'Recherche du GPS…'
+                : (s != null ? 'Relever à nouveau ici' : 'Je suis au salon : relever la position'),
+            style: PillButtonStyle.secondary,
+            onPressed: onLocate,
+          ),
+          if (s != null)
+            Row(
+              children: [
+                TextButton(
+                  onPressed: () => launchUrl(mapsUri(s), mode: LaunchMode.externalApplication),
+                  child: const Text('Vérifier sur la carte'),
+                ),
+                const Spacer(),
+                TextButton(onPressed: onRemove, child: const Text('Retirer')),
+              ],
+            ),
+        ],
       ),
     );
   }

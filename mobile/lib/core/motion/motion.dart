@@ -29,6 +29,9 @@ class AppDurations {
   /// Délai max pour obtenir la position avant de se rabattre sur la dernière connue.
   static const Duration locate = Duration(seconds: 12);
 
+  /// Relevé GPS précis de la position d'un salon (plus long : satellites).
+  static const Duration locateSalon = Duration(seconds: 25);
+
   /// Lever du logo : dents qui montent une à une puis halo.
   static const Duration logoRise = Duration(milliseconds: 1500);
 

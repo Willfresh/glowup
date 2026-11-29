@@ -26,6 +26,7 @@ class Salon extends Model
         return [
             'latitude' => 'float',
             'longitude' => 'float',
+            'location_exact' => 'boolean',
             'rating_avg' => 'float',
             'approved_at' => 'datetime',
             'seats' => 'integer',
@@ -33,16 +34,21 @@ class Salon extends Model
     }
 
     /**
-     * Sans position précise, le salon prend le centre de sa ville : il reste
-     * trouvable par la recherche « autour de moi » (CONCEPTION §13).
+     * Position du salon (CONCEPTION §13) :
+     * - relevée sur place (coordonnées fournies) → `location_exact` ;
+     * - sinon, ou si la ville change sans nouvelle position, le centre de sa ville :
+     *   le salon reste trouvable « autour de moi », mais n'est pas montré sur une carte (L8).
      */
     protected static function booted(): void
     {
         static::saving(function (Salon $salon) {
-            if (($salon->latitude === null || $salon->isDirty('city')) && ! $salon->isDirty('latitude')
+            if ($salon->isDirty('latitude') && $salon->latitude !== null && $salon->longitude !== null) {
+                $salon->location_exact = true;
+            } elseif (($salon->latitude === null || $salon->isDirty('city'))
                 && $city = City::where('name', $salon->city)->first()) {
                 $salon->latitude = $city->latitude;
                 $salon->longitude = $city->longitude;
+                $salon->location_exact = false;
             }
         });
     }

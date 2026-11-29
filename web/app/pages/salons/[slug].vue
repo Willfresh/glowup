@@ -36,7 +36,8 @@ useHead(() => ({
       image: gallery.value,
       telephone: salon.value.phone,
       address: { '@type': 'PostalAddress', streetAddress: salon.value.address, addressLocality: salon.value.city, addressCountry: 'TG' },
-      geo: salon.value.latitude ? { '@type': 'GeoCoordinates', latitude: salon.value.latitude, longitude: salon.value.longitude } : undefined,
+      // Centre de la ville ≠ position du salon : on ne l'annonce pas (CONCEPTION §13, L8).
+      geo: salon.value.location_exact ? { '@type': 'GeoCoordinates', latitude: salon.value.latitude, longitude: salon.value.longitude } : undefined,
       priceRange: salon.value.price_from ? `${formatMoney(salon.value.price_from)} et plus` : undefined,
       aggregateRating: salon.value.rating_count ? { '@type': 'AggregateRating', ratingValue: salon.value.rating_avg, reviewCount: salon.value.rating_count } : undefined,
       openingHoursSpecification: salon.value.opening_hours.map((h: any) => ({
@@ -188,7 +189,7 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
           <div>
             <h2>Adresse</h2>
             <p>{{ salon.address ?? place }}</p>
-            <a v-if="salon.latitude" class="link" target="_blank" rel="noopener"
+            <a v-if="salon.location_exact" class="link" target="_blank" rel="noopener"
                :href="`https://www.google.com/maps/search/?api=1&query=${salon.latitude},${salon.longitude}`">Voir sur la carte →</a>
           </div>
         </div>

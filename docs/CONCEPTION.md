@@ -310,7 +310,8 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 - La ville d'un salon doit exister dans ce référentiel (fini « Lome », « Lomé  », « LOME »).
 - `GET /cities` renvoie les villes **qui ont des salons visibles** (avec leur nombre), triées par nombre de salons. `?all=1` renvoie tout le référentiel (choix de la ville d'un salon).
 - Recherche « autour de moi » : rayon de 10 km, **élargi automatiquement** (25, 50, 100, 200, 400 km) si aucun salon n'est trouvé. La réponse indique le rayon utilisé et la ville la plus proche.
-- **Vie privée** : la position est arrondie à 2 décimales (environ 1 km) avant envoi, n'est jamais enregistrée côté serveur et reste sur l'appareil. Permission « position approximative » seulement.
+- **Vie privée** : la position est arrondie à 2 décimales (environ 1 km) avant envoi, n'est jamais enregistrée côté serveur et reste sur l'appareil. L'appli demande une précision « équilibrée » ; la permission exacte n'existe que pour l'espace salon (ci-dessous).
+- **Position exacte du salon** (ajout du 29/11) : depuis « Mon salon › Informations », la pro, **sur place**, relève la position GPS du salon (précision ≤ 100 m exigée). Elle peut la vérifier sur la carte ou la retirer. Sans position relevée, le salon est placé au centre de sa ville (`location_exact = false`) : il reste trouvable par distance, mais le site n'affiche pas « Voir sur la carte » ni de coordonnées dans les données SEO. Changer de ville sans nouvelle position remet le centre de la nouvelle ville.
 
 ### Risques
 | # | Risque | Parade (testée) |
@@ -322,3 +323,6 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | L5 | Utilisatrice hors du Togo | Rayon maximal atteint → liste vide + choix d'une ville |
 | L6 | Recherche lente avec beaucoup de salons | Pré-filtre par carré englobant sur un index (latitude, longitude) |
 | L7 | Page « tresses-<ville> » pour une ville inconnue | Slug résolu en base, 404 sinon |
+| L8 | Le centre de la ville présenté comme l'adresse du salon | Drapeau `location_exact` ; carte et GeoCoordinates seulement si exact |
+| L9 | Position relevée ailleurs qu'au salon (chez soi, autre ville) | Coordonnées dans le Togo, les deux ensemble, à ≤ 50 km du centre de la ville choisie (422 sinon) ; jamais de repli sur une ancienne position |
+| L10 | Position trop floue (permission « approximative », intérieur) | Redemande de la permission exacte, sinon lien vers les réglages ; précision > 100 m refusée |

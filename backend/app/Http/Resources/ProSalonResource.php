@@ -23,6 +23,7 @@ class ProSalonResource extends JsonResource
             'address' => $this->address,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
+            'location_exact' => (bool) $this->location_exact,
             'seats' => $this->seats,
             'status' => $this->status,
             'rejection_reason' => $this->rejection_reason,

@@ -94,6 +94,7 @@ class ProSalon {
     this.address,
     this.latitude,
     this.longitude,
+    this.locationExact = false,
     this.rejectionReason,
     this.cover,
     this.ratingAvg = 0,
@@ -115,6 +116,9 @@ class ProSalon {
   final String? address;
   final double? latitude;
   final double? longitude;
+
+  /// Position relevée sur place ; sinon, les coordonnées sont le centre de la ville (L8).
+  final bool locationExact;
   final int seats;
   final String status;
   final String? rejectionReason;
@@ -157,6 +161,7 @@ class ProSalon {
     address: _str(j['address']),
     latitude: _double(j['latitude']),
     longitude: _double(j['longitude']),
+    locationExact: j['location_exact'] == true,
     seats: _int(j['seats']),
     status: '${j['status'] ?? 'pending'}',
     rejectionReason: _str(j['rejection_reason']),
