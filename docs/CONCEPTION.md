@@ -466,3 +466,12 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | B7 | Un salon voit / change les commandes d'un autre | Tout passe par le salon du compte connecté (S1) |
 | B8 | Paiement en double, webhook rejoué | Même gestionnaire idempotent que les RDV (R3, U5) |
 | B9 | Contenu injecté | Texte brut, échappé à l'affichage |
+
+## 19. Site web au niveau de l'appli (30/11)
+
+Le site peut sortir avant l'appli : il couvre les mêmes fonctions, sur la même API.
+- **Cliente** : recherche, fiche salon, réservation et paiement, mes RDV (annulation, avis après le RDV), favoris, messages, notifications, boutique et commandes, profil, suppression du compte.
+- **Salon** (`/mon-salon`, comptes salon seulement) : accueil (état, chiffres du jour, à traiter), agenda (jour par jour, terminé / absente / annulation avec motif, cliente sans réservation), commandes, messages, prestations, articles, horaires et fermetures, fiche et photos, position exacte, avis et réponses, statistiques.
+- **Admin** : inchangé, plus les remboursements de commandes.
+- Les notifications portent un lien d'appli (`/booking/…`) : `utils/links.ts` l'ouvre sur la page équivalente du site (testé).
+- Hébergement retenu : Laravel garde l'API (hébergement PHP), le site Nuxt peut aller sur Vercel, base et photos sur Supabase — préparation du déploiement à faire.

@@ -23,6 +23,16 @@ onMounted(load)
 const next = computed(() => (order.value ? nextOrderAction(order.value) : null))
 const wa = computed(() => whatsappUrl(order.value?.client?.phone, `Bonjour, à propos de votre commande ${reference} (GlowUp) : `))
 
+/** Écrire à la cliente dans la messagerie GlowUp, message prérempli avec la référence. */
+async function write() {
+  try {
+    const c = (await api<{ data: { id: number } }>(`/pro/orders/${reference}/conversation`, { method: 'POST' })).data
+    await navigateTo({ path: `/mon-salon/messages/${c.id}`, query: { brouillon: `À propos de votre commande ${reference} : ` } })
+  } catch (e: any) {
+    toastError(e.message)
+  }
+}
+
 async function act(action: string, body?: Record<string, unknown>) {
   busy.value = true
   try {
@@ -80,6 +90,7 @@ async function act(action: string, body?: Record<string, unknown>) {
             <div class="contact">
               <a v-if="order.client?.phone" class="btn btn--secondary btn--small" :href="`tel:${order.client.phone}`">Appeler</a>
               <a v-if="wa" class="btn btn--secondary btn--small" :href="wa" target="_blank" rel="noopener">WhatsApp</a>
+              <button type="button" class="btn btn--secondary btn--small" @click="write">Message</button>
             </div>
           </section>
 

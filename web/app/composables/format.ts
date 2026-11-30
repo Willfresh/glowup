@@ -26,7 +26,7 @@ export const salonTypes: Record<string, string> = {
 
 export const roleLabels: Record<string, string> = { client: 'Client', salon: 'Professionnel', admin: 'Admin' }
 
-export const subjectLabels: Record<string, string> = { salon: 'Salon', user: 'Compte', booking: 'Réservation', review: 'Avis', message: 'Message', payment: 'Paiement' }
+export const subjectLabels: Record<string, string> = { salon: 'Salon', user: 'Compte', booking: 'Réservation', review: 'Avis', message: 'Message', payment: 'Paiement', order: 'Commande' }
 
 export const weekdays = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
 
@@ -44,4 +44,5 @@ export const actionLabels: Record<string, string> = {
   'message.hide': 'Message retiré',
   'message.dismiss': 'Signalement de message classé',
   'payment.refunded': 'Paiement en double remboursé',
+  'order.refunded': 'Commande remboursée',
 }

@@ -41,6 +41,23 @@ async function cancel(reason: string) {
     cancelDialog.value.busy = false
   }
 }
+
+// ---------- Avis (après un RDV honoré, un seul par RDV) ----------
+const rating = ref(0)
+const comment = ref('')
+const reviewing = ref(false)
+async function sendReview() {
+  reviewing.value = true
+  try {
+    await api('/bookings/' + reference + '/review', { method: 'POST', body: { rating: rating.value, comment: comment.value.trim() || undefined } })
+    booking.value = (await api<{ data: any }>('/bookings/' + reference)).data
+    show('Merci ! Votre avis aide les autres clientes.')
+  } catch (e: any) {
+    toastError(e.message)
+  } finally {
+    reviewing.value = false
+  }
+}
 </script>
 
 <template>
@@ -67,6 +84,20 @@ async function cancel(reason: string) {
           <p v-if="booking.note" class="muted">Votre note au salon : « {{ booking.note }} »</p>
           <p v-if="booking.payment_status === 'refund_due'" class="warn">Remboursement en cours par GlowUp.</p>
         </div>
+      </section>
+
+      <section v-if="booking.can_review" class="card review">
+        <h2>Comment s'est passé votre rendez-vous ?</h2>
+        <div class="stars" role="radiogroup" aria-label="Note sur 5">
+          <button v-for="i in 5" :key="i" type="button" role="radio" :aria-checked="rating === i" :aria-label="i + ' sur 5'" class="star" :class="{ 'is-on': i <= rating }" @click="rating = i">★</button>
+        </div>
+        <textarea v-model="comment" class="input" rows="3" maxlength="1000" placeholder="Accueil, résultat, ponctualité… (facultatif)" />
+        <button class="btn" :disabled="!rating || reviewing" @click="sendReview">{{ reviewing ? 'Envoi…' : 'Publier mon avis' }}</button>
+      </section>
+      <section v-else-if="booking.review" class="card review">
+        <h2>Votre avis</h2>
+        <p class="stars stars--static" :aria-label="booking.review.rating + ' sur 5'"><span v-for="i in 5" :key="i" :class="{ 'is-on': i <= booking.review.rating }" aria-hidden="true">★</span></p>
+        <p v-if="booking.review.comment">{{ booking.review.comment }}</p>
       </section>
 
       <ContactSalon :slug="booking.salon.slug" :name="booking.salon.name" :phone="booking.salon.phone" :booking="booking.reference" />
@@ -106,5 +137,12 @@ async function cancel(reason: string) {
 .actions { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; }
 .small { font-size: var(--step--1); }
 .center { text-align: center; margin: 0; }
+.review { display: grid; gap: var(--space-3); }
+.review h2 { font-size: var(--step-1); margin: 0; }
+.review p { margin: 0; }
+.stars { display: flex; gap: var(--space-1); color: var(--color-line); font-size: var(--step-3); }
+.star { width: 48px; height: 48px; border: 0; background: none; padding: 0; color: inherit; font-size: inherit; cursor: pointer; transition: transform var(--motion-base) var(--ease-out); }
+.star:hover { transform: scale(1.12); }
+.star.is-on, .stars--static .is-on { color: var(--color-decor); }
 @media (max-width: 560px) { .detail { grid-template-columns: 1fr; } }
 </style>

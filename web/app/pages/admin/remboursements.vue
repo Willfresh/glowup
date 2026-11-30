@@ -48,6 +48,37 @@ async function confirmDup(note: string) {
   }
 }
 
+/** Boutique (CONCEPTION §18, B5) : commandes payées en ligne puis annulées par le salon. */
+const orderRefunds = ref<any[]>([])
+const orderTarget = ref<any>(null)
+const orderDialog = ref()
+onMounted(async () => {
+  try {
+    orderRefunds.value = (await api<{ data: any[] }>('/admin/order-refunds')).data
+  } catch { orderRefunds.value = [] }
+})
+function askOrder(o: any) {
+  orderTarget.value = o
+  orderDialog.value.open()
+}
+async function confirmOrder(note: string) {
+  orderDialog.value.busy = true
+  try {
+    await api(`/admin/orders/${orderTarget.value.reference}/refunded`, { method: 'POST', body: { note: note || undefined } })
+    orderRefunds.value = orderRefunds.value.filter((o) => o.reference !== orderTarget.value.reference)
+    notifyAdminChanged()
+    orderDialog.value.close()
+    show(`Remboursement de ${formatMoney(orderTarget.value.amount)} enregistré.`)
+  } catch (e: any) {
+    toastError(e.message)
+  } finally {
+    orderDialog.value.busy = false
+  }
+}
+/** Doublon d'un RDV ou d'une commande : qui rembourser. */
+const dupWho = (d: any) => d.order?.client ?? d.booking.client
+const dupWhat = (d: any) => (d.order ? `Commande ${d.order.reference} chez ${d.order.salon}` : `${d.booking.service} chez ${d.booking.salon} · prévu le ${formatDateTime(d.booking.starts_at)}`)
+
 const total = computed(() => (refunds.value ?? []).reduce((s, r) => s + r.price, 0))
 
 function ask(r: any) {
@@ -123,16 +154,40 @@ const methodLabel = (m?: string) => ({ tmoney: 'T-Money', flooz: 'Flooz', card: 
             <span class="muted small">{{ methodLabel(d.method) }}</span>
           </div>
           <div class="refund__body">
-            <p><strong>{{ d.booking.client.name }}</strong> · <a :href="`tel:${d.booking.client.phone}`">{{ d.booking.client.phone }}</a></p>
-            <p class="muted">{{ d.booking.service }} chez {{ d.booking.salon }} · prévu le {{ formatDateTime(d.booking.starts_at) }}</p>
-            <p class="muted small">Réservation {{ d.booking.reference }} · paiement {{ d.provider_ref }} reçu le {{ formatDateTime(d.paid_at) }}</p>
+            <p><strong>{{ dupWho(d).name }}</strong> · <a :href="`tel:${dupWho(d).phone}`">{{ dupWho(d).phone }}</a></p>
+            <p class="muted">{{ dupWhat(d) }}</p>
+            <p class="muted small">{{ d.order ? '' : `Réservation ${d.booking.reference} · ` }}paiement {{ d.provider_ref }} reçu le {{ formatDateTime(d.paid_at) }}</p>
           </div>
           <button class="btn" @click="askDup(d)"><AppIcon name="check" /> Marquer remboursé</button>
         </article>
       </div>
     </section>
+    <section v-if="orderRefunds.length" class="dups">
+      <h2>Commandes de la boutique</h2>
+      <p class="muted">Payées en ligne puis annulées par le salon (article absent, livraison impossible) : rendez le montant à la cliente.</p>
+      <div class="list">
+        <article v-for="o in orderRefunds" :key="o.reference" class="card refund">
+          <div class="refund__amount">
+            <span class="eyebrow">À rembourser</span>
+            <strong class="num">{{ formatMoney(o.amount) }}</strong>
+          </div>
+          <div class="refund__body">
+            <p><strong>{{ o.client.name }}</strong> · <a :href="`tel:${o.client.phone}`">{{ o.client.phone }}</a></p>
+            <p class="muted">{{ o.items.join(', ') }} · chez {{ o.salon }}</p>
+            <p class="small">Annulée le {{ formatDateTime(o.cancelled_at) }}<template v-if="o.cancel_reason"> : « {{ o.cancel_reason }} »</template></p>
+            <p class="muted small">Commande {{ o.reference }}</p>
+          </div>
+          <button class="btn" @click="askOrder(o)"><AppIcon name="check" /> Marquer remboursé</button>
+        </article>
+      </div>
+    </section>
+    <ReasonDialog ref="orderDialog" title="Confirmer le remboursement de la commande ?"
+                  :text="orderTarget ? `${formatMoney(orderTarget.amount)} à ${orderTarget.client.name} (${orderTarget.client.phone}).` : ''"
+                  label="Référence de l'opération (facultatif)" placeholder="Ex. : T-Money réf. 8841…"
+                  confirm="C'est remboursé" optional @confirm="confirmOrder" />
+
     <ReasonDialog ref="dupDialog" title="Confirmer le remboursement du doublon ?"
-                  :text="dupTarget ? `${formatMoney(dupTarget.amount)} à ${dupTarget.booking.client.name} (${dupTarget.booking.client.phone}).` : ''"
+                  :text="dupTarget ? `${formatMoney(dupTarget.amount)} à ${dupWho(dupTarget).name} (${dupWho(dupTarget).phone}).` : ''"
                   label="Référence de l'opération (facultatif)" placeholder="Ex. : Flooz réf. 1207…"
                   confirm="C'est remboursé" optional @confirm="confirmDup" />
 

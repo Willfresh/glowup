@@ -143,6 +143,26 @@ async function reserve() {
     booking.value = false
   }
 }
+// ---------- Favori (connue seulement dans le navigateur : la page est rendue sans session) ----------
+const favorite = ref(false)
+onMounted(async () => {
+  if (!user.value) return
+  try {
+    favorite.value = (await api<{ data: any }>(`/salons/${slug}`)).data.is_favorite
+  } catch { /* facultatif */ }
+})
+async function toggleFavorite() {
+  if (!user.value) return navigateTo({ path: '/connexion', query: { retour: route.fullPath } })
+  const next = !favorite.value
+  favorite.value = next
+  try {
+    await api(`/salons/${slug}/favorite`, { method: next ? 'PUT' : 'DELETE' })
+  } catch (e: any) {
+    favorite.value = !next
+    toastError(e.message)
+  }
+}
+
 // ---------- Boutique (CONCEPTION §18) ----------
 const products = ref<any[] | null>(null)
 const cart = useCart(slug)
@@ -167,7 +187,15 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
     <div class="layout">
       <article class="info">
         <span class="eyebrow">{{ salonTypes[salon.type] }} · {{ place }}</span>
-        <h1>{{ salon.name }}</h1>
+        <div class="title-row">
+          <h1>{{ salon.name }}</h1>
+          <ClientOnly>
+            <button type="button" class="fav" :class="{ 'is-on': favorite }" :aria-pressed="favorite"
+                    :aria-label="favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'" @click="toggleFavorite">
+              <span aria-hidden="true">{{ favorite ? '♥' : '♡' }}</span>
+            </button>
+          </ClientOnly>
+        </div>
         <p class="rating">
           <template v-if="salon.rating_count"><span class="star" aria-hidden="true">★</span> {{ String(salon.rating_avg).replace('.', ',') }} · {{ salon.rating_count }} avis</template>
           <template v-else>Nouveau sur GlowUp</template>
@@ -320,6 +348,11 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
 .info h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1; margin: var(--space-2) 0 var(--space-3); }
 .info h2 { font-size: var(--step-2); margin: var(--space-12) 0 var(--space-4); }
 .rating { margin: 0; }
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.fav { flex: none; width: 52px; height: 52px; margin-top: var(--space-2); border-radius: var(--radius-pill); border: 1px solid var(--color-line); background: var(--color-surface);
+  color: var(--color-ink-muted); font-size: var(--step-2); line-height: 1; cursor: pointer; transition: transform var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out); }
+.fav:hover { transform: scale(1.06); }
+.fav.is-on { color: var(--color-decor); border-color: var(--color-decor); }
 .star { color: var(--color-decor); }
 .desc { font-size: var(--step-1); color: var(--color-ink-muted); margin: var(--space-6) 0 0; }
 

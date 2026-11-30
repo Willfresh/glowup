@@ -22,10 +22,12 @@ const year = new Date().getFullYear()
 
 /** Messages non lus (pastille), relus à chaque changement de page et toutes les 60 s. */
 const { count: unread, load: loadUnread } = useUnread()
+const { count: alerts, load: loadAlerts } = useNotificationCount()
+const loadBadges = () => { loadUnread(); loadAlerts() }
 let unreadTimer: ReturnType<typeof setInterval> | undefined
-onMounted(() => { loadUnread(); unreadTimer = setInterval(loadUnread, 60_000) })
+onMounted(() => { loadBadges(); unreadTimer = setInterval(loadBadges, 60_000) })
 onBeforeUnmount(() => clearInterval(unreadTimer))
-watch([() => route.fullPath, user], loadUnread)
+watch([() => route.fullPath, user], loadBadges)
 
 /** Pied de page : les villes qui ont des salons (référentiel en base, CONCEPTION §13). */
 const { data: cities } = await useCities()
@@ -44,14 +46,18 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
         <nav class="nav" :class="{ 'nav--open': menuOpen }" aria-label="Navigation principale">
           <NuxtLink to="/salons">Trouver un salon</NuxtLink>
           <NuxtLink to="/articles">Boutiques</NuxtLink>
-          <NuxtLink to="/pros">Vous avez un salon ?</NuxtLink>
           <!-- La session n'est connue que dans le navigateur : pas d'écart au rendu serveur. -->
           <ClientOnly>
-            <NuxtLink v-if="user" to="/messages">Messages<span v-if="unread" class="nav__badge num">{{ unread }}</span></NuxtLink>
-            <NuxtLink v-if="user?.role === 'salon'" to="/mon-salon/commandes">Mon salon</NuxtLink>
+            <NuxtLink v-if="!user" to="/pros">Vous avez un salon ?</NuxtLink>
+            <NuxtLink v-if="user?.role === 'salon'" to="/mon-salon">Mon salon</NuxtLink>
+            <NuxtLink v-if="user" :to="user.role === 'salon' ? '/mon-salon/messages' : '/messages'">Messages<span v-if="unread" class="nav__badge num">{{ unread }}</span></NuxtLink>
+            <NuxtLink v-if="user" to="/notifications">Notifications<span v-if="alerts" class="nav__badge num">{{ alerts }}</span></NuxtLink>
             <NuxtLink v-if="user" to="/mon-compte">Mon compte</NuxtLink>
             <NuxtLink v-else to="/connexion">Se connecter</NuxtLink>
-            <template #fallback><NuxtLink to="/connexion">Se connecter</NuxtLink></template>
+            <template #fallback>
+              <NuxtLink to="/pros">Vous avez un salon ?</NuxtLink>
+              <NuxtLink to="/connexion">Se connecter</NuxtLink>
+            </template>
           </ClientOnly>
         </nav>
         <NuxtLink to="/salons" class="btn header__cta">Réserver</NuxtLink>

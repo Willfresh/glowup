@@ -5,11 +5,14 @@ useSeoMeta({ title: 'Mes rendez-vous · GlowUp', robots: 'noindex' })
 
 const { user, logout } = useSession()
 const bookings = ref<any[] | null>(null)
-const tab = ref<'upcoming' | 'past' | 'orders'>(useRoute().query.onglet === 'commandes' ? 'orders' : 'upcoming')
+const tabsByQuery: Record<string, 'orders' | 'favorites'> = { commandes: 'orders', favoris: 'favorites' }
+const tab = ref<'upcoming' | 'past' | 'orders' | 'favorites'>(tabsByQuery[String(useRoute().query.onglet)] ?? 'upcoming')
 /** Commandes de la boutique des salons (CONCEPTION §18). */
 const orders = ref<any[] | null>(null)
+const favorites = ref<any[] | null>(null)
 
 onMounted(async () => {
+  api<{ data: any[] }>('/me/favorites').then((r) => { favorites.value = r.data }).catch(() => { favorites.value = [] })
   try {
     bookings.value = (await api<{ data: any[] }>('/bookings')).data
   } catch {
@@ -53,22 +56,36 @@ async function signOut() {
   <div class="page">
     <header class="head">
       <div>
-        <span class="eyebrow">Bonjour {{ user?.name?.split(' ')[0] }}</span>
+        <!-- Prénom connu seulement dans le navigateur : rendu côté client (pas d'écart à l'hydratation). -->
+        <span class="eyebrow"><ClientOnly>Bonjour {{ user?.name?.split(' ')[0] }}<template #fallback>Bonjour</template></ClientOnly></span>
         <h1>Mes rendez-vous</h1>
       </div>
       <button class="btn btn--secondary btn--small" @click="signOut"><AppIcon name="logout" /> Se déconnecter</button>
     </header>
 
-    <ProfileForm />
+    <!-- Nom et téléphone connus seulement dans le navigateur (session) : pas de rendu serveur. -->
+    <ClientOnly><ProfileForm /><template #fallback><div class="skeleton profile-skel" /></template></ClientOnly>
     <p class="muted small danger-link"><NuxtLink to="/supprimer-mon-compte">Supprimer mon compte</NuxtLink></p>
 
     <div class="tabs" role="tablist">
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'upcoming' }" :aria-selected="tab === 'upcoming'" @click="tab = 'upcoming'">À venir</button>
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'past' }" :aria-selected="tab === 'past'" @click="tab = 'past'">Historique</button>
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'orders' }" :aria-selected="tab === 'orders'" @click="tab = 'orders'">Commandes</button>
+      <button role="tab" class="tab" :class="{ 'is-active': tab === 'favorites' }" :aria-selected="tab === 'favorites'" @click="tab = 'favorites'">Favoris</button>
     </div>
 
-    <template v-if="tab === 'orders'">
+    <template v-if="tab === 'favorites'">
+      <div v-if="favorites === null" class="list"><div v-for="i in 2" :key="i" class="skeleton skel" /></div>
+      <div v-else-if="!favorites.length" class="empty">
+        <h2>Aucun favori</h2>
+        <p class="muted">Touchez le cœur sur la fiche d'un salon pour le retrouver ici.</p>
+        <NuxtLink to="/salons" class="btn">Trouver un salon</NuxtLink>
+      </div>
+      <div v-else class="favs">
+        <SalonCard v-for="s in favorites" :key="s.slug" :salon="s" />
+      </div>
+    </template>
+    <template v-else-if="tab === 'orders'">
       <div v-if="orders === null" class="list"><div v-for="i in 2" :key="i" class="skeleton skel" /></div>
       <div v-else-if="!orders.length" class="empty">
         <h2>Aucune commande</h2>
@@ -120,7 +137,8 @@ async function signOut() {
 .page { max-width: 820px; margin: 0 auto; padding: calc(var(--space-24) + var(--space-4)) var(--gutter) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
 .head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
-.tabs { display: flex; gap: var(--space-2); }
+.tabs { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+.tabs .tab { flex: none; min-height: 44px; }
 .tab { border: 1px solid var(--color-line); background: var(--color-surface); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); cursor: pointer; }
 .tab.is-active { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
 .list { display: grid; gap: var(--space-3); }
@@ -136,6 +154,8 @@ async function signOut() {
 .empty { text-align: center; padding: var(--space-12) 0; display: grid; gap: var(--space-4); justify-items: center; }
 .row { display: grid; gap: var(--space-1); }
 .item--order { grid-template-columns: 1fr auto; }
+.profile-skel { height: 88px; border-radius: var(--radius-lg); }
+.favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4); }
 .small { font-size: var(--step--1); }
 .rebook { justify-self: start; margin-left: var(--space-4); color: var(--color-primary); font-weight: 500; text-decoration: none; font-size: var(--step--1); }
 </style>
