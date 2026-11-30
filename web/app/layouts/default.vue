@@ -48,6 +48,7 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
           <!-- La session n'est connue que dans le navigateur : pas d'écart au rendu serveur. -->
           <ClientOnly>
             <NuxtLink v-if="user" to="/messages">Messages<span v-if="unread" class="nav__badge num">{{ unread }}</span></NuxtLink>
+            <NuxtLink v-if="user?.role === 'salon'" to="/mon-salon/commandes">Mon salon</NuxtLink>
             <NuxtLink v-if="user" to="/mon-compte">Mon compte</NuxtLink>
             <NuxtLink v-else to="/connexion">Se connecter</NuxtLink>
             <template #fallback><NuxtLink to="/connexion">Se connecter</NuxtLink></template>

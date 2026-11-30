@@ -57,3 +57,17 @@ export function paymentLabel(o: { payment_status: string; fulfillment: string })
     default: return o.fulfillment === 'delivery' ? 'Paiement à la livraison' : 'Paiement au retrait'
   }
 }
+
+/** Espace salon : action suivante sur une commande (confirmer → prête / en livraison → remise). */
+export function nextOrderAction(o: { status: string; fulfillment: string }): { action: string; label: string } | null {
+  const delivery = o.fulfillment === 'delivery'
+  switch (o.status) {
+    case 'pending': return { action: 'confirm', label: "J'ai les articles : confirmer" }
+    case 'confirmed': return delivery ? { action: 'ready', label: 'Partie en livraison' } : { action: 'ready', label: 'Prête : prévenir la cliente' }
+    case 'ready': return { action: 'complete', label: delivery ? 'Livrée' : 'Remise à la cliente' }
+    default: return null
+  }
+}
+
+/** Itinéraire vers la position de livraison (Google Maps, appli ou navigateur). */
+export const mapsUrl = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`

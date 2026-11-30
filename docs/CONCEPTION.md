@@ -443,7 +443,7 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 - **Commande** : la cliente choisit
   - **Retrait au salon** (paiement au retrait), ou **Livraison** : elle envoie sa position (GPS) et une indication d'adresse au salon ;
   - **Paiement** : dans l'appli (T-Money / Flooz, comme les RDV) ou **en dehors** (au retrait / à la livraison).
-- Le salon gère ses articles et ses commandes depuis son espace (appli) : confirmer, « prête » / « en livraison », remise, annulation.
+- Le salon gère ses articles et ses commandes depuis son espace, dans l'appli et sur le site (/mon-salon/commandes, /mon-salon/articles) : confirmer, « prête » / « en livraison », remise, annulation.
 
 ### Choix
 - Tables `products`, `orders` (référence `GC…`), `order_items` (nom et prix **figés** à la commande) ; `payments.order_id` (un paiement concerne un RDV **ou** une commande).
