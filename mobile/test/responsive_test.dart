@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glowup/core/api/api_client.dart';
 import 'package:glowup/core/theme/app_theme.dart';
+import 'package:glowup/core/widgets/pill_button.dart';
 import 'package:glowup/router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -152,6 +153,11 @@ void main() {
             if (st.position.hasContentDimensions) st.position.jumpTo(st.position.maxScrollExtent);
           }
           await tester.pump(const Duration(milliseconds: 250));
+          // Bouton étiré (ce n'est pas un débordement, mais ça se voit) : 2 lignes de libellé au plus.
+          for (final b in find.byType(PillButton).evaluate()) {
+            final h = tester.getSize(find.byWidget(b.widget)).height;
+            if (h > 120) failures.add('${size.width.toInt()}×${size.height.toInt()} ×$scale : bouton haut de ${h.round()} px');
+          }
         } finally {
           FlutterError.onError = previous;
         }

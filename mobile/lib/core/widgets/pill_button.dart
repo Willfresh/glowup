@@ -56,7 +56,7 @@ class _PillButtonState extends State<PillButton> {
             child: Container(
               constraints: const BoxConstraints(minHeight: 56),
               width: double.infinity,
-              alignment: Alignment.center,
+              // Pas d'`alignment` : il étirerait le bouton à toute la hauteur disponible (barre du bas).
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               decoration: BoxDecoration(
                 color: bg,
@@ -64,7 +64,7 @@ class _PillButtonState extends State<PillButton> {
                 border: primary ? null : Border.all(color: c.line),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
                     child: Text(
