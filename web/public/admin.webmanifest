@@ -1,0 +1,17 @@
+{
+  "name": "GlowUp Admin",
+  "short_name": "GlowUp Admin",
+  "description": "Administration GlowUp : validation des salons, remboursements, modération.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5EBDC",
+  "theme_color": "#F5EBDC",
+  "lang": "fr",
+  "icons": [
+    { "src": "/admin-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/admin-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/admin-icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

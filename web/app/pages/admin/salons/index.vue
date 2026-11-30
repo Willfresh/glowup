@@ -10,6 +10,7 @@ const tabs = [
   { value: 'approved', label: 'En ligne' },
   { value: 'rejected', label: 'Refusés' },
   { value: 'suspended', label: 'Suspendus' },
+  { value: 'deleted', label: 'Supprimés' },
   { value: '', label: 'Tous' },
 ]
 const status = ref(String(route.query.statut ?? 'pending'))
@@ -59,7 +60,7 @@ onMounted(load)
       <p v-else-if="!salons.length" class="empty muted">
         {{ status === 'pending' ? 'Aucun salon en attente de validation.' : 'Aucun salon ne correspond.' }}
       </p>
-      <table v-else class="table">
+      <table v-else class="table table--stack">
         <thead>
           <tr><th>Salon</th><th>Propriétaire</th><th>Fiche</th><th>Statut</th><th>Inscrit le</th></tr>
         </thead>
@@ -75,16 +76,18 @@ onMounted(load)
                 </span>
               </NuxtLink>
             </td>
-            <td>
-              <div>{{ s.owner.name }}</div>
-              <div class="muted small">{{ s.owner.phone ?? s.owner.email }}</div>
+            <td data-label="Propriétaire">
+              <div class="owner">
+                <div>{{ s.owner.name }}</div>
+                <div class="muted small">{{ s.owner.phone ?? s.owner.email }}</div>
+              </div>
             </td>
-            <td class="small">
+            <td class="small" data-label="Fiche">
               <span :class="s.services_count ? '' : 'error'">{{ s.services_count }} prestation{{ s.services_count > 1 ? 's' : '' }}</span>
               <span class="muted"> · {{ s.photos_count }} photo{{ s.photos_count > 1 ? 's' : '' }}</span>
             </td>
-            <td><StatusPill :tone="salonStatus[s.status].tone" :label="salonStatus[s.status].label" /></td>
-            <td class="muted small">{{ formatDate(s.created_at) }}</td>
+            <td data-label="Statut"><StatusPill :tone="salonStatus[s.status]?.tone ?? 'neutral'" :label="salonStatus[s.status]?.label ?? s.status" /></td>
+            <td class="muted small" data-label="Inscrit le">{{ formatDate(s.created_at) }}</td>
           </tr>
         </tbody>
       </table>
@@ -98,7 +101,10 @@ onMounted(load)
 .search { position: relative; width: min(380px, 100%); }
 .search .icon { position: absolute; left: var(--space-4); top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); }
 .search .input { padding-left: calc(var(--space-4) * 2 + 20px); }
-.tabs { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.tabs { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+.tab { flex: none; }
+.owner { text-align: inherit; }
+@media (max-width: 720px) { .owner { text-align: right; } .search { width: 100%; } .list { padding: 0; overflow: visible; } }
 .tab { border: 1px solid var(--color-line); background: var(--color-surface); border-radius: var(--radius-pill);
   padding: var(--space-2) var(--space-4); cursor: pointer; transition: background var(--motion-base) var(--ease-out); }
 .tab.is-active { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }

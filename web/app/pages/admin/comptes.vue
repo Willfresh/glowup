@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/** Statut d'un compte : actif, suspendu par l'équipe, ou supprimé par son titulaire (§17). */
+const userStatus: Record<string, { label: string; tone: string }> = {
+  active: { label: 'Actif', tone: 'success' },
+  suspended: { label: 'Suspendu', tone: 'danger' },
+  deleted: { label: 'Supprimé', tone: 'neutral' },
+}
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 useHead({ title: 'Comptes · Admin GlowUp' })
 
@@ -71,15 +77,16 @@ async function reactivate(u: any) {
         <input v-model="q" class="input" type="search" placeholder="Nom, e-mail ou téléphone…" aria-label="Rechercher un compte">
       </label>
       <select v-model="role" class="input select" aria-label="Rôle">
-        <option value="">Tous les rôles</option>
+        <option value="">Rôle : tous</option>
         <option value="client">Clients</option>
         <option value="salon">Professionnels</option>
         <option value="admin">Admins</option>
       </select>
       <select v-model="status" class="input select" aria-label="Statut">
-        <option value="">Tous les statuts</option>
+        <option value="">Statut : tous</option>
         <option value="active">Actifs</option>
         <option value="suspended">Suspendus</option>
+        <option value="deleted">Supprimés</option>
       </select>
     </div>
 
@@ -88,19 +95,19 @@ async function reactivate(u: any) {
     <div class="card list">
       <div v-if="users === null" class="rows"><div v-for="i in 5" :key="i" class="skeleton row-skeleton" /></div>
       <p v-else-if="!users.length" class="empty muted">Aucun compte ne correspond.</p>
-      <table v-else class="table">
+      <table v-else class="table table--stack">
         <thead><tr><th>Nom</th><th>Contact</th><th>Rôle</th><th>RDV</th><th>Statut</th><th /></tr></thead>
         <tbody>
           <tr v-for="(u, i) in users" :key="u.id" class="reveal" :style="{ '--i': i }">
             <td><strong>{{ u.name }}</strong><div class="muted small">depuis le {{ formatDate(u.created_at) }}</div></td>
-            <td class="small"><div>{{ u.phone ?? '—' }}</div><div class="muted">{{ u.email ?? '' }}</div></td>
-            <td>{{ roleLabels[u.role] }}</td>
-            <td class="num">{{ u.bookings_count }}</td>
-            <td>
-              <StatusPill :tone="u.status === 'active' ? 'success' : 'danger'" :label="u.status === 'active' ? 'Actif' : 'Suspendu'" />
+            <td class="small" data-label="Contact"><div class="contact"><div>{{ u.phone ?? '—' }}</div><div class="muted">{{ u.email ?? '' }}</div></div></td>
+            <td data-label="Rôle">{{ roleLabels[u.role] }}</td>
+            <td class="num" data-label="RDV">{{ u.bookings_count }}</td>
+            <td data-label="Statut">
+              <StatusPill :tone="userStatus[u.status]?.tone ?? 'neutral'" :label="userStatus[u.status]?.label ?? u.status" />
             </td>
-            <td class="action">
-              <template v-if="u.role !== 'admin'">
+            <td class="action table__actions">
+              <template v-if="u.role !== 'admin' && u.status !== 'deleted'">
                 <button v-if="u.status === 'active'" class="btn btn--danger btn--small" @click="askSuspend(u)">Suspendre</button>
                 <button v-else class="btn btn--secondary btn--small" @click="reactivate(u)">Réactiver</button>
               </template>
@@ -124,6 +131,7 @@ async function reactivate(u: any) {
 .search .icon { position: absolute; left: var(--space-4); top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); }
 .search .input { padding-left: calc(var(--space-4) * 2 + 20px); }
 .select { width: auto; min-width: 180px; }
+@media (max-width: 720px) { .select { flex: 1 1 140px; min-width: 0; } .list { padding: 0; overflow: visible; } .contact { text-align: right; } }
 .list { padding: var(--space-2); overflow-x: auto; }
 .rows { display: grid; gap: var(--space-3); padding: var(--space-3); }
 .row-skeleton { height: 56px; }

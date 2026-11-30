@@ -72,7 +72,7 @@ async function act(action: string, body?: Record<string, string>, dialog?: any) 
         <img v-if="salon.cover" :src="salon.cover" alt="" class="hero__img">
         <div v-else class="hero__img hero__img--empty">{{ salon.name.charAt(0) }}</div>
         <div class="hero__body">
-          <StatusPill :tone="salonStatus[salon.status].tone" :label="salonStatus[salon.status].label" />
+          <StatusPill :tone="salonStatus[salon.status]?.tone ?? 'neutral'" :label="salonStatus[salon.status]?.label ?? salon.status" />
           <h1>{{ salon.name }}</h1>
           <p class="muted">{{ salonTypes[salon.type] }} · {{ salon.district ? `${salon.district}, ` : '' }}{{ salon.city }} · {{ salon.seats }} poste{{ salon.seats > 1 ? 's' : '' }}</p>
           <p v-if="salon.rejection_reason" class="reason">
@@ -194,5 +194,6 @@ async function act(action: string, body?: Record<string, string>, dialog?: any) 
 .price { text-align: right; font-weight: 500; white-space: nowrap; }
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); }
-@media (max-width: 960px) { .hero, .grid { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .hero, .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .hero { gap: var(--space-4); } .actions { width: 100%; } .actions .btn { flex: 1 1 100%; } .gallery { grid-template-columns: repeat(3, 1fr); } }
 </style>

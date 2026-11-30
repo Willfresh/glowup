@@ -278,4 +278,18 @@ class AdminTest extends TestCase
         $this->assertSame('paid', $booking->fresh()->payment_status); // le RDV, lui, reste payé
         $this->getJson('/api/v1/admin/logs')->assertJsonPath('data.0.action', 'payment.refunded');
     }
+
+    public function test_deleted_accounts_and_salons_are_listed_but_not_actionable(): void
+    {
+        $gone = User::factory()->create(['name' => User::DELETED_NAME, 'phone' => null, 'email' => null]);
+        $gone->forceFill(['status' => 'deleted'])->save();
+        $salon = Salon::factory()->create();
+        $salon->forceFill(['status' => 'deleted'])->save();
+        Sanctum::actingAs($this->admin);
+
+        $this->getJson('/api/v1/admin/users?status=deleted')->assertOk()->assertJsonPath('data.0.status', 'deleted');
+        $this->getJson('/api/v1/admin/salons?status=deleted')->assertOk()->assertJsonPath('data.0.status', 'deleted');
+        $this->postJson("/api/v1/admin/users/{$gone->id}/suspend", ['reason' => 'Test de suspension'])->assertStatus(409);
+        $this->postJson("/api/v1/admin/salons/{$salon->id}/approve")->assertStatus(409);
+    }
 }

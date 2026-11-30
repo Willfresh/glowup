@@ -82,7 +82,7 @@ class AdminController extends Controller
     public function salons(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'status' => ['nullable', 'in:pending,approved,rejected,suspended'],
+            'status' => ['nullable', 'in:pending,approved,rejected,suspended,deleted'],
             'q' => ['nullable', 'string', 'max:80'],
         ]);
 
@@ -172,7 +172,7 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'role' => ['nullable', 'in:client,salon,admin'],
-            'status' => ['nullable', 'in:active,suspended'],
+            'status' => ['nullable', 'in:active,suspended,deleted'],
             'q' => ['nullable', 'string', 'max:80'],
         ]);
 
@@ -198,6 +198,7 @@ class AdminController extends Controller
         $reason = $this->reason($request);
         // A4 : pas d'auto-suspension, pas de suspension d'un autre admin.
         abort_if($user->is($request->user()) || $user->isAdmin(), 403, 'Un compte administrateur ne peut pas être suspendu ici.');
+        abort_if($user->status === 'deleted', 409, 'Ce compte a été supprimé par son titulaire.');
 
         DB::transaction(function () use ($user) {
             $user->forceFill(['status' => 'suspended'])->save();

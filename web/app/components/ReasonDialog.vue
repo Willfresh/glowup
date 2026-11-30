@@ -57,5 +57,6 @@ defineExpose({ open, close, busy })
 .dialog::backdrop { background: color-mix(in oklab, var(--color-ink) 45%, transparent); }
 .dialog__body { display: grid; gap: var(--space-4); padding: var(--space-6); }
 .dialog__body p { margin: 0; }
-.dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
+.dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-3); flex-wrap: wrap; }
+@media (max-width: 520px) { .dialog__body { padding: var(--space-4); } .dialog__actions { flex-direction: column-reverse; } .dialog__actions .btn { width: 100%; } }
 </style>

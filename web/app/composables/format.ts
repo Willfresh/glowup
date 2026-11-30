@@ -17,6 +17,7 @@ export const salonStatus: Record<string, { label: string; tone: string }> = {
   approved: { label: 'En ligne', tone: 'success' },
   rejected: { label: 'Refusé', tone: 'danger' },
   suspended: { label: 'Suspendu', tone: 'danger' },
+  deleted: { label: 'Supprimé', tone: 'neutral' },
 }
 
 export const salonTypes: Record<string, string> = {
@@ -25,7 +26,7 @@ export const salonTypes: Record<string, string> = {
 
 export const roleLabels: Record<string, string> = { client: 'Client', salon: 'Professionnel', admin: 'Admin' }
 
-export const subjectLabels: Record<string, string> = { salon: 'Salon', user: 'Compte', booking: 'Réservation', review: 'Avis' }
+export const subjectLabels: Record<string, string> = { salon: 'Salon', user: 'Compte', booking: 'Réservation', review: 'Avis', message: 'Message', payment: 'Paiement' }
 
 export const weekdays = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
 
@@ -40,4 +41,7 @@ export const actionLabels: Record<string, string> = {
   'review.hide': 'Avis masqué',
   'review.restore': 'Avis remis en ligne',
   'review.dismiss': "Signalement d'avis classé",
+  'message.hide': 'Message retiré',
+  'message.dismiss': 'Signalement de message classé',
+  'payment.refunded': 'Paiement en double remboursé',
 }
