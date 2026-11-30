@@ -119,6 +119,10 @@ function choose(id: number) {
   panel.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+/** Note pour le salon (C7), facultative. */
+const note = ref('')
+const noteOpen = ref(false)
+
 async function reserve() {
   if (!service.value || !slot.value) return
   if (!user.value) {
@@ -129,7 +133,7 @@ async function reserve() {
   booking.value = true
   try {
     const res = await api<{ data: { reference: string } }>('/bookings', {
-      method: 'POST', body: { salon: slug, service_id: serviceId.value, starts_at: slot.value },
+      method: 'POST', body: { salon: slug, service_id: serviceId.value, starts_at: slot.value, note: note.value.trim() || undefined },
     })
     await navigateTo(`/rdv/${res.data.reference}/paiement`)
   } catch (e: any) {
@@ -159,6 +163,7 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
           <template v-else>Nouveau sur GlowUp</template>
         </p>
         <p v-if="salon.description" class="desc">{{ salon.description }}</p>
+        <ContactSalon :slug="salon.slug" :name="salon.name" :phone="salon.phone" class="contact-row" />
 
         <h2>Prestations</h2>
         <ul class="services">
@@ -251,6 +256,13 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
             <button v-for="s in slots ?? []" v-else :key="s.starts_at" class="slot num" :class="{ 'is-selected': slot === s.starts_at }" @click="slot = s.starts_at">{{ s.time }}</button>
           </div>
         </template>
+        <template v-if="service">
+          <button v-if="!noteOpen" type="button" class="link book__note-link" @click="noteOpen = true">+ Ajouter une note pour le salon</button>
+          <label v-else class="book__note">
+            <span class="small">Note pour le salon (facultatif)</span>
+            <textarea v-model="note" class="input" rows="2" maxlength="280" placeholder="Ex. : tresses jusqu'à la taille, j'apporte les mèches" />
+          </label>
+        </template>
         <button v-if="service" class="btn book__cta" :disabled="!slot || booking" @click="reserve">
           {{ booking ? 'Réservation…' : slot ? `Réserver à ${slots?.find((s) => s.starts_at === slot)?.time ?? ''}` : 'Choisissez un horaire' }}
         </button>
@@ -312,6 +324,10 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
 .hours dd { margin: 0; text-align: right; }
 .link { color: var(--color-primary); font-weight: 500; text-decoration: none; }
 .plan { margin: var(--space-4) 0 var(--space-3); }
+.contact-row { margin-top: var(--space-4); }
+.book__note-link { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; justify-self: start; margin-top: var(--space-3); }
+.book__note { display: grid; gap: var(--space-1); margin-top: var(--space-3); }
+.book__note textarea { resize: vertical; }
 .next { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--color-bg); border-radius: var(--radius-md); margin-bottom: var(--space-2); }
 .next__slots { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .next__slots .slot { padding: var(--space-2) var(--space-4); }

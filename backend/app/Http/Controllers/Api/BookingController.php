@@ -37,12 +37,14 @@ class BookingController extends Controller
             'salon' => ['required', 'string', 'max:190'],
             'service_id' => ['required', 'integer'],
             'starts_at' => ['required', 'date'],
+            'note' => ['nullable', 'string', 'max:280'], // C7
         ]);
 
         $salon = Salon::visible()->where('slug', $data['salon'])->firstOrFail();
         $srv = $salon->services()->where('is_active', true)->findOrFail($data['service_id']);
 
-        $booking = $service->create($request->user(), $salon, $srv, CarbonImmutable::parse($data['starts_at'])->utc());
+        $note = isset($data['note']) ? (trim($data['note']) ?: null) : null;
+        $booking = $service->create($request->user(), $salon, $srv, CarbonImmutable::parse($data['starts_at'])->utc(), $note);
 
         return (new BookingResource($booking->load(self::WITH)))->response()->setStatusCode($booking->wasRecentlyCreated ? 201 : 200);
     }

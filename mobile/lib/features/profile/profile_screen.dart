@@ -64,6 +64,31 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+            if (user != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, 0),
+                child: Container(
+                  decoration: BoxDecoration(color: c.surface, borderRadius: AppRadius.content),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: Icon(IconsaxPlusLinear.edit_2, color: c.ink),
+                        title: Text('Modifier mon profil', style: t.titleSmall),
+                        subtitle: Text('Nom, téléphone, e-mail', style: t.bodySmall),
+                        trailing: Icon(IconsaxPlusLinear.arrow_right_3, size: 18, color: c.inkMuted),
+                        onTap: () => context.push('/profile/edit'),
+                      ),
+                      if (!user.isSalon)
+                        ListTile(
+                          leading: Icon(IconsaxPlusLinear.heart, color: c.ink),
+                          title: Text('Mes favoris', style: t.titleSmall),
+                          trailing: Icon(IconsaxPlusLinear.arrow_right_3, size: 18, color: c.inkMuted),
+                          onTap: () => context.push('/favorites'),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             if (user != null && user.isSalon)
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, 0),

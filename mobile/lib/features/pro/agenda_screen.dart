@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../bookings/booking_widgets.dart';
 import '../notifications/notifications.dart';
+import '../messages/messages_screens.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
 
@@ -175,6 +176,18 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             GlowSheetTitle(b.clientName, subtitle: '${b.serviceName} · ${formatTime(b.startsAt)} · ${b.statusLabel}'),
+            if (b.note != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.sm),
+                child: Text('Note : « ${b.note} »', style: Theme.of(ctx).textTheme.bodyMedium),
+              ),
+            // Cliente avec un compte : on peut lui écrire dans GlowUp.
+            if (!b.addedBySalon)
+              GlowSheetOption(
+                icon: IconsaxPlusLinear.message,
+                label: 'Écrire à la cliente',
+                onTap: () => Navigator.pop(ctx, 'message'),
+              ),
             if (b.clientPhone != null)
               GlowSheetOption(
                 icon: IconsaxPlusLinear.call,
@@ -217,6 +230,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 
     if (action == 'call') {
       await launchUrl(Uri(scheme: 'tel', path: b.clientPhone));
+      return;
+    }
+    if (action == 'message') {
+      await openBookingChatAsSalon(context, ref, b.reference);
       return;
     }
     String? reason;
@@ -364,6 +381,23 @@ class _ProBookingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(booking.serviceName, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall),
+                    if (booking.note != null) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Row(
+                        children: [
+                          Icon(IconsaxPlusLinear.note_2, size: 14, color: c.inkMuted),
+                          const SizedBox(width: AppSpacing.xxs),
+                          Expanded(
+                            child: Text(
+                              booking.note!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
@@ -403,6 +437,7 @@ class _WalkInSheet extends ConsumerStatefulWidget {
 class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  final _note = TextEditingController();
   late ProService _service = widget.services.first;
   Slot? _slot;
   bool _busy = false;
@@ -418,6 +453,7 @@ class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
+    _note.dispose();
     super.dispose();
   }
 
@@ -434,6 +470,7 @@ class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
             startsAt: _slot!.startsAt,
             clientName: _name.text.trim(),
             clientPhone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
+            note: _note.text.trim().isEmpty ? null : _note.text.trim(),
           );
       if (mounted) Navigator.of(context).pop(true);
     } on ApiException catch (e) {
@@ -473,6 +510,7 @@ class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
             icon: IconsaxPlusLinear.call,
             error: _errors['client_phone'],
           ),
+          ProField(label: 'Note (facultatif)', controller: _note, hint: 'Ex. : vient avec sa fille'),
           const GlowFieldLabel('Prestation'),
           Wrap(
             spacing: AppSpacing.xs,

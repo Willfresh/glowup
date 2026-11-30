@@ -77,6 +77,7 @@ class ProRepository {
     required DateTime startsAt,
     required String clientName,
     String? clientPhone,
+    String? note,
   }) => _call(
     () async => ProBooking.fromJson(
       _data(
@@ -87,6 +88,7 @@ class ProRepository {
             'starts_at': startsAt.toUtc().toIso8601String(),
             'client_name': clientName,
             'client_phone': ?clientPhone,
+            'note': ?note,
           },
         ),
       ),

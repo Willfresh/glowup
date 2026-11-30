@@ -300,6 +300,7 @@ class Booking {
     required this.serviceName,
     required this.durationMin,
     this.serviceId,
+    this.note,
     this.payment,
   });
 
@@ -325,6 +326,9 @@ class Booking {
   final String serviceName;
   final int durationMin;
   final int? serviceId;
+
+  /// Note laissée au salon à la réservation.
+  final String? note;
   final PaymentInfo? payment;
 
   /// « Reprendre ce rendez-vous » : même salon, même prestation, nouveau créneau.
@@ -366,6 +370,7 @@ class Booking {
       salonPhone: salon['phone'] as String?,
       salonAddress: salon['address'] as String?,
       serviceId: service['id'] == null ? null : _int(service['id']),
+      note: j['note'] as String?,
       serviceName: '${service['name'] ?? ''}',
       durationMin: _int(service['duration_min']),
       payment: j['payment'] == null ? null : PaymentInfo.fromJson((j['payment'] as Map).cast<String, dynamic>()),

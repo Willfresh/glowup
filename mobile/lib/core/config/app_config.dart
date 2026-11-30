@@ -40,6 +40,10 @@ const Duration kGpsTimeout = Duration(seconds: 15);
 const Duration kApiConnectTimeout = Duration(seconds: 8);
 const Duration kApiReceiveTimeout = Duration(seconds: 15);
 
+/// Messagerie sans temps réel (CONCEPTION §16) : conversation ouverte, et pastille des non lus.
+const Duration kChatPollInterval = Duration(seconds: 5);
+const Duration kUnreadPollInterval = Duration(seconds: 30);
+
 /// Vérification du statut d'un paiement mobile en attente, et tic du compte à rebours.
 const Duration kPaymentPollInterval = Duration(seconds: 3);
 const Duration kSecondTick = Duration(seconds: 1);

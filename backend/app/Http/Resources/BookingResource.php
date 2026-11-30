@@ -2,12 +2,13 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Booking;
 use App\Services\ReviewService;
 use App\Support\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\Booking */
+/** @mixin Booking */
 class BookingResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -21,6 +22,7 @@ class BookingResource extends JsonResource
             'payment_status' => $this->payment_status,
             'price' => $this->price,
             'starts_at' => $this->starts_at->toIso8601ZuluString(),
+            'note' => $this->note,
             'ends_at' => $this->ends_at->toIso8601ZuluString(),
             'expires_at' => $this->expires_at?->toIso8601ZuluString(),
             'cancelled_at' => $this->cancelled_at?->toIso8601ZuluString(),

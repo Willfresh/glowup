@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme_mode.dart';
+import 'features/auth/auth_controller.dart';
 import 'router.dart';
 
 Future<void> main() async {
@@ -18,6 +19,14 @@ class GlowUpApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // U2 : session terminée (déconnexion, jeton révoqué ou expiré) → accueil.
+    ref.listen(authProvider, (prev, next) {
+      if (!sessionEnded(prev?.valueOrNull, next.valueOrNull)) return;
+      final here = appRouter.routerDelegate.currentConfiguration.uri.path;
+      if (here.startsWith('/pro') || here.startsWith('/booking') || here.startsWith('/messages')) {
+        appRouter.go('/home');
+      }
+    });
     return MaterialApp.router(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,

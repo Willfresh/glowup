@@ -20,6 +20,13 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
 
 const year = new Date().getFullYear()
 
+/** Messages non lus (pastille), relus à chaque changement de page et toutes les 60 s. */
+const { count: unread, load: loadUnread } = useUnread()
+let unreadTimer: ReturnType<typeof setInterval> | undefined
+onMounted(() => { loadUnread(); unreadTimer = setInterval(loadUnread, 60_000) })
+onBeforeUnmount(() => clearInterval(unreadTimer))
+watch([() => route.fullPath, user], loadUnread)
+
 /** Pied de page : les villes qui ont des salons (référentiel en base, CONCEPTION §13). */
 const { data: cities } = await useCities()
 const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.salons_count > 0).slice(0, 8))
@@ -39,6 +46,7 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
           <NuxtLink to="/pros">Vous avez un salon ?</NuxtLink>
           <!-- La session n'est connue que dans le navigateur : pas d'écart au rendu serveur. -->
           <ClientOnly>
+            <NuxtLink v-if="user" to="/messages">Messages<span v-if="unread" class="nav__badge num">{{ unread }}</span></NuxtLink>
             <NuxtLink v-if="user" to="/mon-compte">Mes rendez-vous</NuxtLink>
             <NuxtLink v-else to="/connexion">Se connecter</NuxtLink>
             <template #fallback><NuxtLink to="/connexion">Se connecter</NuxtLink></template>
@@ -93,6 +101,8 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
   transform: scaleX(0); transform-origin: left; transition: transform var(--motion-base) var(--ease-out); }
 .nav a:hover::after, .nav a.router-link-active::after { transform: scaleX(1); }
 .header__cta { min-height: 40px; }
+.nav__badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: var(--radius-pill);
+  background: var(--color-ink); color: var(--color-on-ink); font-size: var(--step--2); vertical-align: middle; }
 .burger { display: none; width: 44px; height: 44px; border: 0; background: var(--color-surface); border-radius: var(--radius-pill); cursor: pointer; flex-direction: column; justify-content: center; align-items: center; gap: 6px; }
 .burger span { display: block; width: 18px; height: 2px; background: var(--color-ink); border-radius: var(--radius-pill); }
 

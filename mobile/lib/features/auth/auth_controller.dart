@@ -95,6 +95,32 @@ class AuthController extends AsyncNotifier<AppUser?> {
     'device_name': 'mobile',
   });
 
+  /// Modifie nom, téléphone, e-mail. Changer un identifiant demande le mot de
+  /// passe actuel (P1) ; l'API refuse de retirer les deux (P2).
+  Future<void> updateProfile({
+    required String name,
+    String? phone,
+    String? email,
+    String? currentPassword,
+  }) async {
+    try {
+      final res = await ref.read(dioProvider).patch(
+        '/me',
+        data: {
+          'name': name.trim(),
+          'phone': (phone ?? '').trim().isEmpty ? null : phone!.trim(),
+          'email': (email ?? '').trim().isEmpty ? null : email!.trim(),
+          if (currentPassword != null && currentPassword.isNotEmpty) 'current_password': currentPassword,
+        },
+      );
+      final user = AppUser.fromJson((res.data['data'] as Map).cast<String, dynamic>());
+      await ref.read(userCacheProvider).write(user);
+      state = AsyncData(user);
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
   Future<void> logout() async {
     try {
       await ref.read(dioProvider).post('/auth/logout');
@@ -130,6 +156,10 @@ String afterLogin(String? from, AppUser? user) {
   if (user != null && user.isSalon && (from == null || !from.startsWith('/pro/'))) return '/pro/agenda';
   return from ?? homeFor(user);
 }
+
+/// La session vient de se terminer (déconnexion, ou jeton refusé par le serveur, U2) :
+/// l'appli doit quitter les écrans réservés aux comptes.
+bool sessionEnded(AppUser? before, AppUser? after) => before != null && after == null;
 
 /// Lien vers la connexion qui ramène à [from] (encodé : `?` et `&` survivent).
 String loginPath(String from) => '/login?from=${Uri.encodeComponent(from)}';

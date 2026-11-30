@@ -64,10 +64,12 @@ async function cancel(reason: string) {
           <p v-if="booking.salon.address" class="muted">{{ booking.salon.address }}</p>
           <p v-if="booking.salon.phone"><a :href="`tel:${booking.salon.phone}`" class="link">{{ booking.salon.phone }}</a></p>
           <p class="price num">{{ formatMoney(booking.price) }}</p>
+          <p v-if="booking.note" class="muted">Votre note au salon : « {{ booking.note }} »</p>
           <p v-if="booking.payment_status === 'refund_due'" class="warn">Remboursement en cours par GlowUp.</p>
         </div>
       </section>
 
+      <ContactSalon :slug="booking.salon.slug" :name="booking.salon.name" :phone="booking.salon.phone" :booking="booking.reference" />
       <div class="actions">
         <NuxtLink v-if="booking.status === 'pending_payment'" :to="`/rdv/${booking.reference}/paiement`" class="btn">Payer</NuxtLink>
         <NuxtLink to="/mon-compte" class="btn btn--secondary">Mes rendez-vous</NuxtLink>

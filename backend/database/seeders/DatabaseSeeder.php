@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Booking;
 use App\Models\Category;
 use App\Models\City;
+use App\Models\Conversation;
 use App\Models\Review;
 use App\Models\Salon;
 use App\Models\User;
@@ -170,8 +171,10 @@ class DatabaseSeeder extends Seeder
         };
         $isToday = $openDay(0)->isSameDay($today);
         foreach ($demo as $k => [$day, $time, $ci, $si, $status]) {
-            // Les heures « relatives à maintenant » n'ont de sens qu'aujourd'hui.
-            if ($day === 0 && ! $isToday) {
+            // Les heures « relatives à maintenant » n'ont de sens qu'aujourd'hui, en pleine journée
+            // (un seed lancé la nuit placerait des RDV à 04:00 ou 23:00, hors horaires).
+            $hour = (int) now($tz)->format('H');
+            if ($day === 0 && (! $isToday || $hour < 11 || $hour > 15)) {
                 $time = $k === 0 ? '10:00' : '15:00';
             }
             $starts = $openDay($day)->setTimeFromTimeString($time)->utc();
@@ -247,6 +250,16 @@ class DatabaseSeeder extends Seeder
             'status' => 'cancelled', 'payment_status' => 'refund_due', 'cancelled_at' => now(), 'cancelled_by' => 'salon',
             'cancel_reason' => 'Coiffeuse absente ce jour-là',
         ]);
+
+        // Messagerie de démo (§16) : une question de la cliente, la réponse du salon (lue).
+        $conv = Conversation::create(['user_id' => $client->id, 'salon_id' => $akossiwa->id]);
+        $q = $conv->messages()->create(['sender_id' => $client->id, 'side' => 'client', 'created_at' => now()->subHours(3),
+            'body' => 'Bonjour ! Vous faites les box braids jusqu\'à la taille ? Il faut apporter les mèches ?']);
+        $a = $conv->messages()->create(['sender_id' => $owner->id, 'side' => 'salon', 'created_at' => now()->subHours(2),
+            'body' => 'Bonjour Ama ! Oui, comptez environ 4 h. Les mèches sont comprises dans le prix.']);
+        $conv->forceFill(['last_message_at' => $a->created_at, 'client_read_id' => $q->id, 'salon_read_id' => $a->id])->save();
+        // Une note laissée à la réservation, visible dans l'agenda du salon.
+        Booking::where('reference', 'GUDEMO01')->update(['note' => 'Première fois chez vous, je viens avec ma sœur.']);
 
         // Vignettes légères des photos de démo (U3).
         Artisan::call('media:thumbs');

@@ -51,6 +51,8 @@ async function signOut() {
       <button class="btn btn--secondary btn--small" @click="signOut"><AppIcon name="logout" /> Se déconnecter</button>
     </header>
 
+    <ProfileForm />
+
     <div class="tabs" role="tablist">
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'upcoming' }" :aria-selected="tab === 'upcoming'" @click="tab = 'upcoming'">À venir</button>
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'past' }" :aria-selected="tab === 'past'" @click="tab = 'past'">Passés</button>

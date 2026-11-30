@@ -13,6 +13,7 @@ import '../auth/auth_controller.dart';
 import '../bookings/booking_repository.dart';
 import '../reviews/review_widgets.dart';
 import '../map/salon_map.dart';
+import '../messages/messages_screens.dart';
 import 'salon_repository.dart';
 import 'salon_widgets.dart';
 
@@ -194,6 +195,8 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                         const SizedBox(height: AppSpacing.md),
                         Text(salon.description!, style: t.bodyMedium?.copyWith(color: c.inkMuted)),
                       ],
+                      const SizedBox(height: AppSpacing.md),
+                      ContactSalonRow(slug: widget.slug, salonName: s.name, phone: salon.phone),
                       _NextSlotsCard(
                         slug: widget.slug,
                         serviceId: _serviceId,
@@ -511,6 +514,14 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
   bool _isOpen(DateTime d) => widget.openWeekdays.isEmpty || widget.openWeekdays.contains(d.weekday);
   late DateTime _date = widget.initialDate ?? _dates.firstWhere(_isOpen, orElse: () => _dates.first);
   late Slot? _slot = widget.initialSlot;
+  final _note = TextEditingController();
+  bool _noteOpen = false;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
   bool _busy = false;
 
   /// Bloque le créneau côté serveur (15 min) puis ouvre le paiement.
@@ -519,7 +530,7 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
     try {
       final booking = await ref
           .read(bookingRepositoryProvider)
-          .create(salonSlug: widget.slug, serviceId: widget.service.id, startsAt: _slot!.startsAt);
+          .create(salonSlug: widget.slug, serviceId: widget.service.id, startsAt: _slot!.startsAt, note: _note.text);
       if (!mounted) return;
       ref.invalidate(myBookingsProvider);
       final router = GoRouter.of(context);
@@ -643,8 +654,33 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
               ),
             ),
           ),
+          // Note pour le salon (C7) : repliée par défaut, la feuille reste courte.
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, 0),
+            child: _noteOpen
+                ? TextField(
+                    controller: _note,
+                    autofocus: true,
+                    minLines: 1,
+                    maxLines: 3,
+                    maxLength: 280,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'Note pour le salon (facultatif)',
+                      hintText: "Ex. : tresses jusqu'à la taille, j'apporte les mèches",
+                    ),
+                  )
+                : Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => setState(() => _noteOpen = true),
+                      icon: const Icon(IconsaxPlusLinear.note_2, size: 18),
+                      label: const Text('Ajouter une note pour le salon'),
+                    ),
+                  ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, 0),
             child: PillButton(
               label: _busy
                   ? 'Réservation…'

@@ -224,6 +224,7 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
                           icon: IconsaxPlusLinear.user,
                           label: user?.name ?? 'Mon compte',
                           value: user?.phone ?? user?.email,
+                          onTap: () => context.push('/profile/edit'),
                         ),
                         _LinkRow(
                           icon: IconsaxPlusLinear.moon,

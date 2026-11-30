@@ -380,3 +380,30 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | N7 | SMS coupé ou facturé double (accents → Unicode) | Texte sans accents, 160 caractères au plus |
 | N8 | Trop de SMS de rappel | Un seul rappel par SMS (la veille) |
 
+
+## 16. Module « Messagerie, note de réservation, profil » (29/11)
+
+### Besoins
+- **Messagerie** : la cliente écrit à un salon (question avant de réserver, précision sur un rendez-vous) ; le salon répond depuis son espace. Une conversation par couple cliente–salon, messages texte, non lus signalés (pastille), notification à chaque nouveau message. En plus : bouton « Écrire sur WhatsApp » (numéro du salon, référence du RDV préremplie).
+- **Note de réservation** : à la réservation, la cliente peut laisser une note au salon (« tresses jusqu'à la taille, j'apporte les mèches ») ; elle s'affiche dans l'agenda du salon. Le salon peut aussi noter un RDV qu'il saisit.
+- **Profil** : la cliente (et la gérante) modifie son nom, son téléphone et son e-mail.
+
+### Choix techniques
+- Tables `conversations` (cliente, salon, dernier message, lu jusqu'à… pour chaque côté ; unique par couple) et `messages` (auteur, côté `client`/`salon`, texte ≤ 1 000, RDV lié facultatif).
+- Pas de temps réel (pas de serveur dédié au MVP) : l'écran de conversation interroge l'API toutes les 5 s quand il est ouvert ; la liste et la pastille se rafraîchissent à l'ouverture. Les notifications (base + push) préviennent hors de l'écran.
+- Côté cliente : `/conversations…` ; côté salon : `/pro/conversations…` (même modèle, droits différents).
+- Appli : onglet « Messages » à la place de « Favoris » (les favoris passent dans le Profil), onglet « Messages » dans l'espace salon ; pastilles de non-lus. Site : `/messages`, `/messages/[id]`, lien « Messages » dans l'en-tête.
+- Une session refusée par le serveur (jeton révoqué) ramène l'appli à l'accueil ; sur le site, une réponse tardive d'une ancienne session n'efface plus la nouvelle.
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| C1 | Lire ou écrire dans la conversation d'un autre | Seuls la cliente et la propriétaire du salon y accèdent (404 sinon) |
+| C2 | Démarchage par un salon | Un salon ne fait que répondre : il ne peut écrire qu'à une cliente qui lui a écrit ou qui a réservé chez lui |
+| C3 | Spam, messages géants | 1 000 caractères, 30 messages / minute, texte vide refusé |
+| C4 | Salon non validé ou suspendu, compte suspendu | Pas de nouvelle conversation vers un salon non visible ; compte suspendu → 403 |
+| C5 | Données personnelles exposées | Avant toute réservation, le salon voit « Ama M. », jamais le téléphone ; le push ne montre pas le texte du message (N3) |
+| C6 | Contenu injecté (HTML) | Texte brut, échappé à l'affichage (Vue / Text) |
+| C7 | Note de réservation abusive | 280 caractères, texte brut, visible du seul salon concerné |
+| P1 | Prise de contrôle du compte (changer téléphone ou e-mail) | Mot de passe actuel exigé pour changer téléphone ou e-mail |
+| P2 | Compte sans identifiant de connexion | Téléphone ou e-mail : au moins un ; uniques |

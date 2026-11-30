@@ -73,6 +73,7 @@ class AgendaController extends ProController
         $data = $request->validate([
             'service_id' => ['required', 'integer'],
             'starts_at' => ['required', 'date'],
+            'note' => ['nullable', 'string', 'max:280'], // C7
             'client_name' => ['required', 'string', 'min:2', 'max:80'],
             'client_phone' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/'],
         ], [
@@ -83,6 +84,7 @@ class AgendaController extends ProController
 
         $booking = $service->createBySalon(
             $salon, $srv, CarbonImmutable::parse($data['starts_at'])->utc(), trim($data['client_name']), $data['client_phone'] ?? null,
+            isset($data['note']) ? (trim($data['note']) ?: null) : null,
         );
 
         return (new ProBookingResource($booking->load('service')))->response()->setStatusCode(201);

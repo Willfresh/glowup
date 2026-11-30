@@ -31,7 +31,7 @@ class BookingService
 {
     public function __construct(private SlotService $slots) {}
 
-    public function create(User $user, Salon $salon, Service $service, CarbonImmutable $startsAt): Booking
+    public function create(User $user, Salon $salon, Service $service, CarbonImmutable $startsAt, ?string $note = null): Booking
     {
         abort_if($salon->user_id === $user->id, 403, 'Vous ne pouvez pas réserver dans votre propre salon.');
 
@@ -62,7 +62,7 @@ class BookingService
         abort_if($pending >= config('glowup.max_pending_per_user'), 429,
             'Vous avez déjà des réservations en attente de paiement. Réglez-les ou annulez-les d\'abord.');
 
-        return DB::transaction(function () use ($user, $salon, $service, $startsAt) {
+        return DB::transaction(function () use ($user, $salon, $service, $startsAt, $note) {
             Salon::whereKey($salon->id)->lockForUpdate()->first();
 
             $local = $startsAt->setTimezone(config('glowup.timezone'));
@@ -83,6 +83,7 @@ class BookingService
                 'price' => $service->price,
                 'status' => 'pending_payment',
                 'payment_status' => 'unpaid',
+                'note' => $note,
                 'expires_at' => now()->addMinutes((int) config('glowup.payment_hold')),
             ]);
         });
@@ -93,9 +94,9 @@ class BookingService
      * créneaux et même capacité que l'appli (S10), sans le délai de réservation
      * en ligne ; confirmé d'office, réglé au salon, sans compte client.
      */
-    public function createBySalon(Salon $salon, Service $service, CarbonImmutable $startsAt, string $name, ?string $phone): Booking
+    public function createBySalon(Salon $salon, Service $service, CarbonImmutable $startsAt, string $name, ?string $phone, ?string $note = null): Booking
     {
-        $booking = DB::transaction(function () use ($salon, $service, $startsAt, $name, $phone) {
+        $booking = DB::transaction(function () use ($salon, $service, $startsAt, $name, $phone, $note) {
             Salon::whereKey($salon->id)->lockForUpdate()->first();
 
             $local = $startsAt->setTimezone(config('glowup.timezone'));
@@ -120,6 +121,7 @@ class BookingService
                 'price' => $service->price,
                 'status' => 'confirmed',
                 'payment_status' => 'on_site',
+                'note' => $note,
             ]);
         });
         // Client sans compte : confirmation par SMS s'il a laissé un numéro.

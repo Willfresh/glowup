@@ -15,6 +15,8 @@ import 'features/design_preview/palette_preview_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/notifications/notifications.dart';
 import 'features/location/area_chooser.dart';
+import 'features/messages/messages.dart';
+import 'features/messages/messages_screens.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/pro/agenda_screen.dart';
 import 'features/pro/pro_repository.dart';
@@ -22,6 +24,7 @@ import 'features/pro/reviews_screen.dart';
 import 'features/pro/salon_screens.dart';
 import 'features/pro/services_screen.dart';
 import 'features/pro/stats_screen.dart';
+import 'features/profile/edit_profile_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/salons/salon_detail_screen.dart';
 import 'features/splash/splash_screen.dart';
@@ -64,6 +67,18 @@ final appRouter = GoRouter(
       builder: (_, s) => BookingSuccessScreen(reference: s.pathParameters['ref']!),
     ),
     // Espace salon
+    // Messagerie (CONCEPTION §16) : `extra` = (en-tête connu, RDV dont on parle).
+    GoRoute(
+      path: '/messages/:id',
+      builder: (_, s) => _chat(s, pro: false),
+    ),
+    GoRoute(
+      path: '/pro/messages/:id',
+      builder: (_, s) => _chat(s, pro: true),
+    ),
+    // Favoris : hors de la barre (la place est prise par Messages), ouverts depuis le profil.
+    GoRoute(path: '/favorites', builder: (_, _) => const FavoritesScreen()),
+    GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
     GoRoute(path: '/pro/reviews', builder: (_, _) => const ProReviewsScreen()),
     GoRoute(path: '/pro/setup', builder: (_, _) => const SalonFormScreen()),
     GoRoute(
@@ -79,6 +94,9 @@ final appRouter = GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [GoRoute(path: '/pro/agenda', builder: (_, _) => const AgendaScreen())],
+        ),
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/pro/messages', builder: (_, _) => const ConversationsScreen(pro: true))],
         ),
         StatefulShellBranch(
           routes: [GoRoute(path: '/pro/services', builder: (_, _) => const ServicesScreen())],
@@ -104,7 +122,7 @@ final appRouter = GoRouter(
           routes: [GoRoute(path: '/bookings', builder: (_, _) => const BookingsScreen())],
         ),
         StatefulShellBranch(
-          routes: [GoRoute(path: '/favorites', builder: (_, _) => const FavoritesScreen())],
+          routes: [GoRoute(path: '/messages', builder: (_, _) => const ConversationsScreen())],
         ),
         StatefulShellBranch(
           routes: [GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen())],
@@ -114,13 +132,19 @@ final appRouter = GoRouter(
   ],
 );
 
-class _Shell extends StatelessWidget {
+ChatScreen _chat(GoRouterState s, {required bool pro}) {
+  final extra = s.extra is (Conversation?, String?) ? s.extra! as (Conversation?, String?) : (null, null);
+  return ChatScreen(id: int.tryParse(s.pathParameters['id']!) ?? 0, pro: pro, initial: extra.$1, booking: extra.$2);
+}
+
+class _Shell extends ConsumerWidget {
   const _Shell({required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(unreadMessagesProvider(false)).valueOrNull ?? 0;
     return Scaffold(
       extendBody: true,
       body: shell,
@@ -129,10 +153,11 @@ class _Shell extends StatelessWidget {
           IconsaxPlusLinear.home_2,
           IconsaxPlusLinear.search_normal,
           IconsaxPlusLinear.calendar_2,
-          IconsaxPlusLinear.heart,
+          IconsaxPlusLinear.message,
           IconsaxPlusLinear.user,
         ],
-        labels: const ['Accueil', 'Explorer', 'Rendez-vous', 'Favoris', 'Profil'],
+        labels: const ['Accueil', 'Explorer', 'Rendez-vous', 'Messages', 'Profil'],
+        badges: [0, 0, 0, unread, 0],
         index: shell.currentIndex,
         onChanged: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
       ),
@@ -141,24 +166,27 @@ class _Shell extends StatelessWidget {
 }
 
 /// Navigation de l'espace salon.
-class _ProShell extends StatelessWidget {
+class _ProShell extends ConsumerWidget {
   const _ProShell({required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(unreadMessagesProvider(true)).valueOrNull ?? 0;
     return Scaffold(
       extendBody: true,
       body: shell,
       bottomNavigationBar: FloatingNavBar(
         icons: const [
           IconsaxPlusLinear.calendar_2,
+          IconsaxPlusLinear.message,
           IconsaxPlusLinear.scissor,
           IconsaxPlusLinear.chart_2,
           IconsaxPlusLinear.shop,
         ],
-        labels: const ['Agenda', 'Prestations', 'Revenus', 'Mon salon'],
+        labels: const ['Agenda', 'Messages', 'Prestations', 'Revenus', 'Mon salon'],
+        badges: [0, unread, 0, 0, 0],
         index: shell.currentIndex,
         onChanged: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
       ),

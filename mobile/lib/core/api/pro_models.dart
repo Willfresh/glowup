@@ -190,6 +190,7 @@ class ProBooking {
     this.cancelReason,
     this.cancelledBy,
     this.source = 'app',
+    this.note,
   });
 
   final String reference;
@@ -199,6 +200,9 @@ class ProBooking {
   /// `app` (réservé et payé en ligne) ou `salon` (appel, client de passage).
   final String source;
   bool get addedBySalon => source == 'salon';
+
+  /// Note laissée à la réservation (C7).
+  final String? note;
 
   String get paymentLabel => switch (paymentStatus) {
     'on_site' => 'À régler au salon',
@@ -250,6 +254,7 @@ class ProBooking {
       cancelReason: _str(j['cancel_reason']),
       cancelledBy: _str(j['cancelled_by']),
       source: '${j['source'] ?? 'app'}',
+      note: _str(j['note']),
     );
   }
 }

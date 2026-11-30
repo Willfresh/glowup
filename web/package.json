@@ -9,7 +9,7 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "theme": "node --experimental-strip-types tool/generate-theme.ts",
-    "test": "node --experimental-strip-types --test test/palette.test.ts test/area.test.ts test/map.test.ts test/booking.test.ts",
+    "test": "node --experimental-strip-types --test test/palette.test.ts test/area.test.ts test/map.test.ts test/booking.test.ts test/messages.test.ts",
     "check": "bash tool/check-design-rules.sh"
   },
   "dependencies": {

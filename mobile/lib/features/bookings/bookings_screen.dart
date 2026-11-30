@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
+import '../messages/messages_screens.dart';
 import '../../core/api/models.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
@@ -113,7 +114,7 @@ class FavoritesScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            const GlowScreenHeader(eyebrow: 'Coups de cœur', title: 'Favoris', showBack: false),
+            const GlowScreenHeader(eyebrow: 'Coups de cœur', title: 'Favoris'),
             Expanded(
               child: user == null
                   ? const GuestPrompt(from: '/favorites', icon: IconsaxPlusLinear.heart)
@@ -356,6 +357,12 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     onPressed: () => context.push(b.rebookPath),
                   ),
                 const SizedBox(height: AppSpacing.sm),
+                if (b.note != null) ...[
+                  Text('Votre note au salon : « ${b.note} »', style: t.bodySmall),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                ContactSalonRow(slug: b.salonSlug, salonName: b.salonName, phone: b.salonPhone, booking: b.reference),
+                const SizedBox(height: AppSpacing.xs),
                 TextButton(onPressed: () => context.push('/salon/${b.salonSlug}'), child: const Text('Voir le salon')),
               ],
             );

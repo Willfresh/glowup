@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CityController;
+use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PaymentWebhookController;
@@ -53,6 +54,14 @@ Route::prefix('v1')->group(function () {
         Route::put('salons/{salon:slug}/favorite', [FavoriteController::class, 'store']);
         Route::delete('salons/{salon:slug}/favorite', [FavoriteController::class, 'destroy']);
 
+        // Messagerie, côté cliente (CONCEPTION §16).
+        Route::get('conversations', [ConversationController::class, 'index']);
+        Route::get('conversations/unread-count', [ConversationController::class, 'unreadCount']);
+        Route::post('salons/{salon:slug}/conversation', [ConversationController::class, 'open'])->middleware('throttle:20,1,conv-open');
+        Route::get('conversations/{conversation}/messages', [ConversationController::class, 'messages'])->whereNumber('conversation');
+        Route::post('conversations/{conversation}/messages', [ConversationController::class, 'send'])->whereNumber('conversation')->middleware('throttle:30,1,messages');
+        Route::post('conversations/{conversation}/read', [ConversationController::class, 'read'])->whereNumber('conversation');
+
         Route::get('bookings', [BookingController::class, 'index']);
         Route::post('bookings', [BookingController::class, 'store'])->middleware('throttle:20,1');
         Route::get('bookings/{reference}', [BookingController::class, 'show']);
@@ -62,6 +71,15 @@ Route::prefix('v1')->group(function () {
         // Espace salon (compte pro actif ; tout est limité à SON salon).
         Route::prefix('pro')->middleware(EnsureProAccount::class)->group(function () {
             Route::get('salon', [Pro\SalonController::class, 'show']);
+
+            // Messagerie, côté salon : répondre, ou écrire à une cliente qui a réservé (C2).
+            Route::get('conversations', [Pro\ConversationController::class, 'index']);
+            Route::get('conversations/unread-count', [Pro\ConversationController::class, 'unreadCount']);
+            Route::post('clients/{client}/conversation', [Pro\ConversationController::class, 'openForClient']);
+            Route::post('bookings/{reference}/conversation', [Pro\ConversationController::class, 'openForBooking']);
+            Route::get('conversations/{conversation}/messages', [Pro\ConversationController::class, 'messages'])->whereNumber('conversation');
+            Route::post('conversations/{conversation}/messages', [Pro\ConversationController::class, 'send'])->whereNumber('conversation')->middleware('throttle:30,1,messages');
+            Route::post('conversations/{conversation}/read', [Pro\ConversationController::class, 'read'])->whereNumber('conversation');
             Route::post('salon', [Pro\SalonController::class, 'store']);
             Route::patch('salon', [Pro\SalonController::class, 'update']);
             Route::middleware('throttle:30,1')->group(function () {

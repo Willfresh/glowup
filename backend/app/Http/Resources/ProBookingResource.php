@@ -26,6 +26,7 @@ class ProBookingResource extends JsonResource
             'cancelled_at' => $this->cancelled_at?->toIso8601ZuluString(),
             'cancelled_by' => $this->cancelled_by,
             'cancel_reason' => $this->cancel_reason,
+            'note' => $this->note, // C7 : visible du seul salon concerné
             'source' => $this->source ?? 'app',
             // Compte client, ou nom et téléphone saisis par le salon (S11).
             'client' => [

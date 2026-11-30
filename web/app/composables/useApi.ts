@@ -19,18 +19,21 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   // L'admin et le site public ont chacun leur session.
   const isAdmin = useRoute().path.startsWith('/admin')
   const token = isAdmin ? useAdminToken() : useClientToken()
+  // Jeton utilisé par CETTE requête : une réponse tardive d'une ancienne session
+  // ne doit pas effacer la nouvelle (connexion entre-temps).
+  const sent = token.value
   try {
     return await $fetch<T>(path, {
       baseURL: config.public.apiBase,
       method: (opts.method ?? 'GET') as any,
       body: opts.body as any,
       query: opts.query,
-      headers: { Accept: 'application/json', ...(token.value ? { Authorization: `Bearer ${token.value}` } : {}) },
+      headers: { Accept: 'application/json', ...(sent ? { Authorization: `Bearer ${sent}` } : {}) },
     })
   } catch (e: any) {
     const status: number | undefined = e?.response?.status
     const data = e?.data ?? {}
-    if (status === 401 && token.value) {
+    if (status === 401 && sent && token.value === sent) {
       token.value = null
       if (isAdmin) await navigateTo('/admin/connexion')
     }

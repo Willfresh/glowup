@@ -76,13 +76,34 @@ class AuthController extends Controller
     public function updateMe(Request $request): UserResource
     {
         $user = $request->user();
-        $request->merge(['phone' => $this->normalizePhone($request->input('phone', $user->phone))]);
+        if ($request->has('phone')) {
+            $request->merge(['phone' => $this->normalizePhone($request->input('phone'))]);
+        }
+        if ($request->filled('name')) {
+            $request->merge(['name' => trim((string) $request->input('name'))]);
+        }
 
         $data = $request->validate([
-            'name' => ['sometimes', 'string', 'max:120'],
+            'name' => ['sometimes', 'string', 'min:2', 'max:120'],
             'email' => ['sometimes', 'nullable', 'email', 'max:190', 'unique:users,email,'.$user->id],
-            'phone' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users,phone,'.$user->id],
-        ]);
+            'phone' => ['sometimes', 'nullable', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users,phone,'.$user->id],
+            'current_password' => ['nullable', 'string'],
+        ], ['phone.unique' => 'Ce numéro est déjà utilisé par un autre compte.', 'email.unique' => 'Cette adresse est déjà utilisée par un autre compte.']);
+
+        // P1 : changer un identifiant de connexion demande le mot de passe actuel.
+        $changesLogin = (array_key_exists('phone', $data) && $data['phone'] !== $user->phone)
+            || (array_key_exists('email', $data) && $data['email'] !== $user->email);
+        if ($changesLogin && ! Hash::check((string) ($data['current_password'] ?? ''), $user->password)) {
+            throw ValidationException::withMessages(['current_password' => 'Mot de passe incorrect : il est demandé pour changer de téléphone ou d\'e-mail.']);
+        }
+        // P2 : il reste toujours un moyen de se connecter.
+        $phone = array_key_exists('phone', $data) ? $data['phone'] : $user->phone;
+        $email = array_key_exists('email', $data) ? $data['email'] : $user->email;
+        if (! $phone && ! $email) {
+            throw ValidationException::withMessages(['phone' => 'Gardez au moins un téléphone ou un e-mail pour vous connecter.']);
+        }
+
+        unset($data['current_password']);
         $user->update($data);
 
         return new UserResource($user);

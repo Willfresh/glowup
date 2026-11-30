@@ -3,10 +3,18 @@ import 'package:flutter/material.dart';
 import '../motion/motion.dart';
 import '../theme/app_colors.dart';
 import '../theme/tokens.dart';
+import 'ui.dart';
 
 /// Tab bar flottante : pilule `ink`, cercle `surface` qui glisse entre les icônes.
 class FloatingNavBar extends StatelessWidget {
-  const FloatingNavBar({super.key, required this.icons, required this.index, required this.onChanged, this.labels});
+  const FloatingNavBar({
+    super.key,
+    required this.icons,
+    required this.index,
+    required this.onChanged,
+    this.labels,
+    this.badges,
+  });
 
   final List<IconData> icons;
   final int index;
@@ -14,6 +22,9 @@ class FloatingNavBar extends StatelessWidget {
 
   /// Libellés d'accessibilité (un par icône).
   final List<String>? labels;
+
+  /// Pastilles (ex. messages non lus), une par onglet ; 0 = rien.
+  final List<int>? badges;
 
   static const double height = 64;
   static const double _circle = 48;
@@ -63,13 +74,16 @@ class FloatingNavBar extends StatelessWidget {
                             child: SizedBox(
                               height: height,
                               child: Center(
-                                child: AnimatedSwitcher(
-                                  duration: AppDurations.micro,
-                                  child: Icon(
-                                    icons[i],
-                                    key: ValueKey('$i-${i == index}'),
-                                    size: 22,
-                                    color: i == index ? c.ink : c.onInk,
+                                child: GlowBadge(
+                                  count: badges != null && i < badges!.length ? badges![i] : 0,
+                                  child: AnimatedSwitcher(
+                                    duration: AppDurations.micro,
+                                    child: Icon(
+                                      icons[i],
+                                      key: ValueKey('$i-${i == index}'),
+                                      size: 22,
+                                      color: i == index ? c.ink : c.onInk,
+                                    ),
                                   ),
                                 ),
                               ),

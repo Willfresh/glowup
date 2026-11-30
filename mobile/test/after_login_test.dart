@@ -21,4 +21,12 @@ void main() {
   test('le lien de connexion garde la page et ses paramètres', () {
     expect(loginPath('/salon/maison-akossiwa?service=4'), '/login?from=%2Fsalon%2Fmaison-akossiwa%3Fservice%3D4');
   });
+
+  test("U2 : session terminée côté serveur → retour à l'accueil", () {
+    expect(sessionEnded(salon, null), isTrue);
+    expect(sessionEnded(client, null), isTrue);
+    expect(sessionEnded(null, null), isFalse); // visiteuse depuis le début
+    expect(sessionEnded(null, client), isFalse); // connexion
+    expect(sessionEnded(client, client), isFalse);
+  });
 }
