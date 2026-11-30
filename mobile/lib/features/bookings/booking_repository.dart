@@ -21,22 +21,26 @@ class BookingRepository {
   Booking _booking(dynamic res) => Booking.fromJson((res.data['data'] as Map).cast<String, dynamic>());
 
   /// [note] : message pour le salon (280 caractères, C7), facultatif.
-  Future<Booking> create({required String salonSlug, required int serviceId, required DateTime startsAt, String? note}) =>
-      _call(
-        () async => _booking(
-          await _ref
-              .read(dioProvider)
-              .post(
-                '/bookings',
-                data: {
-                  'salon': salonSlug,
-                  'service_id': serviceId,
-                  'starts_at': startsAt.toUtc().toIso8601String(),
-                  if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
-                },
-              ),
-        ),
-      );
+  Future<Booking> create({
+    required String salonSlug,
+    required int serviceId,
+    required DateTime startsAt,
+    String? note,
+  }) => _call(
+    () async => _booking(
+      await _ref
+          .read(dioProvider)
+          .post(
+            '/bookings',
+            data: {
+              'salon': salonSlug,
+              'service_id': serviceId,
+              'starts_at': startsAt.toUtc().toIso8601String(),
+              if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+            },
+          ),
+    ),
+  );
 
   Future<Booking> get(String reference) =>
       _call(() async => _booking(await _ref.read(dioProvider).get('/bookings/$reference')));

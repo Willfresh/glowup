@@ -567,7 +567,10 @@ class _SalonFormScreenState extends ConsumerState<SalonFormScreen> {
               onSettings: _spotNeedsSettings ? Geolocator.openAppSettings : null,
             ),
             const SizedBox(height: AppSpacing.md),
-            const _FormSection('3 · Contact et accueil', 'Pour vous joindre et savoir combien de clientes vous recevez.'),
+            const _FormSection(
+              '3 · Contact et accueil',
+              'Pour vous joindre et savoir combien de clientes vous recevez.',
+            ),
             ProField(
               label: 'Téléphone du salon',
               controller: _phone,
@@ -868,24 +871,44 @@ class _HoursScreenState extends ConsumerState<HoursScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
                       child: Row(
                         children: [
-                          SizedBox(width: 92, child: Text(weekdayNames[d - 1], style: t.bodyLarge)),
                           Expanded(
-                            child: _week[d] == null
-                                ? Text('Fermé', style: t.bodyMedium?.copyWith(color: c.inkMuted))
-                                : Row(
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                final day = Text(weekdayNames[d - 1], style: t.bodyLarge);
+                                final hours = _week[d] == null
+                                    ? Text('Fermé', style: t.bodyMedium?.copyWith(color: c.inkMuted))
+                                    : Wrap(
+                                        crossAxisAlignment: WrapCrossAlignment.center,
+                                        spacing: AppSpacing.xxs,
+                                        children: [
+                                          _TimeButton(label: _week[d]!.opensAt, onTap: () => _pickTime(d, true)),
+                                          Text('–', style: t.bodyMedium),
+                                          _TimeButton(
+                                            label: _week[d]!.closesAt,
+                                            error: !_week[d]!.isValid,
+                                            onTap: () => _pickTime(d, false),
+                                          ),
+                                        ],
+                                      );
+                                // Petit écran ou texte agrandi : le jour au-dessus des horaires.
+                                if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 250) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _TimeButton(label: _week[d]!.opensAt, onTap: () => _pickTime(d, true)),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-                                        child: Text('–', style: t.bodyMedium),
-                                      ),
-                                      _TimeButton(
-                                        label: _week[d]!.closesAt,
-                                        error: !_week[d]!.isValid,
-                                        onTap: () => _pickTime(d, false),
-                                      ),
+                                      day,
+                                      const SizedBox(height: AppSpacing.xxs),
+                                      hours,
                                     ],
-                                  ),
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    SizedBox(width: 92, child: day),
+                                    Expanded(child: hours),
+                                  ],
+                                );
+                              },
+                            ),
                           ),
                           Switch(
                             value: _week[d] != null,

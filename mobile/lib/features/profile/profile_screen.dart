@@ -130,7 +130,10 @@ class ProfileScreen extends ConsumerWidget {
                   value: ref.watch(dataSaverProvider),
                   onChanged: (v) => ref.read(dataSaverProvider.notifier).set(v),
                   title: Text('Économiseur de données', style: t.titleSmall),
-                  subtitle: Text('Photos allégées et plans chargés seulement si vous les demandez.', style: t.bodySmall),
+                  subtitle: Text(
+                    'Photos allégées et plans chargés seulement si vous les demandez.',
+                    style: t.bodySmall,
+                  ),
                   shape: RoundedRectangleBorder(borderRadius: AppRadius.content),
                 ),
               ),
@@ -139,7 +142,10 @@ class ProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xl, AppSpacing.screen, AppSpacing.xs),
               child: Text('Informations'.toUpperCase(), style: t.labelSmall),
             ),
-            const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.screen), child: LegalLinks()),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+              child: LegalLinks(),
+            ),
             if (user != null) ...[
               const SizedBox(height: AppSpacing.xl),
               Padding(

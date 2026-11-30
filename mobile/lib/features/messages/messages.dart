@@ -181,7 +181,10 @@ final unreadMessagesProvider = StreamProvider.autoDispose.family<int, bool>((ref
     return;
   }
   final repo = ref.watch(messagesRepositoryProvider(pro));
-  while (true) {
+  // Arrêt net à la fermeture : sinon l'erreur du ref détruit, avalée plus bas, relançait la boucle sans fin.
+  var alive = true;
+  ref.onDispose(() => alive = false);
+  while (alive) {
     try {
       yield await repo.unreadCount();
     } catch (_) {

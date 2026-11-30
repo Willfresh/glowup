@@ -130,7 +130,9 @@ final proAgendaProvider = FutureProvider.family<List<ProBooking>, String>((ref, 
 /// Créneaux libres vus par le salon (sans délai de réservation en ligne).
 final proSlotsProvider = FutureProvider.autoDispose.family<List<Slot>, ({int serviceId, String day})>((ref, key) async {
   try {
-    final res = await ref.read(dioProvider).get('/pro/slots', queryParameters: {'service_id': key.serviceId, 'date': key.day});
+    final res = await ref
+        .read(dioProvider)
+        .get('/pro/slots', queryParameters: {'service_id': key.serviceId, 'date': key.day});
     return [for (final s in res.data['data']['slots'] as List) Slot.fromJson((s as Map).cast<String, dynamic>())];
   } catch (e) {
     throw ApiException.from(e);

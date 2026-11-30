@@ -27,8 +27,8 @@ defineProps<{ title: string; updated: string }>()
 .legal__head { display: grid; gap: var(--space-2); }
 .legal__head h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 0; }
 .legal__head p { margin: 0; }
-.legal__nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); font-size: var(--step--1); }
-.legal__nav a { color: var(--color-primary); text-decoration: none; }
+.legal__nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-top: var(--space-2); font-size: var(--step--1); }
+.legal__nav a { color: var(--color-primary); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .legal__nav a.router-link-exact-active { color: var(--color-ink); font-weight: 600; }
 .legal__body { line-height: 1.7; overflow-wrap: anywhere; }
 .legal__body :deep(h2) { font-size: var(--step-2); margin: var(--space-8) 0 var(--space-3); }

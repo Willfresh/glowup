@@ -70,14 +70,8 @@ final appRouter = GoRouter(
     ),
     // Espace salon
     // Messagerie (CONCEPTION §16) : `extra` = (en-tête connu, RDV dont on parle).
-    GoRoute(
-      path: '/messages/:id',
-      builder: (_, s) => _chat(s, pro: false),
-    ),
-    GoRoute(
-      path: '/pro/messages/:id',
-      builder: (_, s) => _chat(s, pro: true),
-    ),
+    GoRoute(path: '/messages/:id', builder: (_, s) => _chat(s, pro: false)),
+    GoRoute(path: '/pro/messages/:id', builder: (_, s) => _chat(s, pro: true)),
     // Favoris : hors de la barre (la place est prise par Messages), ouverts depuis le profil.
     GoRoute(path: '/favorites', builder: (_, _) => const FavoritesScreen()),
     GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),

@@ -123,12 +123,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: AppSpacing.md),
             PillButton(label: _busy ? 'Connexion…' : 'Se connecter', onPressed: _busy ? null : _submit),
             const SizedBox(height: AppSpacing.xl),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text('Pas encore de compte ?', style: t.bodyMedium?.copyWith(color: c.inkMuted)),
                 TextButton(
-                  onPressed: () => context.push('/register${widget.from == null ? '' : '?from=${Uri.encodeComponent(widget.from!)}'}'),
+                  onPressed: () => context.push(
+                    '/register${widget.from == null ? '' : '?from=${Uri.encodeComponent(widget.from!)}'}',
+                  ),
                   child: const Text('Créer un compte'),
                 ),
               ],

@@ -155,12 +155,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 Text('En créant un compte, vous acceptez les ', style: t.bodySmall),
                 GestureDetector(
                   onTap: () => openLegal('/cgu'),
-                  child: Text("conditions d'utilisation", style: t.bodySmall?.copyWith(decoration: TextDecoration.underline)),
+                  child: Text(
+                    "conditions d'utilisation",
+                    style: t.bodySmall?.copyWith(decoration: TextDecoration.underline),
+                  ),
                 ),
                 Text(' et la ', style: t.bodySmall),
                 GestureDetector(
                   onTap: () => openLegal('/confidentialite'),
-                  child: Text('politique de confidentialité', style: t.bodySmall?.copyWith(decoration: TextDecoration.underline)),
+                  child: Text(
+                    'politique de confidentialité',
+                    style: t.bodySmall?.copyWith(decoration: TextDecoration.underline),
+                  ),
                 ),
                 Text('.', style: t.bodySmall),
               ],

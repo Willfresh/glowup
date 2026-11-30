@@ -66,7 +66,8 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             if (s == null) return const NoSalonYet();
             final day = apiDay(_day);
             // Jour fermé (horaires ou fermeture exceptionnelle) : rien à ajouter.
-            final off = s.closures.any((cl) => apiDay(cl.date) == day) || !s.hours.any((h) => h.weekday == _day.weekday);
+            final off =
+                s.closures.any((cl) => apiDay(cl.date) == day) || !s.hours.any((h) => h.weekday == _day.weekday);
             final bookings = ref.watch(proAgendaProvider(day));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,7 +282,7 @@ class _DayStrip extends StatelessWidget {
     final c = context.colors;
     final t = Theme.of(context).textTheme;
     return SizedBox(
-      height: 76,
+      height: 20 + MediaQuery.textScalerOf(context).scale(58),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
@@ -399,15 +400,22 @@ class _ProBookingCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.xs),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
                       children: [
-                        ProStatusPill(booking: booking),
-                        // Saisi par le salon : réglé sur place, pas en ligne.
-                        if (booking.addedBySalon) ...[
-                          const SizedBox(width: AppSpacing.xs),
-                          Text('Au salon', style: t.labelSmall?.copyWith(color: c.inkMuted)),
-                        ],
-                        const Spacer(),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: AppSpacing.xs,
+                          children: [
+                            ProStatusPill(booking: booking),
+                            // Saisi par le salon : réglé sur place, pas en ligne.
+                            if (booking.addedBySalon)
+                              Text('Au salon', style: t.labelSmall?.copyWith(color: c.inkMuted)),
+                          ],
+                        ),
                         Text(MoneyFormatter().format(booking.price), style: t.labelLarge),
                       ],
                     ),
@@ -539,7 +547,11 @@ class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
                     runSpacing: AppSpacing.xs,
                     children: [
                       for (final sl in list)
-                        GlowChip(label: sl.time, selected: sl.time == _slot?.time, onTap: () => setState(() => _slot = sl)),
+                        GlowChip(
+                          label: sl.time,
+                          selected: sl.time == _slot?.time,
+                          onTap: () => setState(() => _slot = sl),
+                        ),
                     ],
                   ),
           ),

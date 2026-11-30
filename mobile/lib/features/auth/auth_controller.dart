@@ -101,22 +101,19 @@ class AuthController extends AsyncNotifier<AppUser?> {
 
   /// Modifie nom, téléphone, e-mail. Changer un identifiant demande le mot de
   /// passe actuel (P1) ; l'API refuse de retirer les deux (P2).
-  Future<void> updateProfile({
-    required String name,
-    String? phone,
-    String? email,
-    String? currentPassword,
-  }) async {
+  Future<void> updateProfile({required String name, String? phone, String? email, String? currentPassword}) async {
     try {
-      final res = await ref.read(dioProvider).patch(
-        '/me',
-        data: {
-          'name': name.trim(),
-          'phone': (phone ?? '').trim().isEmpty ? null : phone!.trim(),
-          'email': (email ?? '').trim().isEmpty ? null : email!.trim(),
-          if (currentPassword != null && currentPassword.isNotEmpty) 'current_password': currentPassword,
-        },
-      );
+      final res = await ref
+          .read(dioProvider)
+          .patch(
+            '/me',
+            data: {
+              'name': name.trim(),
+              'phone': (phone ?? '').trim().isEmpty ? null : phone!.trim(),
+              'email': (email ?? '').trim().isEmpty ? null : email!.trim(),
+              if (currentPassword != null && currentPassword.isNotEmpty) 'current_password': currentPassword,
+            },
+          );
       final user = AppUser.fromJson((res.data['data'] as Map).cast<String, dynamic>());
       await ref.read(userCacheProvider).write(user);
       state = AsyncData(user);

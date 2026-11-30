@@ -355,7 +355,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               actions: [
                 // Libellé explicite : une icône de téléphone ferait croire à un appel.
                 if (canWhatsapp)
-                  GlowChip(label: 'WhatsApp', icon: IconsaxPlusLinear.messages_2, selected: false, onTap: _whatsapp),
+                  MediaQuery.textScalerOf(context).scale(1) > 1.15 || MediaQuery.sizeOf(context).width < 360
+                      ? GlowRoundButton(
+                          icon: IconsaxPlusLinear.messages_2,
+                          semanticLabel: 'Écrire sur WhatsApp',
+                          onTap: _whatsapp,
+                        )
+                      : GlowChip(
+                          label: 'WhatsApp',
+                          icon: IconsaxPlusLinear.messages_2,
+                          selected: false,
+                          onTap: _whatsapp,
+                        ),
                 if (!widget.pro && meta?.salonSlug != null) ...[
                   const SizedBox(width: AppSpacing.xs),
                   GlowRoundButton(
@@ -561,28 +572,39 @@ class ContactSalonRow extends ConsumerWidget {
           ? 'Bonjour $salonName, à propos de mon rendez-vous $booking (GlowUp) : '
           : 'Bonjour $salonName, je vous contacte depuis GlowUp : ',
     );
-    return Row(
-      children: [
-        Expanded(
-          child: PillButton(
-            label: 'Écrire au salon',
-            trailing: IconsaxPlusLinear.message,
-            style: PillButtonStyle.secondary,
-            onPressed: () => openSalonChat(context, ref, slug, booking: booking),
-          ),
-        ),
-        if (wa != null) ...[
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: PillButton(
-              label: 'WhatsApp',
-              trailing: IconsaxPlusLinear.messages_2,
-              style: PillButtonStyle.secondary,
-              onPressed: () => launchUrl(wa, mode: LaunchMode.externalApplication),
-            ),
-          ),
-        ],
-      ],
+    final write = PillButton(
+      label: 'Écrire au salon',
+      trailing: IconsaxPlusLinear.message,
+      style: PillButtonStyle.secondary,
+      onPressed: () => openSalonChat(context, ref, slug, booking: booking),
+    );
+    if (wa == null) return write;
+    final whatsapp = PillButton(
+      label: 'WhatsApp',
+      trailing: IconsaxPlusLinear.messages_2,
+      style: PillButtonStyle.secondary,
+      onPressed: () => launchUrl(wa, mode: LaunchMode.externalApplication),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Côte à côte s'il reste ~170 px de texte par bouton, sinon l'un sous l'autre.
+        final sideBySide = box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 340;
+        return sideBySide
+            ? Row(
+                children: [
+                  Expanded(child: write),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(child: whatsapp),
+                ],
+              )
+            : Column(
+                children: [
+                  write,
+                  const SizedBox(height: AppSpacing.xs),
+                  whatsapp,
+                ],
+              );
+      },
     );
   }
 }

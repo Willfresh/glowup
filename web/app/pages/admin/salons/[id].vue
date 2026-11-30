@@ -169,7 +169,7 @@ async function act(action: string, body?: Record<string, string>, dialog?: any) 
 
 <style scoped>
 .page { display: grid; gap: var(--space-6); }
-.back { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-ink-muted); text-decoration: none; width: fit-content; }
+.back { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-ink-muted); text-decoration: none; width: fit-content; min-height: 44px; }
 .hero-skeleton { height: 280px; border-radius: var(--radius-lg); }
 .hero { display: grid; grid-template-columns: minmax(240px, 380px) 1fr; gap: var(--space-8); align-items: center; }
 .hero__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); }

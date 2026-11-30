@@ -72,6 +72,8 @@ textarea.input { border-radius: var(--radius-md); padding: var(--space-3) var(--
 /* Écrans tactiles : cibles d'au moins 44 px. */
 @media (pointer: coarse) {
   .btn--small { min-height: 44px; }
+  /* Liens d'action isolés : zone de toucher de 44 px sans changer leur aspect. */
+  a.link:not(p a, li a), a.link-arrow { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 /* Apparition en cascade (désactivée si « réduire les animations ») */

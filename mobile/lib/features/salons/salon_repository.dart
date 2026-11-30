@@ -133,7 +133,10 @@ final salonDetailProvider = FutureProvider.family<SalonDetail, String>((ref, slu
 
 /// Prochains créneaux libres (fiche salon) : de la prestation choisie, sinon de
 /// la plus courte. `null` : aucune prestation.
-final nextSlotsProvider = FutureProvider.autoDispose.family<NextSlots?, ({String slug, int? serviceId})>((ref, key) async {
+final nextSlotsProvider = FutureProvider.autoDispose.family<NextSlots?, ({String slug, int? serviceId})>((
+  ref,
+  key,
+) async {
   try {
     final res = await ref
         .watch(dioProvider)

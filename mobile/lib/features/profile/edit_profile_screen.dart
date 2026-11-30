@@ -44,8 +44,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   String _norm(String? v) => (v ?? '').replaceAll(RegExp(r'[\s.\-()]'), '');
 
-  bool get _loginChanged =>
-      _norm(_phone.text) != _norm(_user?.phone) || _email.text.trim() != (_user?.email ?? '');
+  bool get _loginChanged => _norm(_phone.text) != _norm(_user?.phone) || _email.text.trim() != (_user?.email ?? '');
 
   Future<void> _save() async {
     setState(() {
@@ -78,7 +77,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final c = context.colors;
     final t = Theme.of(context).textTheme;
     if (_user == null) {
-      return const Scaffold(body: SafeArea(child: GlowEmptyState(icon: IconsaxPlusLinear.user, title: 'Connectez-vous')));
+      return const Scaffold(
+        body: SafeArea(
+          child: GlowEmptyState(icon: IconsaxPlusLinear.user, title: 'Connectez-vous'),
+        ),
+      );
     }
     InputDecoration deco(String key, String hint, IconData icon) =>
         InputDecoration(hintText: hint, prefixIcon: Icon(icon), errorText: _errors[key]);
@@ -126,8 +129,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 decoration: deco('current_password', 'Pour confirmer ce changement', IconsaxPlusLinear.lock),
               ),
               const SizedBox(height: AppSpacing.xxs),
-              Text('Demandé pour changer de téléphone ou d\'e-mail : personne d\'autre ne peut le faire à votre place.',
-                  style: t.bodySmall),
+              Text(
+                'Demandé pour changer de téléphone ou d\'e-mail : personne d\'autre ne peut le faire à votre place.',
+                style: t.bodySmall,
+              ),
             ],
             const SizedBox(height: AppSpacing.xl),
             PillButton(label: _busy ? 'Enregistrement…' : 'Enregistrer', onPressed: _busy ? null : _save),

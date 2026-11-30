@@ -156,7 +156,8 @@ const time = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric',
 .bubble--mine { align-self: flex-end; background: var(--color-ink); color: var(--color-on-ink); }
 .bubble__ref, .bubble__time { display: block; font-size: var(--step--2); opacity: .7; }
 .bubble__time { text-align: right; margin-top: 2px; }
-.report { border: 0; background: none; padding: 0 0 0 var(--space-2); color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+/* Petit texte, mais zone de toucher de 44 px (marges négatives : la bulle ne grandit pas). */
+.report { border: 0; background: none; padding: var(--space-3) var(--space-2); margin: calc(var(--space-3) * -1) calc(var(--space-2) * -1) calc(var(--space-3) * -1) 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .about { margin: 0; font-size: var(--step--1); color: var(--color-ink-muted); }
 .link-btn { border: 0; background: none; color: var(--color-primary); cursor: pointer; font: inherit; text-decoration: underline; }
 .composer { display: flex; gap: var(--space-2); align-items: flex-end; }

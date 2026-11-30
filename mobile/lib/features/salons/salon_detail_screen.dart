@@ -461,8 +461,9 @@ class _ServiceRow extends StatelessWidget {
                       children: [
                         Icon(IconsaxPlusLinear.clock, size: 14, color: c.inkMuted),
                         const SizedBox(width: AppSpacing.xxs),
-                        Text(service.durationLabel, style: t.bodySmall),
-                        if (service.categoryName != null) Text(' · ${service.categoryName}', style: t.bodySmall),
+                        Flexible(
+                          child: Text([service.durationLabel, ?service.categoryName].join(' · '), style: t.bodySmall),
+                        ),
                       ],
                     ),
                   ],
@@ -522,6 +523,7 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
     _note.dispose();
     super.dispose();
   }
+
   bool _busy = false;
 
   /// Bloque le créneau côté serveur (15 min) puis ouvre le paiement.

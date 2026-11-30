@@ -52,10 +52,12 @@ class _PillButtonState extends State<PillButton> {
           child: AnimatedOpacity(
             opacity: enabled ? 1 : .4,
             duration: AppDurations.micro,
+            // Hauteur minimale 56 : avec un texte agrandi ou un bouton étroit, le libellé passe sur 2 lignes.
             child: Container(
-              height: 56,
+              constraints: const BoxConstraints(minHeight: 56),
               width: double.infinity,
               alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               decoration: BoxDecoration(
                 color: bg,
                 borderRadius: AppRadius.pill,
@@ -64,7 +66,15 @@ class _PillButtonState extends State<PillButton> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(widget.label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg)),
+                  Flexible(
+                    child: Text(
+                      widget.label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg),
+                    ),
+                  ),
                   if (widget.trailing != null) ...[
                     const SizedBox(width: AppSpacing.xs),
                     Icon(widget.trailing, size: 18, color: fg),

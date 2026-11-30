@@ -194,10 +194,12 @@ class SalonFeatureCard extends StatelessWidget {
                       const SizedBox(height: AppSpacing.xxs),
                       Text(salon.name, style: t.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: AppSpacing.xs),
-                      Row(
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.xs,
                         children: [
                           RatingInline(avg: salon.ratingAvg, count: salon.ratingCount),
-                          const Spacer(),
                           if (price != null) Text('dès $price', style: t.labelLarge?.copyWith(color: c.primary)),
                         ],
                       ),
@@ -270,10 +272,12 @@ class SalonTile extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.xs,
                       children: [
                         RatingInline(avg: salon.ratingAvg, count: salon.ratingCount),
-                        const Spacer(),
                         if (price != null) Text('dès $price', style: t.labelLarge?.copyWith(color: c.primary)),
                       ],
                     ),

@@ -94,10 +94,13 @@ class BookingCard extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xxs),
                     Text(booking.serviceName, style: t.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
                     const SizedBox(height: AppSpacing.xs),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
                       children: [
                         BookingStatusPill(booking: booking),
-                        const Spacer(),
                         Text(MoneyFormatter().format(booking.price), style: t.labelLarge?.copyWith(color: c.primary)),
                       ],
                     ),

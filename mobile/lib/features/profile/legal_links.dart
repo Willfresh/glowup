@@ -5,8 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme.dart';
 
 /// Pages légales du site (CONCEPTION §17), ouvertes dans le navigateur.
-Future<void> openLegal(String path) =>
-    launchUrl(Uri.parse('$kWebUrl$path'), mode: LaunchMode.externalApplication);
+Future<void> openLegal(String path) => launchUrl(Uri.parse('$kWebUrl$path'), mode: LaunchMode.externalApplication);
 
 /// Bloc « Informations » : conditions, confidentialité, mentions légales.
 class LegalLinks extends StatelessWidget {
