@@ -26,7 +26,7 @@ class PayGateGateway implements PaymentGateway
             'auth_token' => $this->token(),
             'phone_number' => $phone,
             'amount' => $payment->amount,
-            'description' => 'GlowUp '.$payment->booking->reference,
+            'description' => 'GlowUp '.$payment->reference(),
             'identifier' => $this->identifier($payment),
             'network' => $method === 'flooz' ? 'FLOOZ' : 'TMONEY',
         ]);
@@ -69,7 +69,7 @@ class PayGateGateway implements PaymentGateway
 
     private function identifier(Payment $payment): string
     {
-        return 'GLOWUP-'.$payment->id.'-'.$payment->booking->reference;
+        return 'GLOWUP-'.$payment->id.'-'.$payment->reference();
     }
 
     private function url(string $path): string

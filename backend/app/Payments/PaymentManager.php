@@ -3,9 +3,11 @@
 namespace App\Payments;
 
 use App\Models\Booking;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Notifications\BookingConfirmed;
 use App\Notifications\NewBooking;
+use App\Notifications\OrderUpdated;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -39,7 +41,8 @@ class PaymentManager
     /** Fenêtre pendant laquelle un nouvel appui sur « Payer » réutilise la demande en cours. */
     private const RETRY_REUSE_MINUTES = 2;
 
-    public function start(Booking $booking, string $method, ?string $phone): Payment
+    /** Démarre le paiement d'un RDV ou d'une commande de la boutique (CONCEPTION §18). */
+    public function start(Booking|Order $booking, string $method, ?string $phone): Payment
     {
         $provider = $this->providerFor($method);
         abort_if($provider === 'flutterwave', 422, 'Le paiement par carte arrive bientôt. Utilisez T-Money ou Flooz.');
@@ -56,9 +59,8 @@ class PaymentManager
         }
 
         $payment = $booking->payments()->forceCreate([
-            'booking_id' => $booking->id,
             'provider' => $provider,
-            'amount' => $booking->price,
+            'amount' => $booking instanceof Order ? $booking->total : $booking->price,
             'status' => 'pending',
             'payload' => ['method' => $method, 'phone_hash' => $phoneHash],
         ]);
@@ -107,6 +109,10 @@ class PaymentManager
                 return 'amount_mismatch';
             }
 
+            if ($payment->order_id !== null) {
+                return $this->applyToOrder($payment);
+            }
+
             $booking = Booking::whereKey($payment->booking_id)->lockForUpdate()->first();
 
             // U5 : RDV déjà payé par une autre demande : ce paiement est un doublon à
@@ -131,5 +137,28 @@ class PaymentManager
 
             return 'ok';
         });
+    }
+
+    /** Commande payée. Déjà payée → doublon à rembourser (B8) ; annulée entre-temps → remboursement dû (B5). */
+    private function applyToOrder(Payment $payment): string
+    {
+        $order = Order::whereKey($payment->order_id)->lockForUpdate()->first();
+
+        if ($order->payment_status === 'paid') {
+            $payment->forceFill(['status' => 'duplicate', 'paid_at' => now()])->save();
+            Log::warning('Paiement de commande en double à rembourser', ['payment' => $payment->id, 'order' => $order->reference]);
+
+            return 'ok';
+        }
+
+        $payment->forceFill(['status' => 'succeeded', 'paid_at' => now()])->save();
+        if ($order->isOpen()) {
+            $order->forceFill(['payment_status' => 'paid'])->save();
+            $order->salon->owner?->notify(new OrderUpdated($order, 'paid'));
+        } else {
+            $order->forceFill(['payment_status' => 'refund_due'])->save();
+        }
+
+        return 'ok';
     }
 }

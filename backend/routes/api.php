@@ -10,8 +10,10 @@ use App\Http\Controllers\Api\CityController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentWebhookController;
 use App\Http\Controllers\Api\Pro;
+use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SalonController;
 use App\Http\Middleware\EnsureAdmin;
@@ -33,6 +35,11 @@ Route::prefix('v1')->group(function () {
     Route::get('salons/{salon:slug}/slots', [SalonController::class, 'slots'])->middleware('throttle:60,1');
     Route::get('salons/{salon:slug}/next-slots', [SalonController::class, 'nextSlots'])->middleware('throttle:60,1');
     Route::get('salons/{salon:slug}/reviews', [ReviewController::class, 'index']);
+
+    // Boutique des salons (CONCEPTION §18).
+    Route::get('salons/{salon:slug}/products', [ProductController::class, 'forSalon']);
+    Route::get('products', [ProductController::class, 'index'])->middleware('throttle:60,1');
+    Route::get('products/{product}', [ProductController::class, 'show'])->whereNumber('product');
 
     // Notifications des prestataires de paiement (authentifiées par signature / contre-appel).
     Route::post('webhooks/payments/{provider}', PaymentWebhookController::class)->middleware('throttle:120,1');
@@ -72,6 +79,12 @@ Route::prefix('v1')->group(function () {
         Route::post('bookings/{reference}/cancel', [BookingController::class, 'cancel']);
         Route::post('bookings/{reference}/pay', [BookingController::class, 'pay'])->middleware('throttle:10,1');
 
+        Route::get('orders', [OrderController::class, 'index']);
+        Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:10,1,orders');
+        Route::get('orders/{reference}', [OrderController::class, 'show']);
+        Route::post('orders/{reference}/cancel', [OrderController::class, 'cancel']);
+        Route::post('orders/{reference}/pay', [OrderController::class, 'pay'])->middleware('throttle:10,1,order-pay');
+
         // Espace salon (compte pro actif ; tout est limité à SON salon).
         Route::prefix('pro')->middleware(EnsureProAccount::class)->group(function () {
             Route::get('salon', [Pro\SalonController::class, 'show']);
@@ -110,6 +123,17 @@ Route::prefix('v1')->group(function () {
             Route::post('bookings/{reference}/no-show', [Pro\AgendaController::class, 'noShow']);
             Route::post('bookings/{reference}/cancel', [Pro\AgendaController::class, 'cancel']);
 
+            Route::get('products', [Pro\ProductController::class, 'index']);
+            Route::post('products', [Pro\ProductController::class, 'store']);
+            Route::patch('products/{product}', [Pro\ProductController::class, 'update'])->whereNumber('product');
+            Route::delete('products/{product}', [Pro\ProductController::class, 'destroy'])->whereNumber('product');
+            Route::post('products/{product}/photo', [Pro\ProductController::class, 'photo'])->whereNumber('product')->middleware('throttle:30,1');
+
+            Route::get('orders', [Pro\OrderController::class, 'index']);
+            Route::get('orders/{reference}', [Pro\OrderController::class, 'show']);
+            Route::post('orders/{reference}/cancel', [Pro\OrderController::class, 'cancel']);
+            Route::post('orders/{reference}/{action}', [Pro\OrderController::class, 'advance'])->whereIn('action', ['confirm', 'ready', 'complete']);
+
             Route::get('stats', Pro\StatsController::class);
 
             Route::get('reviews', [Pro\ReviewController::class, 'index']);
@@ -131,6 +155,8 @@ Route::prefix('v1')->group(function () {
             Route::get('refunds', 'refunds');
             Route::post('bookings/{reference}/refunded', 'markRefunded');
             Route::get('duplicate-payments', 'duplicatePayments');
+            Route::get('order-refunds', 'orderRefunds');
+            Route::post('orders/{reference}/refunded', 'markOrderRefunded');
             Route::post('payments/{payment}/refunded', 'markPaymentRefunded');
             Route::get('logs', 'logs');
         });

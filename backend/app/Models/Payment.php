@@ -22,4 +22,16 @@ class Payment extends Model
     {
         return $this->belongsTo(Booking::class);
     }
+
+    /** Référence de ce qui est payé : RDV (GU…) ou commande (GC…). */
+    public function reference(): string
+    {
+        return (string) ($this->order_id !== null ? $this->order?->reference : $this->booking?->reference);
+    }
+
+    /** Un paiement concerne un RDV ou une commande de la boutique (CONCEPTION §18). */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
 }

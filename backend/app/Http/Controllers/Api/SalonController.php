@@ -94,7 +94,7 @@ class SalonController extends Controller
             'openingHours',
             'reviews' => fn ($q) => $q->where('status', 'visible')->latest()->limit(10),
             'reviews.user:id,name,photo',
-        ]);
+        ])->loadCount(['products' => fn ($q) => $q->where('is_active', true)]);
 
         return new SalonDetailResource($salon);
     }

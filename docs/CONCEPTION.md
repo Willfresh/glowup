@@ -433,3 +433,35 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | M1 | Harcèlement, arnaque par message | « Signaler » sur chaque message reçu ; file admin ; message masqué par la modération |
 | M2 | Signalements en rafale | Un signalement par message et par personne ; pas sur ses propres messages ; débit limité |
 | L1 | Textes juridiques inexacts | Rédigés d'après le fonctionnement réel de l'appli ; identité de l'éditeur à compléter ; **relecture par un juriste avant publication** |
+
+## 18. Module « Boutique des salons » (30/11)
+
+### Besoins
+- Chaque salon peut vendre des **articles** (mèches, produits capillaires, soins, accessoires…) : photo, nom, description, prix, catégorie, « disponible / épuisé ».
+- Sur la fiche salon (appli et site) : une partie **Boutique** avec ses articles ; sur chaque article : **commander** ou **écrire au salon** à son sujet.
+- **Recherche d'articles** sur tous les salons : « mèches », « beurre de karité »… → liste d'articles ; en touchant un article on voit **à quel salon** il appartient.
+- **Commande** : la cliente choisit
+  - **Retrait au salon** (paiement au retrait), ou **Livraison** : elle envoie sa position (GPS) et une indication d'adresse au salon ;
+  - **Paiement** : dans l'appli (T-Money / Flooz, comme les RDV) ou **en dehors** (au retrait / à la livraison).
+- Le salon gère ses articles et ses commandes depuis son espace (appli) : confirmer, « prête » / « en livraison », remise, annulation.
+
+### Choix
+- Tables `products`, `orders` (référence `GC…`), `order_items` (nom et prix **figés** à la commande) ; `payments.order_id` (un paiement concerne un RDV **ou** une commande).
+- Stock simple : « disponible / épuisé » (pas de quantités au MVP).
+- **Le salon confirme d'abord** (il vérifie qu'il a l'article), **puis** la cliente paie en ligne si elle l'a choisi : pas de paiement pour un article absent, donc pas de remboursement à gérer dans le cas courant.
+- Statuts : `pending` (à confirmer) → `confirmed` → `ready` (prête au retrait / partie en livraison) → `completed` ; `cancelled` à tout moment avant la remise.
+- Pas de frais de livraison calculés par l'appli : le salon les annonce par message s'il en a (le total affiché est celui des articles).
+- Recherche : articles actifs des salons validés ; filtres texte, catégorie, ville.
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| B1 | Prix modifié par la cliente | Total calculé côté serveur à partir des prix en base ; prix figés dans `order_items` |
+| B2 | Commander un article d'un autre salon, masqué ou épuisé | Refus (422) ; une commande = un seul salon |
+| B3 | Commandes en rafale / factices | 10 par article, 20 lignes, 3 commandes en attente par salon et par cliente, débit limité |
+| B4 | Payer un article que le salon n'a plus | Paiement en ligne possible seulement après confirmation du salon |
+| B5 | Payé puis annulé | Annulation par la cliente impossible une fois payée ; annulation par le salon → `refund_due` (file de remboursement admin) |
+| B6 | Position de livraison exposée | Visible du seul salon de la commande, effacée de la vue une fois la commande terminée ou annulée |
+| B7 | Un salon voit / change les commandes d'un autre | Tout passe par le salon du compte connecté (S1) |
+| B8 | Paiement en double, webhook rejoué | Même gestionnaire idempotent que les RDV (R3, U5) |
+| B9 | Contenu injecté | Texte brut, échappé à l'affichage |

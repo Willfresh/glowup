@@ -22,6 +22,8 @@ class SalonDetailResource extends SalonResource
                 ? $user->favorites()->whereKey($this->id)->exists()
                 : false,
             'price_from' => $this->services->min('price'),
+            // Boutique (CONCEPTION §18) : la fiche montre l'onglet seulement s'il y a des articles.
+            'products_count' => (int) ($this->products_count ?? 0),
             'photos' => $this->photos->map(fn ($p) => Media::url($p->path))->values(),
             'photo_thumbs' => $this->photos->map(fn ($p) => Thumbs::url($p->path))->values(),
             'opening_hours' => $this->openingHours->map(fn ($h) => [

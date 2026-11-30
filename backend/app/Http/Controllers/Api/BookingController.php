@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BookingResource;
+use App\Http\Resources\OrderResource;
 use App\Http\Resources\PaymentResource;
 use App\Models\Booking;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Salon;
 use App\Payments\PaymentManager;
@@ -14,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class BookingController extends Controller
 {
@@ -86,14 +89,18 @@ class BookingController extends Controller
      * Démo uniquement : simule la notification du prestataire pour la
      * passerelle « fake ». Inexistant en production (voir routes/api.php).
      */
-    public function simulate(Request $request, Payment $payment, PaymentManager $payments): BookingResource
+    public function simulate(Request $request, Payment $payment, PaymentManager $payments): JsonResource
     {
-        abort_unless($payment->provider === 'fake' && $payment->booking->user_id === $request->user()->id, 404);
+        $payable = $payment->order ?? $payment->booking;
+        abort_unless($payment->provider === 'fake' && $payable?->user_id === $request->user()->id, 404);
         $data = $request->validate(['status' => ['required', 'in:succeeded,failed']]);
 
         $payments->apply($payment, ['provider_ref' => $payment->provider_ref, 'status' => $data['status'], 'amount' => $payment->amount]);
 
-        return new BookingResource($payment->booking->fresh()->load(self::WITH));
+        // Commande de la boutique (CONCEPTION §18) ou rendez-vous.
+        return $payable instanceof Order
+            ? new OrderResource($payable->fresh()->load(['items.product', 'salon']))
+            : new BookingResource($payable->fresh()->load(self::WITH));
     }
 
     private function own(Request $request, string $reference): Booking

@@ -261,6 +261,8 @@ class DatabaseSeeder extends Seeder
         // Une note laissée à la réservation, visible dans l'agenda du salon.
         Booking::where('reference', 'GUDEMO01')->update(['note' => 'Première fois chez vous, je viens avec ma sœur.']);
 
+        $this->call(ShopSeeder::class);
+
         // Vignettes légères des photos de démo (U3).
         Artisan::call('media:thumbs');
     }

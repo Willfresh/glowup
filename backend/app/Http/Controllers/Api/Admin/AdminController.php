@@ -7,6 +7,7 @@ use App\Http\Resources\ProSalonResource;
 use App\Models\AdminLog;
 use App\Models\Booking;
 use App\Models\Message;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Review;
 use App\Models\Salon;
@@ -253,7 +254,7 @@ class AdminController extends Controller
     /** U5 : paiements reçus en double pour un même RDV (réseau faible), à rembourser. */
     public function duplicatePayments(): JsonResponse
     {
-        $payments = Payment::with(['booking.user', 'booking.salon', 'booking.service'])
+        $payments = Payment::with(['booking.user', 'booking.salon', 'booking.service', 'order.user', 'order.salon'])
             ->where('status', 'duplicate')->orderBy('paid_at')->limit(200)->get();
 
         return response()->json(['data' => $payments->map(fn (Payment $p) => $this->duplicateRow($p))->values()]);
@@ -270,7 +271,7 @@ class AdminController extends Controller
             return $p;
         });
         AdminLog::record($request->user(), 'payment.refunded', 'payment', $payment->id,
-            array_filter(['booking' => $payment->booking?->reference, 'amount' => $payment->amount, 'note' => $data['note'] ?? null]));
+            array_filter(['booking' => $payment->reference(), 'amount' => $payment->amount, 'note' => $data['note'] ?? null]));
 
         return response()->json(['data' => $this->duplicateRow($payment->load(['booking.user', 'booking.salon', 'booking.service']))]);
     }
@@ -293,6 +294,54 @@ class AdminController extends Controller
                 'salon' => $b?->salon?->name,
                 'client' => ['name' => $b?->user?->name, 'phone' => $b?->user?->phone],
             ],
+            // Doublon sur une commande de la boutique (CONCEPTION §18).
+            'order' => $p->order ? [
+                'reference' => $p->order->reference,
+                'salon' => $p->order->salon?->name,
+                'client' => ['name' => $p->order->user?->name, 'phone' => $p->order->user?->phone],
+            ] : null,
+        ];
+    }
+
+    /** B5 : commandes payées en ligne puis annulées par le salon, à rembourser. */
+    public function orderRefunds(): JsonResponse
+    {
+        $orders = Order::with(['user', 'salon', 'items'])->where('payment_status', 'refund_due')
+            ->orderBy('cancelled_at')->limit(200)->get();
+
+        return response()->json(['data' => $orders->map(fn (Order $o) => $this->orderRefundRow($o))->values()]);
+    }
+
+    public function markOrderRefunded(Request $request, string $reference): JsonResponse
+    {
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:255']]);
+        $order = DB::transaction(function () use ($reference) {
+            $o = Order::where('reference', $reference)->lockForUpdate()->firstOrFail();
+            abort_unless($o->payment_status === 'refund_due', 409, 'Aucun remboursement n\'est attendu pour cette commande.');
+            $o->forceFill(['payment_status' => 'refunded'])->save();
+
+            return $o;
+        });
+        AdminLog::record($request->user(), 'order.refunded', 'order', $order->id,
+            array_filter(['reference' => $order->reference, 'amount' => $order->total, 'note' => $data['note'] ?? null]));
+
+        return response()->json(['data' => $this->orderRefundRow($order->load(['user', 'salon', 'items']))]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function orderRefundRow(Order $o): array
+    {
+        return [
+            'reference' => $o->reference,
+            'amount' => $o->total,
+            'payment_status' => $o->payment_status,
+            'cancelled_at' => $o->cancelled_at?->toIso8601ZuluString(),
+            'cancel_reason' => $o->cancel_reason,
+            'items' => $o->items->map(fn ($i) => $i->quantity.' × '.$i->name)->values(),
+            'salon' => $o->salon?->name,
+            'client' => ['name' => $o->user?->name, 'phone' => $o->user?->phone],
         ];
     }
 
