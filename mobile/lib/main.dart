@@ -26,6 +26,8 @@ class GlowUpApp extends ConsumerWidget {
       if (here.startsWith('/pro') || here.startsWith('/booking') || here.startsWith('/messages')) {
         appRouter.go('/home');
       }
+      // Le message attend que l'accueil soit affiché (l'expiration arrive souvent pendant le splash).
+      if (ref.read(authProvider.notifier).sessionExpired) ref.read(sessionNoticeProvider.notifier).state = true;
     });
     return MaterialApp.router(
       title: AppConfig.appName,

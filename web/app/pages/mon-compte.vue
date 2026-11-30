@@ -21,7 +21,8 @@ const list = computed(() => {
   const upcoming = all
     .filter((b) => new Date(b.starts_at).getTime() > now && ['confirmed', 'pending_payment'].includes(b.status))
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
-  return tab.value === 'upcoming' ? upcoming : all.filter((b) => !upcoming.includes(b))
+  // Historique (passés et annulés) : le plus récent d'abord.
+  return tab.value === 'upcoming' ? upcoming : all.filter((b) => !upcoming.includes(b)).sort((a, b) => b.starts_at.localeCompare(a.starts_at))
 })
 
 const statuses: Record<string, { label: string; tone: string }> = {
@@ -55,12 +56,12 @@ async function signOut() {
 
     <div class="tabs" role="tablist">
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'upcoming' }" :aria-selected="tab === 'upcoming'" @click="tab = 'upcoming'">À venir</button>
-      <button role="tab" class="tab" :class="{ 'is-active': tab === 'past' }" :aria-selected="tab === 'past'" @click="tab = 'past'">Passés</button>
+      <button role="tab" class="tab" :class="{ 'is-active': tab === 'past' }" :aria-selected="tab === 'past'" @click="tab = 'past'">Historique</button>
     </div>
 
     <div v-if="bookings === null" class="list"><div v-for="i in 3" :key="i" class="skeleton skel" /></div>
     <div v-else-if="!list.length" class="empty">
-      <h2>{{ tab === 'upcoming' ? 'Aucun rendez-vous à venir' : 'Aucun rendez-vous passé' }}</h2>
+      <h2>{{ tab === 'upcoming' ? 'Aucun rendez-vous à venir' : "Aucun rendez-vous dans l'historique" }}</h2>
       <NuxtLink v-if="tab === 'upcoming'" to="/salons" class="btn">Trouver un salon</NuxtLink>
     </div>
     <div v-else class="list">
@@ -87,7 +88,7 @@ async function signOut() {
 </template>
 
 <style scoped>
-.page { max-width: 820px; margin: 0 auto; padding: calc(var(--space-24) + var(--space-4)) var(--gutter) 0; display: grid; gap: var(--space-6); }
+.page { max-width: 820px; margin: 0 auto; padding: calc(var(--space-24) + var(--space-4)) var(--gutter) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
 .head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
 .tabs { display: flex; gap: var(--space-2); }

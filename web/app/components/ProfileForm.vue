@@ -77,8 +77,9 @@ async function save() {
 </template>
 
 <style scoped>
-.profile { display: grid; gap: var(--space-4); }
-.profile__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+.profile { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.profile__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.profile__who { overflow-wrap: anywhere; }
 .profile__who { margin: var(--space-1) 0 0; }
 .profile__form { display: grid; gap: var(--space-3); }
 .field { display: grid; gap: var(--space-1); }

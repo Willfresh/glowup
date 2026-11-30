@@ -31,6 +31,9 @@ final userCacheProvider = Provider<UserCache>((_) => const UserCache(FlutterSecu
 
 /// Session : `null` = visiteur (la navigation publique reste possible).
 class AuthController extends AsyncNotifier<AppUser?> {
+  /// Vrai quand la session vient d'être refusée par le serveur (et pas d'une déconnexion volontaire).
+  bool sessionExpired = false;
+
   @override
   Future<AppUser?> build() async {
     final tokens = ref.read(tokenStoreProvider);
@@ -67,6 +70,7 @@ class AuthController extends AsyncNotifier<AppUser?> {
     } catch (e) {
       if (ApiException.from(e).status == 401) {
         await _forget();
+        sessionExpired = true;
         state = const AsyncData(null);
       }
     }
@@ -138,12 +142,16 @@ class AuthController extends AsyncNotifier<AppUser?> {
       await ref.read(tokenStoreProvider).save('${data['token']}');
       final user = AppUser.fromJson(data['user'] as Map<String, dynamic>);
       await ref.read(userCacheProvider).write(user);
+      sessionExpired = false;
       state = AsyncData(user);
     } catch (e) {
       throw ApiException.from(e);
     }
   }
 }
+
+/// Message « session expirée » à montrer dès que l'accueil est à l'écran (U2).
+final sessionNoticeProvider = StateProvider<bool>((_) => false);
 
 final authProvider = AsyncNotifierProvider<AuthController, AppUser?>(AuthController.new);
 

@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
@@ -153,5 +154,30 @@ class SalonFiltersTest extends TestCase
 
         Salon::factory()->create(['slug' => 'en-attente']);
         $this->getJson('/api/v1/salons/en-attente/next-slots')->assertNotFound();
+    }
+
+    public function test_logged_in_client_does_not_see_slots_where_she_is_already_booked(): void
+    {
+        // R9 : elle ne pourrait pas les réserver ; on ne les lui propose pas.
+        $salon = $this->salon(['slug' => 'akossiwa'], 3000, 30);
+        $other = $this->salon(['slug' => 'ailleurs']);
+        $client = User::factory()->create();
+        Booking::forceCreate([
+            'reference' => 'GUBUSY01', 'user_id' => $client->id, 'salon_id' => $other->id,
+            'service_id' => $other->services()->first()->id,
+            'starts_at' => Carbon::parse('2026-12-08 09:00', 'UTC'), 'ends_at' => Carbon::parse('2026-12-08 10:00', 'UTC'),
+            'price' => 5000, 'status' => 'confirmed', 'payment_status' => 'paid',
+        ]);
+        $service = $salon->services()->first()->id;
+        $times = fn () => array_column($this->getJson("/api/v1/salons/akossiwa/slots?service_id={$service}&date=2026-12-08")->json('data.slots'), 'time');
+
+        $this->assertContains('09:00', $times()); // visiteuse : tout
+        Sanctum::actingAs($client);
+        $this->assertNotContains('09:00', $times());
+        $this->assertNotContains('09:30', $times());
+        $this->assertContains('10:00', $times());
+
+        $this->travelTo(Carbon::parse('2026-12-08 07:00', 'UTC'));
+        $this->assertSame('10:00', $this->getJson('/api/v1/salons/akossiwa/next-slots')->json('data.slots.0.time'));
     }
 }

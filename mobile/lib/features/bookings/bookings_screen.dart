@@ -46,7 +46,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
               GlowChipRow(
                 children: [
                   GlowChip(label: 'À venir', selected: _upcoming, onTap: () => setState(() => _upcoming = true)),
-                  GlowChip(label: 'Passés', selected: !_upcoming, onTap: () => setState(() => _upcoming = false)),
+                  GlowChip(label: 'Historique', selected: !_upcoming, onTap: () => setState(() => _upcoming = false)),
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -56,13 +56,16 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                   child: bookings.when(
                     data: (all) {
                       final list = all.where((b) => b.isUpcoming == _upcoming).toList();
-                      if (_upcoming) list.sort((a, b) => a.startsAt.compareTo(b.startsAt));
+                      // À venir : le plus proche d'abord. Historique (passés et annulés) : le plus récent d'abord.
+                      _upcoming
+                          ? list.sort((a, b) => a.startsAt.compareTo(b.startsAt))
+                          : list.sort((a, b) => b.startsAt.compareTo(a.startsAt));
                       if (list.isEmpty) {
                         return ListView(
                           children: [
                             GlowEmptyState(
                               icon: IconsaxPlusLinear.calendar_2,
-                              title: _upcoming ? 'Aucun rendez-vous à venir' : 'Aucun rendez-vous passé',
+                              title: _upcoming ? 'Aucun rendez-vous à venir' : "Aucun rendez-vous dans l'historique",
                               subtitle: _upcoming ? 'Réservez un soin en quelques secondes.' : null,
                               actionLabel: _upcoming ? 'Trouver un salon' : null,
                               onAction: _upcoming ? () => context.go('/explore') : null,

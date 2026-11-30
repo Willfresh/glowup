@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SalonDetailResource;
 use App\Http\Resources\SalonResource;
+use App\Models\Booking;
 use App\Models\City;
 use App\Models\Salon;
+use App\Models\Service;
 use App\Services\SlotService;
 use App\Support\Geo;
 use Carbon\CarbonImmutable;
@@ -114,7 +116,7 @@ class SalonController extends Controller
         }
         $day = CarbonImmutable::now(config('glowup.timezone'));
         for ($i = 0; $i < 14; $i++, $day = $day->addDay()) {
-            $free = $slots->forDate($salon, $service, $day->toDateString());
+            $free = $this->withoutClientClashes($slots->forDate($salon, $service, $day->toDateString()), $service);
             if ($free) {
                 break;
             }
@@ -145,7 +147,7 @@ class SalonController extends Controller
             'date' => $data['date'],
             'service_id' => $service->id,
             'duration_min' => $service->duration_min,
-            'slots' => $slots->forDate($salon, $service, $data['date']),
+            'slots' => $this->withoutClientClashes($slots->forDate($salon, $service, $data['date']), $service),
         ]]);
     }
 
@@ -190,6 +192,35 @@ class SalonController extends Controller
             ->sortBy('distance_km')
             ->take(50)
             ->values();
+    }
+
+    /**
+     * R9 : une cliente connectée ne voit pas les créneaux où elle a déjà un
+     * rendez-vous (dans ce salon ou ailleurs) : elle ne pourrait pas les réserver.
+     *
+     * @param  list<array{time: string, starts_at: string}>  $free
+     * @return list<array{time: string, starts_at: string}>
+     */
+    private function withoutClientClashes(array $free, Service $service): array
+    {
+        $user = auth('sanctum')->user();
+        if (! $user || $free === []) {
+            return $free;
+        }
+        $first = CarbonImmutable::parse($free[0]['starts_at']);
+        $busy = Booking::where('user_id', $user->id)->occupying()
+            ->where('ends_at', '>', $first)->where('starts_at', '<', $first->addDay())
+            ->get(['starts_at', 'ends_at']);
+        if ($busy->isEmpty()) {
+            return $free;
+        }
+
+        return array_values(array_filter($free, function (array $slot) use ($busy, $service) {
+            $start = CarbonImmutable::parse($slot['starts_at']);
+            $end = $start->addMinutes($service->duration_min);
+
+            return ! $busy->contains(fn ($b) => $b->starts_at < $end && $b->ends_at > $start);
+        }));
     }
 
     /** Prestations actives qui correspondent aux filtres catégorie et prix. */

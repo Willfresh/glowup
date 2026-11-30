@@ -5,6 +5,7 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 
 import 'core/api/pro_models.dart';
 import 'core/widgets/ui.dart';
+import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
 import 'features/bookings/booking_success_screen.dart';
@@ -145,6 +146,13 @@ class _Shell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadMessagesProvider(false)).valueOrNull ?? 0;
+    if (ref.watch(sessionNoticeProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        ref.read(sessionNoticeProvider.notifier).state = false;
+        GlowSnack.show(context, 'Votre session a expiré. Reconnectez-vous pour retrouver votre compte.');
+      });
+    }
     return Scaffold(
       extendBody: true,
       body: shell,

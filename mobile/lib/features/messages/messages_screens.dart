@@ -40,7 +40,15 @@ class ConversationsScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: c.bg,
         body: const SafeArea(
-          child: GuestPrompt(from: '/messages', icon: IconsaxPlusLinear.message, title: 'Vos messages'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GlowScreenHeader(eyebrow: 'Vos salons', title: 'Messages', showBack: false),
+              Expanded(
+                child: GuestPrompt(from: '/messages', icon: IconsaxPlusLinear.message, title: 'Écrivez aux salons'),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -305,8 +313,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               eyebrow: widget.pro ? 'Cliente' : 'Salon',
               showBack: true,
               actions: [
+                // Libellé explicite : une icône de téléphone ferait croire à un appel.
                 if (canWhatsapp)
-                  GlowRoundButton(icon: IconsaxPlusLinear.call_calling, semanticLabel: 'Écrire sur WhatsApp', onTap: _whatsapp),
+                  GlowChip(label: 'WhatsApp', icon: IconsaxPlusLinear.messages_2, selected: false, onTap: _whatsapp),
                 if (!widget.pro && meta?.salonSlug != null) ...[
                   const SizedBox(width: AppSpacing.xs),
                   GlowRoundButton(
@@ -511,7 +520,7 @@ class ContactSalonRow extends ConsumerWidget {
           Expanded(
             child: PillButton(
               label: 'WhatsApp',
-              trailing: IconsaxPlusLinear.call_calling,
+              trailing: IconsaxPlusLinear.messages_2,
               style: PillButtonStyle.secondary,
               onPressed: () => launchUrl(wa, mode: LaunchMode.externalApplication),
             ),

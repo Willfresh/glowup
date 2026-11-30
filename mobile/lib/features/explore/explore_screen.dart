@@ -132,16 +132,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             Expanded(
               child: results.when(
                 data: (res) => res.isEmpty
-                    ? GlowEmptyState(
-                        icon: IconsaxPlusLinear.search_normal,
-                        title: 'Aucun salon trouvé',
-                        subtitle: query.activeFilters > 0
-                            ? 'Aucun salon ne correspond à tous ces filtres. Retirez-en un ou changez de zone.'
-                            : 'Essayez un autre mot, une autre catégorie ou une autre zone.',
-                        actionLabel: query.activeFilters > 0 ? 'Retirer les filtres' : 'Changer de zone',
-                        onAction: query.activeFilters > 0
-                            ? () => _setQuery(query.copyWith(available: null, openNow: false, maxPrice: null))
-                            : () => showAreaSheet(context),
+                    // En haut de la zone (comme les autres listes), pas au milieu d'un grand vide.
+                    ? ListView(
+                        padding: const EdgeInsets.only(top: AppSpacing.xl),
+                        children: [
+                          GlowEmptyState(
+                            icon: IconsaxPlusLinear.search_normal,
+                            title: 'Aucun salon trouvé',
+                            subtitle: query.activeFilters > 0
+                                ? 'Aucun salon ne correspond à tous ces filtres. Retirez-en un ou changez de zone.'
+                                : 'Essayez un autre mot, une autre catégorie ou une autre zone.',
+                            actionLabel: query.activeFilters > 0 ? 'Retirer les filtres' : 'Changer de zone',
+                            onAction: query.activeFilters > 0
+                                ? () => _setQuery(query.copyWith(available: null, openNow: false, maxPrice: null))
+                                : () => showAreaSheet(context),
+                          ),
+                        ],
                       )
                     : onMap
                     ? SalonsMapView(

@@ -51,8 +51,15 @@ function onChosen() {
   if (ville.value) setQuery({ ville: undefined })
 }
 
+/**
+ * Clics rapides : `route.query` n'est mis à jour qu'après la navigation ; on cumule
+ * donc les changements en attente, sinon un 2e clic effacerait le 1er.
+ */
+let queued: Record<string, any> | null = null
 function setQuery(patch: Record<string, string | undefined>) {
-  router.replace({ query: { ...route.query, ...patch } })
+  queued = { ...(queued ?? route.query), ...patch }
+  const next = queued
+  router.replace({ query: next }).finally(() => { if (queued === next) queued = null })
 }
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(q, (v) => { clearTimeout(timer); timer = setTimeout(() => setQuery({ q: v.trim() || undefined }), 350) })
@@ -147,7 +154,8 @@ useSeoMeta({
 
 <style scoped>
 .page { max-width: var(--container); margin: 0 auto; padding: calc(var(--space-24) + var(--space-4)) var(--gutter) 0; }
-.head { display: grid; gap: var(--space-4); margin-bottom: var(--space-6); }
+/* minmax(0, 1fr) : la rangée de filtres défile dans sa largeur au lieu d'élargir la page (téléphone). */
+.head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-6); }
 .head h1 { font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.02; }
 .filters { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-2); }
 .search { position: relative; flex: 1 1 320px; }
@@ -161,7 +169,7 @@ useSeoMeta({
 .chip { flex: none; border: 1px solid var(--color-line); background: var(--color-surface); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); cursor: pointer;
   transition: background var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out); }
 .chip.is-active { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
-.chip--select { padding: 0; display: inline-flex; }
+.chip--select { padding: 0; display: inline-flex; position: relative; } /* garde le libellé masqué dans la rangée qui défile */
 .chip--select select { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; padding: var(--space-2) var(--space-4); cursor: pointer; border-radius: var(--radius-pill); }
 .chip--select option { color: var(--color-ink); background: var(--color-surface); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
