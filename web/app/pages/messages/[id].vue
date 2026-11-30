@@ -17,7 +17,8 @@ const meta = ref<any>(null)
 const messages = ref<ChatMessage[]>([])
 const loading = ref(true)
 const loadError = ref('')
-const body = ref('')
+// Début de message prérempli (question sur un article, CONCEPTION §18), modifiable.
+const body = ref(String(route.query.brouillon ?? ''))
 const sending = ref(false)
 /** Rendez-vous dont on parle (?rdv=… depuis la page d'un RDV). */
 const booking = ref<string | null>((route.query.rdv as string) || null)

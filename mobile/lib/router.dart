@@ -29,6 +29,8 @@ import 'features/profile/delete_account_screen.dart';
 import 'features/profile/edit_profile_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/salons/salon_detail_screen.dart';
+import 'features/shop/pro_shop_screens.dart';
+import 'features/shop/shop_screens.dart';
 import 'features/splash/splash_screen.dart';
 
 /// Navigation : visiteurs autorisés partout (découverte), la connexion est
@@ -55,6 +57,30 @@ final appRouter = GoRouter(
         slug: s.pathParameters['slug']!,
         serviceId: int.tryParse(s.uri.queryParameters['service'] ?? ''),
       ),
+    ),
+    // Boutique des salons (CONCEPTION §18).
+    GoRoute(
+      path: '/salon/:slug/boutique',
+      builder: (_, s) => SalonShopScreen(slug: s.pathParameters['slug']!),
+    ),
+    GoRoute(
+      path: '/salon/:slug/commande',
+      builder: (_, s) => OrderCheckoutScreen(slug: s.pathParameters['slug']!),
+    ),
+    GoRoute(
+      path: '/product/:id',
+      builder: (_, s) => ProductDetailScreen(id: int.tryParse(s.pathParameters['id']!) ?? 0),
+    ),
+    GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen()),
+    GoRoute(
+      path: '/orders/:ref',
+      builder: (_, s) => OrderDetailScreen(reference: s.pathParameters['ref']!),
+    ),
+    GoRoute(path: '/pro/products', builder: (_, _) => const ProProductsScreen()),
+    GoRoute(path: '/pro/orders', builder: (_, _) => const ProOrdersScreen()),
+    GoRoute(
+      path: '/pro/orders/:ref',
+      builder: (_, s) => ProOrderDetailScreen(reference: s.pathParameters['ref']!),
     ),
     GoRoute(
       path: '/booking/:ref',
@@ -131,7 +157,13 @@ final appRouter = GoRouter(
 
 ChatScreen _chat(GoRouterState s, {required bool pro}) {
   final extra = s.extra is (Conversation?, String?) ? s.extra! as (Conversation?, String?) : (null, null);
-  return ChatScreen(id: int.tryParse(s.pathParameters['id']!) ?? 0, pro: pro, initial: extra.$1, booking: extra.$2);
+  return ChatScreen(
+    id: int.tryParse(s.pathParameters['id']!) ?? 0,
+    pro: pro,
+    initial: extra.$1,
+    booking: extra.$2,
+    draft: s.uri.queryParameters['draft'],
+  );
 }
 
 class _Shell extends ConsumerWidget {

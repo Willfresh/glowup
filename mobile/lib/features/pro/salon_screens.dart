@@ -13,6 +13,7 @@ import '../../core/api/pro_models.dart';
 import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
 import '../../core/widgets/ui.dart';
+import '../shop/shop.dart';
 import '../auth/auth_controller.dart';
 import '../location/area_chooser.dart';
 import '../location/search_area.dart';
@@ -27,7 +28,7 @@ import 'salon_position.dart';
 const _maxImageSide = 1600.0;
 const _imageQuality = 80;
 
-Future<String?> _pickImage(BuildContext context) async {
+Future<String?> pickProImage(BuildContext context) async {
   final source = await showModalBottomSheet<ImageSource>(
     useRootNavigator: true, // au-dessus de la barre de navigation flottante
     context: context,
@@ -74,7 +75,7 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
   bool _uploading = false;
 
   Future<void> _upload(Future<void> Function(String path) send, String done) async {
-    final path = await _pickImage(context);
+    final path = await pickProImage(context);
     if (path == null || !mounted) return;
     setState(() => _uploading = true);
     try {
@@ -195,6 +196,32 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
                             label: 'Voir ma fiche publique',
                             onTap: () => context.push('/salon/${s.slug}'),
                           ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  // Boutique (CONCEPTION §18) : articles et commandes reçues.
+                  ProSection(
+                    title: 'Boutique',
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    child: Column(
+                      children: [
+                        _LinkRow(
+                          icon: IconsaxPlusLinear.receipt_item,
+                          label: 'Commandes',
+                          value: switch (ref.watch(proOrdersProvider(true)).valueOrNull?.length) {
+                            null => 'Suivre les commandes de vos clientes',
+                            0 => 'Aucune en cours',
+                            final n => '$n en cours',
+                          },
+                          onTap: () => context.push('/pro/orders'),
+                        ),
+                        _LinkRow(
+                          icon: IconsaxPlusLinear.bag_2,
+                          label: 'Mes articles',
+                          value: 'Mèches, produits, soins à vendre',
+                          onTap: () => context.push('/pro/products'),
+                        ),
                       ],
                     ),
                   ),

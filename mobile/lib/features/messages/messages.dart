@@ -139,6 +139,12 @@ class MessagesRepository {
   });
 
   /// Salon : écrire à la cliente d'un rendez-vous.
+  /// Salon : écrire à la cliente d'une commande de la boutique.
+  Future<Conversation> openForOrder(String reference) => _call(() async {
+    final res = await _ref.read(dioProvider).post('/pro/orders/$reference/conversation');
+    return Conversation.fromJson((res.data['data'] as Map).cast<String, dynamic>());
+  });
+
   Future<Conversation> openForBooking(String reference) => _call(() async {
     final res = await _ref.read(dioProvider).post('/pro/bookings/$reference/conversation');
     return Conversation.fromJson((res.data['data'] as Map).cast<String, dynamic>());

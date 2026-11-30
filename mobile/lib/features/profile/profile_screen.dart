@@ -81,6 +81,14 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       if (!user.isSalon)
                         ListTile(
+                          leading: Icon(IconsaxPlusLinear.bag_2, color: c.ink),
+                          title: Text('Mes commandes', style: t.titleSmall),
+                          subtitle: Text('Articles achetés dans les boutiques des salons', style: t.bodySmall),
+                          trailing: Icon(IconsaxPlusLinear.arrow_right_3, size: 18, color: c.inkMuted),
+                          onTap: () => context.push('/orders'),
+                        ),
+                      if (!user.isSalon)
+                        ListTile(
                           leading: Icon(IconsaxPlusLinear.heart, color: c.ink),
                           title: Text('Mes favoris', style: t.titleSmall),
                           trailing: Icon(IconsaxPlusLinear.arrow_right_3, size: 18, color: c.inkMuted),

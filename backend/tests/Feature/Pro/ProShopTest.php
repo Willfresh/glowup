@@ -21,7 +21,8 @@ class ProShopTest extends ProTestCase
         $salon ??= $this->salon;
         $order = Order::forceCreate(array_merge([
             'reference' => 'GC'.Str::upper(Str::random(6)),
-            'user_id' => User::factory()->create(['name' => 'Ama Mensah', 'phone' => '+22890000001'])->id,
+            'user_id' => (User::where('phone', '+22890000001')->first()
+                ?? User::factory()->create(['name' => 'Ama Mensah', 'phone' => '+22890000001']))->id,
             'salon_id' => $salon->id,
             'status' => 'pending',
             'fulfillment' => 'delivery',
@@ -97,6 +98,17 @@ class ProShopTest extends ProTestCase
             ->assertJsonPath('data.status', 'cancelled')
             ->assertJsonPath('data.payment_status', 'refund_due');
         Notification::assertSentTo($o->user, OrderUpdated::class);
+    }
+
+    public function test_salon_can_write_to_the_client_of_an_order(): void
+    {
+        $o = $this->order();
+        $foreign = $this->order([], Salon::factory()->approved()->create());
+        Sanctum::actingAs($this->owner);
+
+        $this->postJson("/api/v1/pro/orders/{$o->reference}/conversation")->assertOk()
+            ->assertJsonPath('data.client.name', 'Ama M.');
+        $this->postJson("/api/v1/pro/orders/{$foreign->reference}/conversation")->assertNotFound(); // C2, B7
     }
 
     public function test_admin_sees_and_settles_order_refunds(): void

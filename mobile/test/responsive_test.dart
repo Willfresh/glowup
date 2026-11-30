@@ -83,8 +83,17 @@ void main() {
     '/login',
     '/register',
     '/location',
+    // Boutique (CONCEPTION §18)
+    '/salon/maison-akossiwa/boutique',
+    '/product/1',
+    '/salon/maison-akossiwa/commande',
+    '/orders',
+    '/orders/GCDEMO01',
   };
   final pro = {
+    '/pro/products',
+    '/pro/orders',
+    '/pro/orders/GCDEMO01',
     '/pro/agenda',
     '/pro/messages',
     '/pro/messages/1',
@@ -99,16 +108,21 @@ void main() {
   Future<void> check(WidgetTester tester, String route, {required bool isPro}) async {
     final user = ((isPro ? (fixtures['pro'] as Map)['/me'] : fixtures['/me']) as Map)['body']['data'];
     final failures = <String>[];
+    FlutterSecureStorage.setMockInitialValues({
+      'auth_token': 't',
+      'auth_user': jsonEncode(user),
+      'onboarding_done': '1',
+      'search_area': jsonEncode({'mode': 'city', 'name': 'Lomé', 'slug': 'lome'}),
+    });
+    // Une seule appli par écran : seuls la taille et le texte changent ensuite (le routeur
+    // est global ; deux arbres successifs se disputeraient ses clés de navigation).
+    final textScale = ValueNotifier<double>(1);
+    appRouter.go(route);
     for (final size in sizes) {
       for (final scale in scales) {
-        FlutterSecureStorage.setMockInitialValues({
-          'auth_token': 't',
-          'auth_user': jsonEncode(user),
-          'onboarding_done': '1',
-          'search_area': jsonEncode({'mode': 'city', 'name': 'Lomé', 'slug': 'lome'}),
-        });
         tester.view.physicalSize = size * 3;
         tester.view.devicePixelRatio = 3;
+        textScale.value = scale;
         final previous = FlutterError.onError;
         // Chaque débordement est décrit par les textes de la ligne fautive, pour savoir où corriger.
         FlutterError.onError = (e) {
@@ -128,22 +142,28 @@ void main() {
             '${e.exceptionAsString().split('\n').first} [${texts.where((t) => t.trim().isNotEmpty).join(' / ')}]',
           );
         };
-        appRouter.go(route);
         try {
           await tester.pumpWidget(
             ProviderScope(
-              key: UniqueKey(),
               overrides: [dioProvider.overrideWithValue(fakeDio(pro: isPro))],
               child: MaterialApp.router(
                 theme: buildAppTheme(),
                 routerConfig: appRouter,
-                builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-                  child: child!,
+                builder: (context, child) => ValueListenableBuilder<double>(
+                  valueListenable: textScale,
+                  builder: (context, s, _) => MediaQuery(
+                    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(s)),
+                    child: child!,
+                  ),
                 ),
               ),
             ),
           );
+          // Haut de page d'abord, puis bas de page.
+          for (final s in find.byType(Scrollable).evaluate().take(3).toList()) {
+            final st = (s as StatefulElement).state as ScrollableState;
+            if (st.position.hasContentDimensions) st.position.jumpTo(0);
+          }
           for (var i = 0; i < 8; i++) {
             await tester.pump(const Duration(milliseconds: 250));
           }
@@ -161,10 +181,10 @@ void main() {
         } finally {
           FlutterError.onError = previous;
         }
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(const Duration(seconds: 31)); // minuteries (non-lus toutes les 30 s)
       }
     }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 31)); // minuteries (non-lus toutes les 30 s)
     tester.view.reset();
     if (failures.isNotEmpty) {
       File(

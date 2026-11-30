@@ -195,10 +195,13 @@ class _ConversationTile extends StatelessWidget {
 
 /// Conversation ouverte : actualisée toutes les 5 s (pas de temps réel au MVP).
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key, required this.id, this.pro = false, this.initial, this.booking});
+  const ChatScreen({super.key, required this.id, this.pro = false, this.initial, this.booking, this.draft});
 
   final int id;
   final bool pro;
+
+  /// Début de message prérempli (question sur un article, une commande).
+  final String? draft;
 
   /// En-tête déjà connu (depuis la liste ou la fiche) ; sinon retrouvé dans la liste.
   final Conversation? initial;
@@ -226,6 +229,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void initState() {
     super.initState();
     _meta = widget.initial;
+    if (widget.draft != null) _input.text = widget.draft!;
     _input.addListener(() => setState(() {}));
     _load();
     _poll = Timer.periodic(kChatPollInterval, (_) => _refresh());
@@ -527,8 +531,9 @@ class _Composer extends StatelessWidget {
   }
 }
 
-/// Ouvre la conversation avec un salon (depuis sa fiche ou un rendez-vous).
-Future<void> openSalonChat(BuildContext context, WidgetRef ref, String slug, {String? booking}) async {
+/// Ouvre la conversation avec un salon (depuis sa fiche, un rendez-vous ou un article).
+/// [draft] : début de message prérempli (« À propos de l'article… »), modifiable.
+Future<void> openSalonChat(BuildContext context, WidgetRef ref, String slug, {String? booking, String? draft}) async {
   if (ref.read(authProvider).valueOrNull == null) {
     context.push(loginPath('/salon/$slug'));
     return;
@@ -536,7 +541,10 @@ Future<void> openSalonChat(BuildContext context, WidgetRef ref, String slug, {St
   try {
     final conv = await ref.read(messagesRepositoryProvider(false)).openWithSalon(slug);
     if (!context.mounted) return;
-    context.push('/messages/${conv.id}', extra: (conv, booking));
+    context.push(
+      '/messages/${conv.id}${draft == null ? '' : '?draft=${Uri.encodeComponent(draft)}'}',
+      extra: (conv, booking),
+    );
   } on ApiException catch (e) {
     if (context.mounted) GlowSnack.error(context, e.message);
   }

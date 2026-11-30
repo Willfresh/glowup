@@ -580,6 +580,7 @@
     "address": "Bè, Lomé",
     "seats": 2,
     "is_favorite": false,
+    "products_count": 6,
     "photos": [
      "http://localhost:8010/storage/demo/tresses-1.jpg",
      "http://localhost:8010/storage/demo/soins-visage-1.jpg",
@@ -718,20 +719,20 @@
     "date": "2026-11-30",
     "slots": [
      {
-      "time": "12:30",
-      "starts_at": "2026-11-30T12:30:00Z"
+      "time": "16:30",
+      "starts_at": "2026-11-30T16:30:00Z"
      },
      {
-      "time": "13:00",
-      "starts_at": "2026-11-30T13:00:00Z"
+      "time": "17:00",
+      "starts_at": "2026-11-30T17:00:00Z"
      },
      {
-      "time": "13:30",
-      "starts_at": "2026-11-30T13:30:00Z"
+      "time": "17:30",
+      "starts_at": "2026-11-30T17:30:00Z"
      },
      {
-      "time": "14:00",
-      "starts_at": "2026-11-30T14:00:00Z"
+      "time": "18:00",
+      "starts_at": "2026-11-30T18:00:00Z"
      }
     ]
    }
@@ -853,6 +854,468 @@
   "body": {
    "data": {
     "count": 0
+   }
+  }
+ },
+ "/salons/maison-akossiwa/products": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": 3,
+     "name": "Beurre de karité pur",
+     "description": "Karité non raffiné du nord du Togo, pot de 250 g. Nourrit cheveux et peau.",
+     "price": 2500,
+     "category": "soins",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true
+    },
+    {
+     "id": 4,
+     "name": "Huile de ricin",
+     "description": "Flacon de 100 ml, pour les pointes et la croissance.",
+     "price": 3000,
+     "category": "capillaires",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true
+    },
+    {
+     "id": 1,
+     "name": "Mèches X-Pression 1B",
+     "description": "Paquet de mèches pour tresses, couleur noir naturel (1B), 165 cm.",
+     "price": 1500,
+     "category": "meches",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true
+    },
+    {
+     "id": 2,
+     "name": "Mèches X-Pression ombré",
+     "description": "Dégradé noir et cuivré, idéal pour les box braids.",
+     "price": 2000,
+     "category": "meches",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true
+    },
+    {
+     "id": 6,
+     "name": "Spray hydratant pour tresses",
+     "description": "Rafraîchit le cuir chevelu entre deux lavages.",
+     "price": 3500,
+     "category": "capillaires",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true
+    },
+    {
+     "id": 5,
+     "name": "Bonnet en satin",
+     "description": "Protège les tresses et les cheveux la nuit.",
+     "price": 2000,
+     "category": "accessoires",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": false
+    }
+   ]
+  }
+ },
+ "/products": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": 9,
+     "name": "Peigne à queue",
+     "description": "Peigne fin pour les raies nettes.",
+     "price": 500,
+     "category": "accessoires",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "elegance-by-dede",
+      "name": "Élégance by Dédé",
+      "city": "Lomé",
+      "district": "Adidogomé",
+      "cover_thumb": null,
+      "phone": "+22891000002"
+     }
+    },
+    {
+     "id": 1,
+     "name": "Mèches X-Pression 1B",
+     "description": "Paquet de mèches pour tresses, couleur noir naturel (1B), 165 cm.",
+     "price": 1500,
+     "category": "meches",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "maison-akossiwa",
+      "name": "Maison Akossiwa",
+      "city": "Lomé",
+      "district": "Bè",
+      "cover_thumb": null,
+      "phone": "+22891000000"
+     }
+    },
+    {
+     "id": 12,
+     "name": "Savon noir africain",
+     "description": "Savon traditionnel, peaux normales à grasses.",
+     "price": 1500,
+     "category": "soins",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "zen-spa-baguida",
+      "name": "Zen Spa Baguida",
+      "city": "Lomé",
+      "district": "Baguida",
+      "cover_thumb": null,
+      "phone": "+22891000004"
+     }
+    },
+    {
+     "id": 2,
+     "name": "Mèches X-Pression ombré",
+     "description": "Dégradé noir et cuivré, idéal pour les box braids.",
+     "price": 2000,
+     "category": "meches",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "maison-akossiwa",
+      "name": "Maison Akossiwa",
+      "city": "Lomé",
+      "district": "Bè",
+      "cover_thumb": null,
+      "phone": "+22891000000"
+     }
+    },
+    {
+     "id": 11,
+     "name": "Huile pour cuticules",
+     "description": "Stylo pratique à glisser dans le sac.",
+     "price": 2000,
+     "category": "soins",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "nail-studio-lome",
+      "name": "Nail Studio Lomé",
+      "city": "Lomé",
+      "district": "Agoè",
+      "cover_thumb": null,
+      "phone": "+22891000003"
+     }
+    },
+    {
+     "id": 3,
+     "name": "Beurre de karité pur",
+     "description": "Karité non raffiné du nord du Togo, pot de 250 g. Nourrit cheveux et peau.",
+     "price": 2500,
+     "category": "soins",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "maison-akossiwa",
+      "name": "Maison Akossiwa",
+      "city": "Lomé",
+      "district": "Bè",
+      "cover_thumb": null,
+      "phone": "+22891000000"
+     }
+    },
+    {
+     "id": 8,
+     "name": "Gel coiffant tenue forte",
+     "description": "Pour les bords et les chignons.",
+     "price": 2500,
+     "category": "capillaires",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "elegance-by-dede",
+      "name": "Élégance by Dédé",
+      "city": "Lomé",
+      "district": "Adidogomé",
+      "cover_thumb": null,
+      "phone": "+22891000002"
+     }
+    },
+    {
+     "id": 4,
+     "name": "Huile de ricin",
+     "description": "Flacon de 100 ml, pour les pointes et la croissance.",
+     "price": 3000,
+     "category": "capillaires",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "maison-akossiwa",
+      "name": "Maison Akossiwa",
+      "city": "Lomé",
+      "district": "Bè",
+      "cover_thumb": null,
+      "phone": "+22891000000"
+     }
+    },
+    {
+     "id": 10,
+     "name": "Vernis semi-permanent",
+     "description": "Tenue deux à trois semaines. Plusieurs teintes au salon.",
+     "price": 3000,
+     "category": "maquillage",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "nail-studio-lome",
+      "name": "Nail Studio Lomé",
+      "city": "Lomé",
+      "district": "Agoè",
+      "cover_thumb": null,
+      "phone": "+22891000003"
+     }
+    },
+    {
+     "id": 6,
+     "name": "Spray hydratant pour tresses",
+     "description": "Rafraîchit le cuir chevelu entre deux lavages.",
+     "price": 3500,
+     "category": "capillaires",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "maison-akossiwa",
+      "name": "Maison Akossiwa",
+      "city": "Lomé",
+      "district": "Bè",
+      "cover_thumb": null,
+      "phone": "+22891000000"
+     }
+    },
+    {
+     "id": 13,
+     "name": "Huile de massage coco",
+     "description": "Coco et citronnelle, flacon de 200 ml.",
+     "price": 4000,
+     "category": "soins",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "zen-spa-baguida",
+      "name": "Zen Spa Baguida",
+      "city": "Lomé",
+      "district": "Baguida",
+      "cover_thumb": null,
+      "phone": "+22891000004"
+     }
+    },
+    {
+     "id": 7,
+     "name": "Mèches bouclées (water wave)",
+     "description": "Mèches ondulées pour crochet braids, 3 paquets.",
+     "price": 4500,
+     "category": "meches",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": true,
+     "salon": {
+      "slug": "elegance-by-dede",
+      "name": "Élégance by Dédé",
+      "city": "Lomé",
+      "district": "Adidogomé",
+      "cover_thumb": null,
+      "phone": "+22891000002"
+     }
+    },
+    {
+     "id": 5,
+     "name": "Bonnet en satin",
+     "description": "Protège les tresses et les cheveux la nuit.",
+     "price": 2000,
+     "category": "accessoires",
+     "photo": null,
+     "photo_thumb": null,
+     "in_stock": false,
+     "salon": {
+      "slug": "maison-akossiwa",
+      "name": "Maison Akossiwa",
+      "city": "Lomé",
+      "district": "Bè",
+      "cover_thumb": null,
+      "phone": "+22891000000"
+     }
+    }
+   ],
+   "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+   },
+   "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 1,
+    "links": [
+     {
+      "url": null,
+      "label": "&laquo; Previous",
+      "page": null,
+      "active": false
+     },
+     {
+      "url": null,
+      "label": "1",
+      "page": 1,
+      "active": true
+     },
+     {
+      "url": null,
+      "label": "Next &raquo;",
+      "page": null,
+      "active": false
+     }
+    ],
+    "path": null,
+    "per_page": 20,
+    "to": 13,
+    "total": 13
+   }
+  }
+ },
+ "/products/1": {
+  "status": 200,
+  "body": {
+   "data": {
+    "id": 1,
+    "name": "Mèches X-Pression 1B",
+    "description": "Paquet de mèches pour tresses, couleur noir naturel (1B), 165 cm.",
+    "price": 1500,
+    "category": "meches",
+    "photo": null,
+    "photo_thumb": null,
+    "in_stock": true,
+    "salon": {
+     "slug": "maison-akossiwa",
+     "name": "Maison Akossiwa",
+     "city": "Lomé",
+     "district": "Bè",
+     "cover_thumb": null,
+     "phone": "+22891000000"
+    }
+   }
+  }
+ },
+ "/orders": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "reference": "GCDEMO01",
+     "status": "pending",
+     "fulfillment": "delivery",
+     "payment_mode": "on_site",
+     "payment_status": "on_site",
+     "total": 8500,
+     "note": "Pour mes box braids de samedi.",
+     "created_at": "2026-11-30T15:18:12Z",
+     "cancelled_by": null,
+     "cancel_reason": null,
+     "delivery": {
+      "lat": 6.1375,
+      "lng": 1.2123,
+      "address": "Bè Kpota, portail bleu après la pharmacie"
+     },
+     "can_pay": false,
+     "can_cancel": true,
+     "items": [
+      {
+       "product_id": 1,
+       "name": "Mèches X-Pression 1B",
+       "unit_price": 1500,
+       "quantity": 4,
+       "photo": null
+      },
+      {
+       "product_id": 3,
+       "name": "Beurre de karité pur",
+       "unit_price": 2500,
+       "quantity": 1,
+       "photo": null
+      }
+     ],
+     "salon": {
+      "slug": "maison-akossiwa",
+      "name": "Maison Akossiwa",
+      "phone": "+22891000000",
+      "address": "Bè, Lomé",
+      "cover": null
+     }
+    }
+   ]
+  }
+ },
+ "/orders/GCDEMO01": {
+  "status": 200,
+  "body": {
+   "data": {
+    "reference": "GCDEMO01",
+    "status": "pending",
+    "fulfillment": "delivery",
+    "payment_mode": "on_site",
+    "payment_status": "on_site",
+    "total": 8500,
+    "note": "Pour mes box braids de samedi.",
+    "created_at": "2026-11-30T15:18:12Z",
+    "cancelled_by": null,
+    "cancel_reason": null,
+    "delivery": {
+     "lat": 6.1375,
+     "lng": 1.2123,
+     "address": "Bè Kpota, portail bleu après la pharmacie"
+    },
+    "can_pay": false,
+    "can_cancel": true,
+    "items": [
+     {
+      "product_id": 1,
+      "name": "Mèches X-Pression 1B",
+      "unit_price": 1500,
+      "quantity": 4,
+      "photo": null
+     },
+     {
+      "product_id": 3,
+      "name": "Beurre de karité pur",
+      "unit_price": 2500,
+      "quantity": 1,
+      "photo": null
+     }
+    ],
+    "salon": {
+     "slug": "maison-akossiwa",
+     "name": "Maison Akossiwa",
+     "phone": "+22891000000",
+     "address": "Bè, Lomé",
+     "cover": null
+    }
    }
   }
  },
@@ -1352,6 +1815,185 @@
       "created_at": "2026-11-30T01:20:48Z"
      }
     ]
+   }
+  },
+  "/pro/products": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "id": 3,
+      "name": "Beurre de karité pur",
+      "description": "Karité non raffiné du nord du Togo, pot de 250 g. Nourrit cheveux et peau.",
+      "price": 2500,
+      "category": "soins",
+      "photo": null,
+      "photo_thumb": null,
+      "in_stock": true,
+      "is_active": true
+     },
+     {
+      "id": 5,
+      "name": "Bonnet en satin",
+      "description": "Protège les tresses et les cheveux la nuit.",
+      "price": 2000,
+      "category": "accessoires",
+      "photo": null,
+      "photo_thumb": null,
+      "in_stock": false,
+      "is_active": true
+     },
+     {
+      "id": 4,
+      "name": "Huile de ricin",
+      "description": "Flacon de 100 ml, pour les pointes et la croissance.",
+      "price": 3000,
+      "category": "capillaires",
+      "photo": null,
+      "photo_thumb": null,
+      "in_stock": true,
+      "is_active": true
+     },
+     {
+      "id": 1,
+      "name": "Mèches X-Pression 1B",
+      "description": "Paquet de mèches pour tresses, couleur noir naturel (1B), 165 cm.",
+      "price": 1500,
+      "category": "meches",
+      "photo": null,
+      "photo_thumb": null,
+      "in_stock": true,
+      "is_active": true
+     },
+     {
+      "id": 2,
+      "name": "Mèches X-Pression ombré",
+      "description": "Dégradé noir et cuivré, idéal pour les box braids.",
+      "price": 2000,
+      "category": "meches",
+      "photo": null,
+      "photo_thumb": null,
+      "in_stock": true,
+      "is_active": true
+     },
+     {
+      "id": 6,
+      "name": "Spray hydratant pour tresses",
+      "description": "Rafraîchit le cuir chevelu entre deux lavages.",
+      "price": 3500,
+      "category": "capillaires",
+      "photo": null,
+      "photo_thumb": null,
+      "in_stock": true,
+      "is_active": true
+     }
+    ]
+   }
+  },
+  "/pro/orders": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "reference": "GCDEMO01",
+      "status": "pending",
+      "fulfillment": "delivery",
+      "payment_mode": "on_site",
+      "payment_status": "on_site",
+      "total": 8500,
+      "note": "Pour mes box braids de samedi.",
+      "created_at": "2026-11-30T15:18:12Z",
+      "cancelled_by": null,
+      "cancel_reason": null,
+      "delivery": {
+       "lat": 6.1375,
+       "lng": 1.2123,
+       "address": "Bè Kpota, portail bleu après la pharmacie"
+      },
+      "can_pay": false,
+      "can_cancel": true,
+      "items": [
+       {
+        "product_id": 1,
+        "name": "Mèches X-Pression 1B",
+        "unit_price": 1500,
+        "quantity": 4,
+        "photo": null
+       },
+       {
+        "product_id": 3,
+        "name": "Beurre de karité pur",
+        "unit_price": 2500,
+        "quantity": 1,
+        "photo": null
+       }
+      ],
+      "salon": {
+       "slug": "maison-akossiwa",
+       "name": "Maison Akossiwa",
+       "phone": "+22891000000",
+       "address": "Bè, Lomé",
+       "cover": null
+      },
+      "client": {
+       "id": 1,
+       "name": "Ama Mensah",
+       "phone": "+22890000001"
+      }
+     }
+    ]
+   }
+  },
+  "/pro/orders/GCDEMO01": {
+   "status": 200,
+   "body": {
+    "data": {
+     "reference": "GCDEMO01",
+     "status": "pending",
+     "fulfillment": "delivery",
+     "payment_mode": "on_site",
+     "payment_status": "on_site",
+     "total": 8500,
+     "note": "Pour mes box braids de samedi.",
+     "created_at": "2026-11-30T15:18:12Z",
+     "cancelled_by": null,
+     "cancel_reason": null,
+     "delivery": {
+      "lat": 6.1375,
+      "lng": 1.2123,
+      "address": "Bè Kpota, portail bleu après la pharmacie"
+     },
+     "can_pay": false,
+     "can_cancel": true,
+     "items": [
+      {
+       "product_id": 1,
+       "name": "Mèches X-Pression 1B",
+       "unit_price": 1500,
+       "quantity": 4,
+       "photo": null
+      },
+      {
+       "product_id": 3,
+       "name": "Beurre de karité pur",
+       "unit_price": 2500,
+       "quantity": 1,
+       "photo": null
+      }
+     ],
+     "salon": {
+      "slug": "maison-akossiwa",
+      "name": "Maison Akossiwa",
+      "phone": "+22891000000",
+      "address": "Bè, Lomé",
+      "cover": null
+     },
+     "client": {
+      "id": 1,
+      "name": "Ama Mensah",
+      "phone": "+22890000001"
+     }
+    }
    }
   }
  }

@@ -49,6 +49,16 @@ class ConversationController extends ProController
         return response()->json(['data' => $this->messaging->conversationRow($c->load(['salon', 'client', 'lastMessage']), self::SIDE)]);
     }
 
+    /** Écrire à la cliente d'une commande de la boutique (CONCEPTION §18). */
+    public function openForOrder(Request $request, string $reference): JsonResponse
+    {
+        $salon = $this->salon($request);
+        $order = $salon->orders()->where('reference', $reference)->firstOrFail();
+        $c = Conversation::firstOrCreate(['user_id' => $order->user_id, 'salon_id' => $salon->id]);
+
+        return response()->json(['data' => $this->messaging->conversationRow($c->load(['salon', 'client', 'lastMessage']), self::SIDE)]);
+    }
+
     public function messages(Request $request, int $conversation): JsonResponse
     {
         $c = $this->own($request, $conversation);

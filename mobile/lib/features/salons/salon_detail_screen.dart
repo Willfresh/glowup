@@ -14,6 +14,7 @@ import '../bookings/booking_repository.dart';
 import '../reviews/review_widgets.dart';
 import '../map/salon_map.dart';
 import '../messages/messages_screens.dart';
+import '../shop/shop_widgets.dart';
 import 'salon_repository.dart';
 import 'salon_widgets.dart';
 
@@ -224,6 +225,11 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                           },
                         ),
                         const SizedBox(height: AppSpacing.xs),
+                      ],
+                      // Boutique du salon (CONCEPTION §18) : seulement s'il vend des articles.
+                      if (salon.productsCount > 0) ...[
+                        const SizedBox(height: AppSpacing.xl),
+                        SalonShopSection(slug: widget.slug, count: salon.productsCount),
                       ],
                       const SizedBox(height: AppSpacing.xl),
                       Text('Horaires', style: t.headlineSmall),

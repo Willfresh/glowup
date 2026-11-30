@@ -220,9 +220,13 @@ class SalonDetail {
     required this.services,
     required this.reviews,
     this.isFavorite = false,
+    this.productsCount = 0,
   });
 
   final bool isFavorite;
+
+  /// Articles en vente dans la boutique du salon (CONCEPTION §18).
+  final int productsCount;
   final SalonSummary summary;
   final String? description;
   final String? phone;
@@ -238,6 +242,7 @@ class SalonDetail {
   factory SalonDetail.fromJson(Map<String, dynamic> j) => SalonDetail(
     summary: SalonSummary.fromJson(j),
     isFavorite: j['is_favorite'] == true,
+    productsCount: _int(j['products_count']),
     description: j['description'] as String?,
     phone: j['phone'] as String?,
     address: j['address'] as String?,

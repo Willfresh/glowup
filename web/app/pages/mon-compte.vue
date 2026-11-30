@@ -5,13 +5,20 @@ useSeoMeta({ title: 'Mes rendez-vous · GlowUp', robots: 'noindex' })
 
 const { user, logout } = useSession()
 const bookings = ref<any[] | null>(null)
-const tab = ref<'upcoming' | 'past'>('upcoming')
+const tab = ref<'upcoming' | 'past' | 'orders'>(useRoute().query.onglet === 'commandes' ? 'orders' : 'upcoming')
+/** Commandes de la boutique des salons (CONCEPTION §18). */
+const orders = ref<any[] | null>(null)
 
 onMounted(async () => {
   try {
     bookings.value = (await api<{ data: any[] }>('/bookings')).data
   } catch {
     bookings.value = []
+  }
+  try {
+    orders.value = (await api<{ data: any[] }>('/orders')).data
+  } catch {
+    orders.value = []
   }
 })
 
@@ -58,9 +65,28 @@ async function signOut() {
     <div class="tabs" role="tablist">
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'upcoming' }" :aria-selected="tab === 'upcoming'" @click="tab = 'upcoming'">À venir</button>
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'past' }" :aria-selected="tab === 'past'" @click="tab = 'past'">Historique</button>
+      <button role="tab" class="tab" :class="{ 'is-active': tab === 'orders' }" :aria-selected="tab === 'orders'" @click="tab = 'orders'">Commandes</button>
     </div>
 
-    <div v-if="bookings === null" class="list"><div v-for="i in 3" :key="i" class="skeleton skel" /></div>
+    <template v-if="tab === 'orders'">
+      <div v-if="orders === null" class="list"><div v-for="i in 2" :key="i" class="skeleton skel" /></div>
+      <div v-else-if="!orders.length" class="empty">
+        <h2>Aucune commande</h2>
+        <p class="muted">Les salons vendent mèches, produits capillaires et soins dans leur boutique.</p>
+        <NuxtLink to="/articles" class="btn">Trouver un article</NuxtLink>
+      </div>
+      <div v-else class="list">
+        <NuxtLink v-for="(o, i) in orders" :key="o.reference" :to="`/commandes/${o.reference}`" class="item item--order reveal" :style="{ '--i': i }">
+          <span class="item__body">
+            <strong>{{ o.salon?.name }}</strong>
+            <span class="muted">{{ o.items.map((x: any) => `${x.quantity} × ${x.name}`).join(', ') }}</span>
+            <span class="muted small num">{{ formatMoney(o.total) }} · {{ o.fulfillment === 'delivery' ? 'Livraison' : 'Retrait au salon' }}</span>
+          </span>
+          <StatusPill :tone="orderStatusTone(o.status)" :label="orderStatusLabel(o)" />
+        </NuxtLink>
+      </div>
+    </template>
+    <div v-else-if="bookings === null" class="list"><div v-for="i in 3" :key="i" class="skeleton skel" /></div>
     <div v-else-if="!list.length" class="empty">
       <h2>{{ tab === 'upcoming' ? 'Aucun rendez-vous à venir' : "Aucun rendez-vous dans l'historique" }}</h2>
       <NuxtLink v-if="tab === 'upcoming'" to="/salons" class="btn">Trouver un salon</NuxtLink>
@@ -109,5 +135,7 @@ async function signOut() {
 .item__body { display: grid; gap: var(--space-1); min-width: 0; }
 .empty { text-align: center; padding: var(--space-12) 0; display: grid; gap: var(--space-4); justify-items: center; }
 .row { display: grid; gap: var(--space-1); }
+.item--order { grid-template-columns: 1fr auto; }
+.small { font-size: var(--step--1); }
 .rebook { justify-self: start; margin-left: var(--space-4); color: var(--color-primary); font-weight: 500; text-decoration: none; font-size: var(--step--1); }
 </style>

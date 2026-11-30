@@ -94,6 +94,7 @@ Route::prefix('v1')->group(function () {
             Route::get('conversations/unread-count', [Pro\ConversationController::class, 'unreadCount']);
             Route::post('clients/{client}/conversation', [Pro\ConversationController::class, 'openForClient']);
             Route::post('bookings/{reference}/conversation', [Pro\ConversationController::class, 'openForBooking']);
+            Route::post('orders/{reference}/conversation', [Pro\ConversationController::class, 'openForOrder']);
             Route::get('conversations/{conversation}/messages', [Pro\ConversationController::class, 'messages'])->whereNumber('conversation');
             Route::post('conversations/{conversation}/messages', [Pro\ConversationController::class, 'send'])->whereNumber('conversation')->middleware('throttle:30,1,messages');
             Route::post('conversations/{conversation}/read', [Pro\ConversationController::class, 'read'])->whereNumber('conversation');

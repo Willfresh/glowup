@@ -43,11 +43,12 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
         </NuxtLink>
         <nav class="nav" :class="{ 'nav--open': menuOpen }" aria-label="Navigation principale">
           <NuxtLink to="/salons">Trouver un salon</NuxtLink>
+          <NuxtLink to="/articles">Boutiques</NuxtLink>
           <NuxtLink to="/pros">Vous avez un salon ?</NuxtLink>
           <!-- La session n'est connue que dans le navigateur : pas d'écart au rendu serveur. -->
           <ClientOnly>
             <NuxtLink v-if="user" to="/messages">Messages<span v-if="unread" class="nav__badge num">{{ unread }}</span></NuxtLink>
-            <NuxtLink v-if="user" to="/mon-compte">Mes rendez-vous</NuxtLink>
+            <NuxtLink v-if="user" to="/mon-compte">Mon compte</NuxtLink>
             <NuxtLink v-else to="/connexion">Se connecter</NuxtLink>
             <template #fallback><NuxtLink to="/connexion">Se connecter</NuxtLink></template>
           </ClientOnly>

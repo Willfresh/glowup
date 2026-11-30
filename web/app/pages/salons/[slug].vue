@@ -143,6 +143,16 @@ async function reserve() {
     booking.value = false
   }
 }
+// ---------- Boutique (CONCEPTION §18) ----------
+const products = ref<any[] | null>(null)
+const cart = useCart(slug)
+onMounted(async () => {
+  if (!salon.value.products_count) return
+  try {
+    products.value = (await $fetch<{ data: any[] }>(`/salons/${slug}/products`, { baseURL: config.public.apiBase })).data
+  } catch { products.value = [] }
+})
+
 const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`)
 </script>
 
@@ -177,6 +187,21 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
             </button>
           </li>
         </ul>
+
+        <!-- Boutique du salon (CONCEPTION §18) : seulement s'il vend des articles. -->
+        <template v-if="salon.products_count">
+          <div class="shop-head">
+            <h2>Boutique</h2>
+            <NuxtLink :to="`/boutique/${salon.slug}`" class="link">{{ salon.products_count > 1 ? `Les ${salon.products_count} articles →` : 'Voir →' }}</NuxtLink>
+          </div>
+          <p class="muted shop-sub">Mèches, produits et soins vendus par le salon : retrait sur place ou livraison.</p>
+          <div class="shop">
+            <template v-if="products">
+              <ProductCard v-for="p in products.slice(0, 4)" :key="p.id" :product="p" :in-cart="cart.quantityOf(p.id)" />
+            </template>
+            <span v-for="i in products ? 0 : 4" v-else :key="i" class="skeleton shop__skel" />
+          </div>
+        </template>
 
         <!-- Avis : réels, liés à des RDV honorés ; auteur en prénom + initiale -->
         <h2 id="avis">Avis <span v-if="salon.rating_count" class="reviews__sum muted">· {{ String(salon.rating_avg).replace('.', ',') }} sur 5 · {{ salon.rating_count }} avis</span></h2>
@@ -308,6 +333,13 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
 .service__name { font-weight: 500; }
 .service__price { font-weight: 600; color: var(--color-primary); white-space: nowrap; }
 
+.shop-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin: var(--space-12) 0 0; }
+.shop-head h2 { margin: 0; }
+.shop-head .link { display: inline-flex; align-items: center; min-height: 44px; }
+.shop-sub { margin: var(--space-1) 0 var(--space-4); }
+.shop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.shop__skel { aspect-ratio: 3 / 4; border-radius: var(--radius-md); }
+@media (max-width: 640px) { .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .reviews__sum { font-family: var(--font-body); font-size: var(--step-0); font-weight: 400; }
 .reviews { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
 .review { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-line); }
