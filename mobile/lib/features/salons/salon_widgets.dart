@@ -21,13 +21,18 @@ class SalonImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url == null) return _NoPhoto(name: name, monogramStyle: monogramStyle);
-    return CachedNetworkImage(
-      imageUrl: url!,
-      fit: fit,
-      fadeInDuration: AppDurations.micro,
-      placeholder: (_, _) => const GlowSkeleton(radius: BorderRadius.zero), // reflet pendant le téléchargement
-      // Photo existante mais non chargée (réseau faible) : pas de « Photos à venir ».
-      errorWidget: (_, _, _) => _NoPhoto(name: name, monogramStyle: monogramStyle, soon: false),
+    // Décodée à la taille affichée : une photo de 2000 px dans une carte de 150 px
+    // coûtait du temps à chaque défilement et beaucoup de mémoire.
+    return LayoutBuilder(
+      builder: (context, box) => CachedNetworkImage(
+        imageUrl: url!,
+        fit: fit,
+        memCacheWidth: GlowImages.coverCacheWidth(context, box),
+        fadeInDuration: AppDurations.micro,
+        placeholder: (_, _) => const GlowSkeleton(radius: BorderRadius.zero), // reflet pendant le téléchargement
+        // Photo existante mais non chargée (réseau faible) : pas de « Photos à venir ».
+        errorWidget: (_, _, _) => _NoPhoto(name: name, monogramStyle: monogramStyle, soon: false),
+      ),
     );
   }
 }

@@ -21,12 +21,15 @@ class ProductImage extends StatelessWidget {
     final url = thumb ? (product.photoThumb ?? product.photo) : (product.photo ?? product.photoThumb);
     final placeholder = _CategoryArt(icon: product.categoryIcon, size: iconSize);
     if (url == null) return placeholder;
-    return CachedNetworkImage(
-      imageUrl: url,
-      fit: BoxFit.cover,
-      fadeInDuration: AppDurations.micro,
-      placeholder: (_, _) => const GlowSkeleton(radius: BorderRadius.zero),
-      errorWidget: (_, _, _) => placeholder,
+    return LayoutBuilder(
+      builder: (context, box) => CachedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        memCacheWidth: GlowImages.coverCacheWidth(context, box), // décodée à la taille affichée
+        fadeInDuration: AppDurations.micro,
+        placeholder: (_, _) => const GlowSkeleton(radius: BorderRadius.zero),
+        errorWidget: (_, _, _) => placeholder,
+      ),
     );
   }
 }
@@ -175,24 +178,32 @@ class ProductGrid extends StatelessWidget {
       sliver: SliverLayoutBuilder(
         builder: (context, box) {
           final columns = (box.crossAxisExtent / 190).floor().clamp(2, 5);
-          final scale = MediaQuery.textScalerOf(context).scale(1);
-          // Marges fixes + nom sur 2 lignes, prix (et salon) qui grandissent avec le texte.
-          final textHeight = 28 + (showSalon ? 104.0 : 80.0) * scale;
-          final width = (box.crossAxisExtent - AppSpacing.gap * (columns - 1)) / columns;
-          return SliverGrid.builder(
-            itemCount: products.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              mainAxisSpacing: AppSpacing.gap,
-              crossAxisSpacing: AppSpacing.gap,
-              mainAxisExtent: width + textHeight,
+          final rows = (products.length / columns).ceil();
+          // Rangées à la hauteur de leur plus grande carte : ni vide sous un nom court,
+          // ni débordement avec un nom sur deux lignes ou un texte agrandi.
+          return SliverList.separated(
+            itemCount: rows,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gap),
+            itemBuilder: (context, r) => IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var c = 0; c < columns; c++) ...[
+                    if (c > 0) const SizedBox(width: AppSpacing.gap),
+                    Expanded(
+                      child: r * columns + c < products.length
+                          ? ProductCard(
+                              product: products[r * columns + c],
+                              showSalon: showSalon,
+                              inCart: cart?.quantityOf(products[r * columns + c].id) ?? 0,
+                              onTap: () => onTap(products[r * columns + c]),
+                            ).entrance(context, r * columns + c)
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
             ),
-            itemBuilder: (_, i) => ProductCard(
-              product: products[i],
-              showSalon: showSalon,
-              inCart: cart?.quantityOf(products[i].id) ?? 0,
-              onTap: () => onTap(products[i]),
-            ).entrance(context, i),
           );
         },
       ),

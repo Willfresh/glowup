@@ -34,6 +34,16 @@ class GlowImages {
   /// Largeur de décodage : on ne garde pas en mémoire des images plus grandes qu'affichées.
   static int cacheWidth(BuildContext context, double logicalWidth) =>
       (logicalWidth * MediaQuery.devicePixelRatioOf(context)).round();
+
+  /// Largeur de décodage d'une photo recadrée (`BoxFit.cover`) dans [box] : une photo
+  /// paysage dans un cadre haut doit être décodée plus large que le cadre (×1,5 couvre
+  /// le 3:2). `null` si le cadre n'a pas de taille finie : décodage normal.
+  static int? coverCacheWidth(BuildContext context, BoxConstraints box) {
+    final w = box.maxWidth, h = box.maxHeight;
+    if (!w.isFinite || w <= 0) return null;
+    final needed = h.isFinite ? (w > h * 1.5 ? w : h * 1.5) : w;
+    return cacheWidth(context, needed).clamp(64, 2048);
+  }
 }
 
 class Inspiration {

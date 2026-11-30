@@ -32,6 +32,8 @@ class GlowUpApp extends ConsumerWidget {
     return MaterialApp.router(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
+      // Mesure de fluidité : --dart-define=PERF_OVERLAY=true (graphes des temps d'image).
+      showPerformanceOverlay: const bool.fromEnvironment('PERF_OVERLAY'),
       theme: buildAppTheme(),
       darkTheme: buildAppTheme(brightness: Brightness.dark),
       themeMode: ref.watch(themeModeProvider),
