@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
+import 'legal_links.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -134,6 +135,11 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xl, AppSpacing.screen, AppSpacing.xs),
+              child: Text('Informations'.toUpperCase(), style: t.labelSmall),
+            ),
+            const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.screen), child: LegalLinks()),
             if (user != null) ...[
               const SizedBox(height: AppSpacing.xl),
               Padding(
@@ -146,6 +152,13 @@ class ProfileScreen extends ConsumerWidget {
                     await ref.read(authProvider.notifier).logout();
                     if (context.mounted) GlowSnack.show(context, 'Vous êtes déconnecté.');
                   },
+                ),
+              ),
+              // Discret mais toujours accessible (exigence Google Play).
+              Center(
+                child: TextButton(
+                  onPressed: () => context.push('/profile/delete'),
+                  child: Text('Supprimer mon compte', style: t.bodySmall?.copyWith(color: c.inkMuted)),
                 ),
               ),
             ],

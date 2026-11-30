@@ -67,6 +67,14 @@ class ConversationController extends ProController
         return response()->json(['data' => $this->messaging->messageRow($m->load('booking'), self::SIDE)], 201);
     }
 
+    public function report(Request $request, int $conversation, int $message): JsonResponse
+    {
+        $data = $request->validate(['reason' => ['nullable', 'string', 'max:255']]);
+        $m = $this->messaging->report($this->own($request, $conversation), $message, self::SIDE, $data['reason'] ?? null);
+
+        return response()->json(['data' => $this->messaging->messageRow($m->load('booking'), self::SIDE)]);
+    }
+
     public function read(Request $request, int $conversation): Response
     {
         $this->messaging->markRead($this->own($request, $conversation), self::SIDE);

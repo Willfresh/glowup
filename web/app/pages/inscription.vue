@@ -58,6 +58,8 @@ async function submit() {
         <span v-if="errors.password" class="error">{{ errors.password }}</span>
       </div>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <p class="muted small consent">En créant un compte, vous acceptez les <NuxtLink to="/cgu" class="link">conditions d'utilisation</NuxtLink>
+        et la <NuxtLink to="/confidentialite" class="link">politique de confidentialité</NuxtLink>.</p>
       <button class="btn" :disabled="busy">{{ busy ? 'Création…' : pro ? 'Créer mon espace pro' : 'Créer mon compte' }}</button>
     </form>
     <p class="muted">Déjà inscrit ? <NuxtLink :to="{ path: '/connexion', query: route.query }" class="link">Se connecter</NuxtLink></p>
@@ -65,6 +67,7 @@ async function submit() {
 </template>
 
 <style scoped>
+.consent { margin: 0; font-size: var(--step--1); }
 .form { display: grid; gap: var(--space-4); margin-top: var(--space-2); }
 .link { color: var(--color-primary); font-weight: 500; }
 </style>

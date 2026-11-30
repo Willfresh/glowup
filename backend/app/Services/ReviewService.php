@@ -72,6 +72,9 @@ class ReviewService
     /** « Ama Mensah » → « Ama M. » (V6). */
     public static function displayName(?string $name): string
     {
+        if ($name === User::DELETED_NAME) {
+            return $name; // compte supprimé : pas d'initiale fantaisiste
+        }
         $parts = preg_split('/\s+/', trim((string) $name)) ?: [];
         if ($parts === [] || $parts[0] === '') {
             return 'Client GlowUp';

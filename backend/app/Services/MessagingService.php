@@ -55,6 +55,20 @@ class MessagingService
         return $message;
     }
 
+    /**
+     * Signaler un message reçu (M1). Un seul signalement par message, jamais
+     * sur ses propres messages (M2). Le message reste visible jusqu'à la décision.
+     */
+    public function report(Conversation $conversation, int $messageId, string $side, ?string $reason): Message
+    {
+        $message = $conversation->messages()->findOrFail($messageId);
+        abort_if($message->side === $side, 403, 'Vous ne pouvez pas signaler votre propre message.');
+        abort_if($message->reported_at !== null || $message->hidden_at !== null, 409, 'Ce message a déjà été signalé.');
+        $message->forceFill(['reported_at' => now(), 'report_reason' => $reason])->save();
+
+        return $message;
+    }
+
     public function markRead(Conversation $conversation, string $side): void
     {
         $last = (int) $conversation->messages()->max('id');
@@ -73,7 +87,10 @@ class MessagingService
     {
         return [
             'id' => $m->id,
-            'body' => $m->body,
+            // M1 : un message retiré par la modération n'est plus lisible.
+            'body' => $m->hidden_at ? 'Message retiré par la modération.' : $m->body,
+            'hidden' => $m->hidden_at !== null,
+            'reported' => $m->reported_at !== null,
             'side' => $m->side,
             'mine' => $m->side === $viewerSide,
             'booking' => $m->booking?->reference,
@@ -88,7 +105,7 @@ class MessagingService
         $row = [
             'id' => $c->id,
             'last_message' => $last ? [
-                'body' => mb_strimwidth($last->body, 0, 120, '…'),
+                'body' => $last->hidden_at ? 'Message retiré par la modération.' : mb_strimwidth($last->body, 0, 120, '…'),
                 'mine' => $last->side === $viewerSide,
                 'created_at' => $last->created_at->toIso8601ZuluString(),
             ] : null,

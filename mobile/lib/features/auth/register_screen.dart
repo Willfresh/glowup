@@ -6,6 +6,7 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
+import '../profile/legal_links.dart';
 import 'auth_controller.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -147,7 +148,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 subtitle: Text('Salon, institut, barbier ou indépendant', style: t.bodySmall),
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.md),
+            // Consentement : liens vers les textes complets (CONCEPTION §17).
+            Wrap(
+              children: [
+                Text('En créant un compte, vous acceptez les ', style: t.bodySmall),
+                GestureDetector(
+                  onTap: () => openLegal('/cgu'),
+                  child: Text("conditions d'utilisation", style: t.bodySmall?.copyWith(decoration: TextDecoration.underline)),
+                ),
+                Text(' et la ', style: t.bodySmall),
+                GestureDetector(
+                  onTap: () => openLegal('/confidentialite'),
+                  child: Text('politique de confidentialité', style: t.bodySmall?.copyWith(decoration: TextDecoration.underline)),
+                ),
+                Text('.', style: t.bodySmall),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
             PillButton(label: _busy ? 'Création…' : 'Créer mon compte', onPressed: _busy ? null : _submit),
             const SizedBox(height: AppSpacing.xl),
           ],

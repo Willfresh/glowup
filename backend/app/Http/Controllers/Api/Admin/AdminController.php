@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProSalonResource;
 use App\Models\AdminLog;
 use App\Models\Booking;
+use App\Models\Message;
 use App\Models\Payment;
 use App\Models\Review;
 use App\Models\Salon;
@@ -72,6 +73,7 @@ class AdminController extends Controller
                 'amount' => (int) (clone $duplicates)->sum('amount'),
             ],
             'reviews_reported' => Review::whereNotNull('reported_at')->where('status', 'visible')->count(),
+            'messages_reported' => Message::whereNotNull('reported_at')->whereNull('hidden_at')->count(),
         ]]);
     }
 

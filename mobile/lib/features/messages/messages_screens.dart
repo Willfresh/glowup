@@ -67,7 +67,9 @@ class ConversationsScreen extends ConsumerWidget {
                 child: list.when(
                   loading: () => const GlowLoaderCentered(),
                   error: (e, _) => ListView(
-                    children: [GlowErrorState(message: '$e', onRetry: () => ref.invalidate(conversationsProvider(pro)))],
+                    children: [
+                      GlowErrorState(message: '$e', onRetry: () => ref.invalidate(conversationsProvider(pro))),
+                    ],
                   ),
                   data: (items) => items.isEmpty
                       ? ListView(
@@ -289,6 +291,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  /// Appui long sur un message reçu → « Signaler » (M1).
+  Future<void> _report(ChatMessage m) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (ctx) {
+        final ctrl = TextEditingController();
+        return AlertDialog(
+          title: const Text('Signaler ce message ?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text("L'équipe GlowUp l'examinera. L'autre personne n'est pas prévenue."),
+              TextField(
+                controller: ctrl,
+                maxLength: 255,
+                decoration: const InputDecoration(hintText: 'Pourquoi ? (facultatif)'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+            TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Signaler')),
+          ],
+        );
+      },
+    );
+    if (reason == null || !mounted) return;
+    try {
+      final updated = await _repo.report(widget.id, m.id, reason: reason.isEmpty ? null : reason);
+      if (!mounted) return;
+      setState(() => _messages = [for (final x in _messages) x.id == m.id ? updated : x]);
+      GlowSnack.success(context, "Merci : le message a été signalé à l'équipe GlowUp.");
+    } on ApiException catch (e) {
+      if (mounted) GlowSnack.error(context, e.message);
+    }
+  }
+
   void _whatsapp() {
     final uri = whatsappUri(
       _meta?.phone,
@@ -347,9 +387,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     )
                   : ListView.builder(
                       reverse: true,
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.sm),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.screen,
+                        AppSpacing.sm,
+                        AppSpacing.screen,
+                        AppSpacing.sm,
+                      ),
                       itemCount: _messages.length,
-                      itemBuilder: (_, i) => _Bubble(message: _messages[_messages.length - 1 - i]),
+                      itemBuilder: (_, i) {
+                        final m = _messages[_messages.length - 1 - i];
+                        return _Bubble(
+                          message: m,
+                          onReport: m.mine || m.hidden || m.reported ? null : () => _report(m),
+                        );
+                      },
                     ),
             ),
             if (_booking != null)
@@ -367,11 +418,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ],
                 ),
               ),
-            _Composer(
-              controller: _input,
-              sending: _sending,
-              onSend: _input.text.trim().isEmpty ? null : _send,
-            ),
+            _Composer(controller: _input, sending: _sending, onSend: _input.text.trim().isEmpty ? null : _send),
           ],
         ),
       ),
@@ -380,9 +427,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
+  const _Bubble({required this.message, this.onReport});
 
   final ChatMessage message;
+
+  /// Appui long : signaler (messages reçus seulement).
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -392,25 +442,31 @@ class _Bubble extends StatelessWidget {
     final fg = mine ? c.onInk : c.ink;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: mine ? c.ink : c.surface,
-            borderRadius: AppRadius.content,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (message.booking != null)
-                Text('RDV ${message.booking}', style: t.labelSmall?.copyWith(color: fg.withValues(alpha: .7))),
-              // Texte brut (C6) : jamais interprété.
-              SelectableText(message.body, style: t.bodyMedium?.copyWith(color: fg)),
-              const SizedBox(height: 2),
-              Text(_when(message.createdAt), style: t.labelSmall?.copyWith(color: fg.withValues(alpha: .6))),
-            ],
+      child: GestureDetector(
+        onLongPress: onReport,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs),
+            decoration: BoxDecoration(color: mine ? c.ink : c.surface, borderRadius: AppRadius.content),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (message.booking != null)
+                  Text('RDV ${message.booking}', style: t.labelSmall?.copyWith(color: fg.withValues(alpha: .7))),
+                // Texte brut (C6) : jamais interprété.
+                Text(
+                  message.body,
+                  style: t.bodyMedium?.copyWith(color: fg, fontStyle: message.hidden ? FontStyle.italic : null),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [_when(message.createdAt), if (message.reported && !message.hidden && !mine) 'signalé'].join(' · '),
+                  style: t.labelSmall?.copyWith(color: fg.withValues(alpha: .6)),
+                ),
+              ],
+            ),
           ),
         ),
       ),

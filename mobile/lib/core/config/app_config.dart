@@ -40,6 +40,10 @@ const Duration kGpsTimeout = Duration(seconds: 15);
 const Duration kApiConnectTimeout = Duration(seconds: 8);
 const Duration kApiReceiveTimeout = Duration(seconds: 15);
 
+/// Site public (pages légales, suppression de compte). Émulateur : la machine hôte.
+/// Surcharge : `--dart-define=WEB_URL=https://glowup.tg`.
+const String kWebUrl = String.fromEnvironment('WEB_URL', defaultValue: 'http://10.0.2.2:3010');
+
 /// Messagerie sans temps réel (CONCEPTION §16) : conversation ouverte, et pastille des non lus.
 const Duration kChatPollInterval = Duration(seconds: 5);
 const Duration kUnreadPollInterval = Duration(seconds: 30);

@@ -57,7 +57,15 @@ class Conversation {
 }
 
 class ChatMessage {
-  const ChatMessage({required this.id, required this.body, required this.mine, required this.createdAt, this.booking});
+  const ChatMessage({
+    required this.id,
+    required this.body,
+    required this.mine,
+    required this.createdAt,
+    this.booking,
+    this.hidden = false,
+    this.reported = false,
+  });
 
   final int id;
   final String body;
@@ -67,12 +75,20 @@ class ChatMessage {
   /// Référence du rendez-vous cité, s'il y en a un.
   final String? booking;
 
+  /// Retiré par la modération (le texte est alors remplacé par l'API).
+  final bool hidden;
+
+  /// Déjà signalé : on ne propose plus de le signaler.
+  final bool reported;
+
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
     id: (j['id'] as num).toInt(),
     body: '${j['body']}',
     mine: j['mine'] == true,
     createdAt: DateTime.parse('${j['created_at']}'),
     booking: j['booking'] as String?,
+    hidden: j['hidden'] == true,
+    reported: j['reported'] == true,
   );
 }
 
@@ -129,12 +145,20 @@ class MessagesRepository {
   });
 
   Future<List<ChatMessage>> messages(int id, {int after = 0}) => _call(() async {
-    final res = await _ref.read(dioProvider).get('$_base/$id/messages', queryParameters: {if (after > 0) 'after': after});
+    final res = await _ref
+        .read(dioProvider)
+        .get('$_base/$id/messages', queryParameters: {if (after > 0) 'after': after});
     return [for (final m in res.data['data'] as List) ChatMessage.fromJson((m as Map).cast<String, dynamic>())];
   });
 
   Future<ChatMessage> send(int id, String body, {String? booking}) => _call(() async {
     final res = await _ref.read(dioProvider).post('$_base/$id/messages', data: {'body': body, 'booking': ?booking});
+    return ChatMessage.fromJson((res.data['data'] as Map).cast<String, dynamic>());
+  });
+
+  /// Signaler un message reçu (CONCEPTION §17, M1).
+  Future<ChatMessage> report(int id, int messageId, {String? reason}) => _call(() async {
+    final res = await _ref.read(dioProvider).post('$_base/$id/messages/$messageId/report', data: {'reason': ?reason});
     return ChatMessage.fromJson((res.data['data'] as Map).cast<String, dynamic>());
   });
 

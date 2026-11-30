@@ -24,8 +24,15 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    /** Nom affiché à la place d'un compte supprimé (avis, historique du salon). */
+    public const DELETED_NAME = 'Ancienne cliente';
+
+    public const DELETED_SALON_NAME = 'Ancien compte salon';
+
     public const ROLE_CLIENT = 'client';
+
     public const ROLE_SALON = 'salon';
+
     public const ROLE_ADMIN = 'admin';
 
     /** Valeurs par défaut (identiques à la base) : un modèle neuf est un client actif. */

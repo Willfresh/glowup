@@ -80,6 +80,13 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
           <NuxtLink to="/pros">Inscrire mon salon</NuxtLink>
           <NuxtLink to="/connexion">Mon compte</NuxtLink>
         </div>
+        <div class="footer__col">
+          <h2 class="eyebrow">Informations</h2>
+          <NuxtLink to="/cgu">Conditions d'utilisation</NuxtLink>
+          <NuxtLink to="/confidentialite">Confidentialité</NuxtLink>
+          <NuxtLink to="/mentions-legales">Mentions légales</NuxtLink>
+          <NuxtLink to="/supprimer-mon-compte">Supprimer mon compte</NuxtLink>
+        </div>
       </div>
       <p class="footer__legal">© {{ year }} GlowUp · Lomé, Togo</p>
     </footer>
@@ -107,7 +114,7 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
 .burger span { display: block; width: 18px; height: 2px; background: var(--color-ink); border-radius: var(--radius-pill); }
 
 .footer { background: var(--color-ink); color: var(--color-on-ink); margin-top: var(--space-24); }
-.footer__inner { max-width: var(--container); margin: 0 auto; padding: var(--space-16) var(--gutter) var(--space-8); display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: var(--space-12); }
+.footer__inner { max-width: var(--container); margin: 0 auto; padding: var(--space-16) var(--gutter) var(--space-8); display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--space-12); }
 .footer__brand p { color: color-mix(in oklab, var(--color-on-ink) 70%, transparent); max-width: 36ch; margin-top: var(--space-4); }
 .footer__col { display: grid; gap: var(--space-3); align-content: start; }
 .footer__col .eyebrow { color: color-mix(in oklab, var(--color-on-ink) 60%, transparent); margin: 0 0 var(--space-2); font-family: var(--font-body); font-weight: 500; }

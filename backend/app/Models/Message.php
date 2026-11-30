@@ -11,6 +11,11 @@ class Message extends Model
 
     protected $guarded = ['id'];
 
+    protected function casts(): array
+    {
+        return ['reported_at' => 'datetime', 'hidden_at' => 'datetime'];
+    }
+
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class);

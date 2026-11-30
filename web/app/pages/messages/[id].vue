@@ -87,6 +87,19 @@ onMounted(() => {
 })
 onBeforeUnmount(() => clearInterval(poll))
 
+/** Signaler un message reçu (CONCEPTION §17, M1) : examiné par l'équipe GlowUp. */
+async function report(m: any) {
+  const reason = window.prompt('Pourquoi signalez-vous ce message ? (facultatif)', '')
+  if (reason === null) return
+  try {
+    const res = (await api<{ data: any }>(`/conversations/${id}/messages/${m.id}/report`, { method: 'POST', body: { reason: reason.trim() || undefined } })).data
+    messages.value = messages.value.map((x) => (x.id === m.id ? res : x))
+    useToast().show('Merci : le message a été signalé à l\'équipe GlowUp.')
+  } catch (e: any) {
+    toastError(e.message)
+  }
+}
+
 const time = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 </script>
 
@@ -112,7 +125,10 @@ const time = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric',
         <div v-for="m in messages" :key="m.id" class="bubble" :class="{ 'bubble--mine': m.mine }">
           <span v-if="m.booking" class="bubble__ref">RDV {{ m.booking }}</span>
           <p>{{ m.body }}</p>
-          <span class="bubble__time">{{ time(m.created_at) }}</span>
+          <span class="bubble__time">{{ time(m.created_at) }}
+            <button v-if="!m.mine && !m.hidden && !m.reported" type="button" class="report" @click="report(m)">Signaler</button>
+            <span v-else-if="!m.mine && m.reported && !m.hidden"> · signalé</span>
+          </span>
         </div>
       </div>
       <p v-if="booking" class="about">À propos du rendez-vous {{ booking }} <button type="button" class="link-btn" @click="booking = null">retirer</button></p>
@@ -140,6 +156,7 @@ const time = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric',
 .bubble--mine { align-self: flex-end; background: var(--color-ink); color: var(--color-on-ink); }
 .bubble__ref, .bubble__time { display: block; font-size: var(--step--2); opacity: .7; }
 .bubble__time { text-align: right; margin-top: 2px; }
+.report { border: 0; background: none; padding: 0 0 0 var(--space-2); color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .about { margin: 0; font-size: var(--step--1); color: var(--color-ink-muted); }
 .link-btn { border: 0; background: none; color: var(--color-primary); cursor: pointer; font: inherit; text-decoration: underline; }
 .composer { display: flex; gap: var(--space-2); align-items: flex-end; }

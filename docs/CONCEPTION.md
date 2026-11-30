@@ -407,3 +407,29 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | C7 | Note de réservation abusive | 280 caractères, texte brut, visible du seul salon concerné |
 | P1 | Prise de contrôle du compte (changer téléphone ou e-mail) | Mot de passe actuel exigé pour changer téléphone ou e-mail |
 | P2 | Compte sans identifiant de connexion | Téléphone ou e-mail : au moins un ; uniques |
+
+## 17. Module « Compte, signalement, pages légales » (30/11)
+
+### Besoins
+- **Supprimer mon compte** (exigence Google Play depuis 2024) : depuis l'appli et depuis le site (page publique `/supprimer-mon-compte` qui l'explique).
+- **Signaler un message** abusif dans la messagerie ; l'admin traite les signalements.
+- **Pages légales** : conditions d'utilisation, politique de confidentialité, mentions légales ; liens dans l'appli (inscription, profil) et le pied de page du site.
+
+### Règles de suppression
+- Mot de passe exigé, confirmation explicite.
+- **Refusée** tant que : un RDV payé est à venir (l'annuler d'abord) ; un remboursement est en attente ; pour un compte salon, des clientes ont des RDV à venir chez lui.
+- **Effacé** : nom, téléphone, e-mail, mot de passe, photo, favoris, messages, appareils (push), jetons de connexion.
+- **Gardé, anonymisé** : RDV passés (le salon en a besoin pour ses comptes, sans nom ni numéro), avis (« Ancienne cliente »), journal admin.
+- Compte salon : le salon est retiré du site (`status = deleted`), ses photos restent le temps légal puis sont supprimées par l'admin.
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| D1 | Suppression par quelqu'un d'autre (téléphone prêté) | Mot de passe exigé |
+| D2 | Un salon attend une cliente qui n'existe plus | Refus tant qu'un RDV payé est à venir |
+| D3 | Remboursement perdu | Refus tant qu'un remboursement est attendu |
+| D4 | Données personnelles qui subsistent | Effacement des champs personnels ; RDV et avis rendus anonymes |
+| D5 | Réinscription impossible avec le même numéro | Téléphone et e-mail libérés (mis à `null`) |
+| M1 | Harcèlement, arnaque par message | « Signaler » sur chaque message reçu ; file admin ; message masqué par la modération |
+| M2 | Signalements en rafale | Un signalement par message et par personne ; pas sur ses propres messages ; débit limité |
+| L1 | Textes juridiques inexacts | Rédigés d'après le fonctionnement réel de l'appli ; identité de l'éditeur à compléter ; **relecture par un juriste avant publication** |

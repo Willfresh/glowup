@@ -125,6 +125,19 @@ class AuthController extends AsyncNotifier<AppUser?> {
     }
   }
 
+  /// Supprimer son compte (CONCEPTION §17) : mot de passe exigé (D1) ; l'API
+  /// refuse s'il reste un RDV à venir ou un remboursement (D2, D3).
+  Future<void> deleteAccount(String password) async {
+    try {
+      await ref.read(dioProvider).delete('/me', data: {'password': password});
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+    await _forget();
+    sessionExpired = false;
+    state = const AsyncData(null);
+  }
+
   Future<void> logout() async {
     try {
       await ref.read(dioProvider).post('/auth/logout');

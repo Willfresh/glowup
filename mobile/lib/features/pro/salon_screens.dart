@@ -18,6 +18,7 @@ import '../location/area_chooser.dart';
 import '../location/search_area.dart';
 import '../map/salon_map.dart';
 import '../salons/salon_widgets.dart';
+import '../profile/legal_links.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
 import 'salon_position.dart';
@@ -247,6 +248,16 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
                           icon: IconsaxPlusLinear.search_normal,
                           label: 'Parcourir GlowUp en client',
                           onTap: () => context.go('/home'),
+                        ),
+                        _LinkRow(
+                          icon: IconsaxPlusLinear.document_text,
+                          label: 'Conditions et confidentialité',
+                          onTap: () => openLegal('/cgu'),
+                        ),
+                        _LinkRow(
+                          icon: IconsaxPlusLinear.trash,
+                          label: 'Supprimer mon compte',
+                          onTap: () => context.push('/profile/delete'),
                         ),
                       ],
                     ),

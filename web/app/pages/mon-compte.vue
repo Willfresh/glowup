@@ -53,6 +53,7 @@ async function signOut() {
     </header>
 
     <ProfileForm />
+    <p class="muted small danger-link"><NuxtLink to="/supprimer-mon-compte">Supprimer mon compte</NuxtLink></p>
 
     <div class="tabs" role="tablist">
       <button role="tab" class="tab" :class="{ 'is-active': tab === 'upcoming' }" :aria-selected="tab === 'upcoming'" @click="tab = 'upcoming'">À venir</button>
@@ -88,6 +89,8 @@ async function signOut() {
 </template>
 
 <style scoped>
+.danger-link { margin: calc(var(--space-4) * -1) 0 0; text-align: right; }
+.danger-link a { color: var(--color-ink-muted); }
 .page { max-width: 820px; margin: 0 auto; padding: calc(var(--space-24) + var(--space-4)) var(--gutter) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
 .head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }

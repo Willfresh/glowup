@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Controllers\Api\Admin\MessageModerationController;
 use App\Http\Controllers\Api\Admin\ReviewModerationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
@@ -41,6 +42,7 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::patch('me', [AuthController::class, 'updateMe']);
+        Route::delete('me', [AuthController::class, 'destroyMe'])->middleware('throttle:5,1,delete-me');
 
         Route::post('bookings/{reference}/review', [ReviewController::class, 'store'])->middleware('throttle:10,1');
         Route::post('reviews/{review}/report', [ReviewController::class, 'report'])->middleware('throttle:10,1');
@@ -61,6 +63,8 @@ Route::prefix('v1')->group(function () {
         Route::get('conversations/{conversation}/messages', [ConversationController::class, 'messages'])->whereNumber('conversation');
         Route::post('conversations/{conversation}/messages', [ConversationController::class, 'send'])->whereNumber('conversation')->middleware('throttle:30,1,messages');
         Route::post('conversations/{conversation}/read', [ConversationController::class, 'read'])->whereNumber('conversation');
+        Route::post('conversations/{conversation}/messages/{message}/report', [ConversationController::class, 'report'])
+            ->whereNumber(['conversation', 'message'])->middleware('throttle:10,1,reports');
 
         Route::get('bookings', [BookingController::class, 'index']);
         Route::post('bookings', [BookingController::class, 'store'])->middleware('throttle:20,1');
@@ -80,6 +84,8 @@ Route::prefix('v1')->group(function () {
             Route::get('conversations/{conversation}/messages', [Pro\ConversationController::class, 'messages'])->whereNumber('conversation');
             Route::post('conversations/{conversation}/messages', [Pro\ConversationController::class, 'send'])->whereNumber('conversation')->middleware('throttle:30,1,messages');
             Route::post('conversations/{conversation}/read', [Pro\ConversationController::class, 'read'])->whereNumber('conversation');
+            Route::post('conversations/{conversation}/messages/{message}/report', [Pro\ConversationController::class, 'report'])
+                ->whereNumber(['conversation', 'message'])->middleware('throttle:10,1,reports');
             Route::post('salon', [Pro\SalonController::class, 'store']);
             Route::patch('salon', [Pro\SalonController::class, 'update']);
             Route::middleware('throttle:30,1')->group(function () {
@@ -133,6 +139,9 @@ Route::prefix('v1')->group(function () {
             Route::post('reviews/{review}/hide', [ReviewModerationController::class, 'hide']);
             Route::post('reviews/{review}/restore', [ReviewModerationController::class, 'restore']);
             Route::post('reviews/{review}/dismiss', [ReviewModerationController::class, 'dismiss']);
+            Route::get('messages', [MessageModerationController::class, 'index']);
+            Route::post('messages/{message}/hide', [MessageModerationController::class, 'hide']);
+            Route::post('messages/{message}/dismiss', [MessageModerationController::class, 'dismiss']);
         });
 
         // Démo uniquement : simuler la réponse du prestataire (passerelle « fake »).

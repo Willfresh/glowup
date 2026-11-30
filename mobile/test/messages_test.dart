@@ -50,4 +50,17 @@ void main() {
     final b = ChatMessage.fromJson({'id': 2, 'body': 'b', 'mine': false, 'created_at': '2026-12-07T09:01:00Z'});
     expect(mergeMessages([a], [a, b]).map((m) => m.id), [1, 2]);
   });
+
+  test('message retiré ou signalé', () {
+    final m = ChatMessage.fromJson({
+      'id': 3,
+      'body': 'Message retiré par la modération.',
+      'mine': false,
+      'hidden': true,
+      'reported': true,
+      'created_at': '2026-12-07T09:00:00Z',
+    });
+    expect((m.hidden, m.reported), (true, true));
+    expect(ChatMessage.fromJson({'id': 4, 'body': 'x', 'mine': false, 'created_at': '2026-12-07T09:00:00Z'}).reported, isFalse);
+  });
 }

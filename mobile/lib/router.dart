@@ -25,6 +25,7 @@ import 'features/pro/reviews_screen.dart';
 import 'features/pro/salon_screens.dart';
 import 'features/pro/services_screen.dart';
 import 'features/pro/stats_screen.dart';
+import 'features/profile/delete_account_screen.dart';
 import 'features/profile/edit_profile_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/salons/salon_detail_screen.dart';
@@ -80,6 +81,7 @@ final appRouter = GoRouter(
     // Favoris : hors de la barre (la place est prise par Messages), ouverts depuis le profil.
     GoRoute(path: '/favorites', builder: (_, _) => const FavoritesScreen()),
     GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
+    GoRoute(path: '/profile/delete', builder: (_, _) => const DeleteAccountScreen()),
     GoRoute(path: '/pro/reviews', builder: (_, _) => const ProReviewsScreen()),
     GoRoute(path: '/pro/setup', builder: (_, _) => const SalonFormScreen()),
     GoRoute(

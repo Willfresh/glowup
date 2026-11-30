@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\AccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -107,6 +108,15 @@ class AuthController extends Controller
         $user->update($data);
 
         return new UserResource($user);
+    }
+
+    /** Supprimer mon compte (CONCEPTION §17). */
+    public function destroyMe(Request $request, AccountService $accounts): Response
+    {
+        $data = $request->validate(['password' => ['required', 'string']]);
+        $accounts->delete($request->user(), $data['password']);
+
+        return response()->noContent();
     }
 
     private function tokenResponse(User $user, string $device, int $status = 200): JsonResponse
