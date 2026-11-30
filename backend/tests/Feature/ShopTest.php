@@ -103,10 +103,15 @@ class ShopTest extends TestCase
         $this->getJson('/api/v1/orders')->assertJsonCount(1, 'data');
     }
 
-    public function test_delivery_needs_a_position(): void
+    public function test_delivery_needs_a_position_or_an_address(): void
     {
         Sanctum::actingAs($this->client);
-        $this->order(['fulfillment' => 'delivery'])->assertUnprocessable()->assertJsonValidationErrors(['delivery_lat', 'delivery_lng']);
+        $this->order(['fulfillment' => 'delivery'])->assertUnprocessable()->assertJsonValidationErrors(['delivery_address']);
+        $this->order(['fulfillment' => 'delivery', 'delivery_address' => 'Bè'])->assertUnprocessable(); // trop vague
+
+        // Localisation refusée ou impossible : une adresse décrite suffit.
+        $this->order(['fulfillment' => 'delivery', 'delivery_address' => 'Bè Kpota, rue de la pharmacie, portail bleu'])
+            ->assertCreated()->assertJsonPath('data.delivery.lat', null);
 
         $this->order([
             'fulfillment' => 'delivery', 'delivery_lat' => 6.1725, 'delivery_lng' => 1.2314,

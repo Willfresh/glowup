@@ -12,6 +12,7 @@ use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 /** Commandes de la boutique, côté cliente (CONCEPTION §18). */
 class OrderController extends Controller
@@ -33,9 +34,14 @@ class OrderController extends Controller
             'items.*.product_id' => ['required', 'integer'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
             'fulfillment' => ['required', 'in:pickup,delivery'],
-            'delivery_lat' => ['nullable', 'required_if:fulfillment,delivery', 'numeric', 'between:-90,90'],
-            'delivery_lng' => ['nullable', 'required_if:fulfillment,delivery', 'numeric', 'between:-180,180'],
-            'delivery_address' => ['nullable', 'string', 'max:255'],
+            // Livraison : la position (GPS), ou à défaut une adresse décrite (localisation refusée, intérieur).
+            'delivery_lat' => ['nullable', 'required_with:delivery_lng', 'numeric', 'between:-90,90'],
+            'delivery_lng' => ['nullable', 'required_with:delivery_lat', 'numeric', 'between:-180,180'],
+            'delivery_address' => [
+                'nullable', 'string', 'max:255',
+                Rule::requiredIf(fn () => $request->input('fulfillment') === 'delivery' && ! $request->filled('delivery_lat')),
+                Rule::when($request->input('fulfillment') === 'delivery' && ! $request->filled('delivery_lat'), ['min:10']),
+            ],
             'payment_mode' => ['required', 'in:on_site,online'],
             'note' => ['nullable', 'string', 'max:280'],
         ]);

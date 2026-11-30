@@ -42,3 +42,25 @@ Les vrais salons remplacent ces images par les leurs depuis l'espace pro.
 | salon-4.jpg | https://unsplash.com/photos/N15dzf3dAUk |
 | salon-5.jpg | https://unsplash.com/photos/7b7FKKDhP_0 |
 | salon-6.jpg | https://unsplash.com/photos/fa0DqQ91dWU |
+
+## Articles de la boutique (ajoutés le 30/11/2026)
+
+Photos libres d'Unsplash (filtre « gratuites », hors Unsplash+), choisies **sans marque visible**
+pour ne pas prêter à un salon le produit d'une vraie marque. Recadrées en carré 800 px,
+dans `backend/database/seeders/photos/products/` (copiées par `ShopSeeder`).
+
+| Fichier | Source |
+|---|---|
+| meches-x-pression-1b.jpg | https://unsplash.com/photos/jSpYNxfIU_M |
+| meches-x-pression-ombre.jpg | https://unsplash.com/photos/S2QtsqLkysk |
+| meches-bouclees.jpg | https://unsplash.com/photos/dnpa8k6TGRE |
+| beurre-de-karite.jpg | https://unsplash.com/photos/BIhPBgN0C28 |
+| huile-de-ricin.jpg | https://unsplash.com/photos/0MoF-Fe0w0A |
+| bonnet-satin.jpg | https://unsplash.com/photos/fZZwn6A7x5o |
+| spray-hydratant.jpg | https://unsplash.com/photos/mPkTQZq9Ork |
+| gel-coiffant.jpg | https://unsplash.com/photos/I-6Ap7JXHq8 |
+| peigne.jpg | https://unsplash.com/photos/sS3qRFsKZlg |
+| vernis.jpg | https://unsplash.com/photos/MUVKrHNMvoQ |
+| huile-cuticules.jpg | https://unsplash.com/photos/80wCkpt-IKE |
+| savon-noir.jpg | https://unsplash.com/photos/xDxgNk32sLM (recadré sur le savon : flacons de marque exclus) |
+| huile-massage.jpg | https://unsplash.com/photos/M-ZOxnH0Fdk |

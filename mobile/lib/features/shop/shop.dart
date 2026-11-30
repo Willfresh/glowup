@@ -449,10 +449,13 @@ Future<(double, double)> locateForDelivery() async {
   }
   try {
     final p = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)),
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
     );
     return (p.latitude, p.longitude);
   } catch (_) {
+    // Pas de signal (intérieur) : la dernière position connue, si le téléphone en a une.
+    final last = await Geolocator.getLastKnownPosition();
+    if (last != null) return (last.latitude, last.longitude);
     throw const LocateException(LocateFailure.unavailable);
   }
 }

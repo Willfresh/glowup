@@ -26,13 +26,13 @@ function locate() {
   locating.value = true
   navigator.geolocation.getCurrentPosition(
     (p) => { position.value = { lat: p.coords.latitude, lng: p.coords.longitude }; locating.value = false },
-    () => { locating.value = false; toastError('Position refusée ou indisponible. Autorisez la localisation pour ce site, puis réessayez.') },
+    () => { locating.value = false; toastError("Position refusée ou indisponible. Décrivez l'adresse ci-dessous : le salon vous appellera si besoin.") },
     { enableHighAccuracy: true, timeout: 20000 },
   )
 }
 
 async function submit() {
-  if (delivery.value && !position.value) return toastError('Envoyez votre position pour que le salon sache où livrer.')
+  if (delivery.value && !position.value && address.value.trim().length < 10) return toastError("Envoyez votre position, ou décrivez l'adresse (quartier, rue, repère).")
   sending.value = true
   try {
     const res = await api<{ data: { reference: string } }>('/orders', {
@@ -41,7 +41,7 @@ async function submit() {
         salon: slug,
         items: cartLines(cart.value),
         fulfillment: delivery.value ? 'delivery' : 'pickup',
-        ...(delivery.value ? { delivery_lat: position.value!.lat, delivery_lng: position.value!.lng, delivery_address: address.value.trim() || undefined } : {}),
+        ...(delivery.value ? { delivery_lat: position.value?.lat, delivery_lng: position.value?.lng, delivery_address: address.value.trim() || undefined } : {}),
         payment_mode: payOnline.value ? 'online' : 'on_site',
         note: note.value.trim() || undefined,
       },
@@ -95,12 +95,12 @@ async function submit() {
             </div>
             <Transition name="fold">
               <div v-if="delivery" class="delivery">
-                <p :class="position ? 'ok' : 'muted'">{{ position ? '✓ Position enregistrée' : 'Position pas encore envoyée' }}</p>
+                <p :class="position ? 'ok' : 'muted'">{{ position ? '✓ Position enregistrée' : 'Position conseillée, pas encore envoyée' }}</p>
                 <button type="button" class="btn btn--secondary" :disabled="locating" @click="locate">
                   {{ locating ? 'Localisation…' : position ? 'Mettre à jour ma position' : 'Envoyer ma position' }}
                 </button>
                 <div class="field">
-                  <label for="addr">Indication pour le livreur</label>
+                  <label for="addr">Adresse ou repère pour le livreur</label>
                   <input id="addr" v-model="address" class="input" maxlength="255" placeholder="Quartier, repère, couleur du portail…">
                 </div>
               </div>
@@ -111,7 +111,7 @@ async function submit() {
             <h2>Paiement</h2>
             <div class="choices" role="radiogroup" aria-label="Paiement">
               <button type="button" role="radio" class="choice" :class="{ 'is-on': !payOnline }" :aria-checked="!payOnline" @click="payOnline = false">
-                <strong>{{ delivery ? 'À la livraison' : 'Au retrait' }}</strong><span class="muted small">En espèces ou mobile money, directement au salon.</span>
+                <strong>{{ delivery ? 'À la livraison' : 'Au retrait' }}</strong><span class="muted small">{{ delivery ? 'En espèces ou mobile money, au livreur.' : 'En espèces ou mobile money, directement au salon.' }}</span>
               </button>
               <button type="button" role="radio" class="choice" :class="{ 'is-on': payOnline }" :aria-checked="payOnline" @click="payOnline = true">
                 <strong>En ligne</strong><span class="muted small">T-Money ou Flooz, une fois que le salon a confirmé avoir vos articles.</span>

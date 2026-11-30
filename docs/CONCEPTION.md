@@ -461,7 +461,8 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | B3 | Commandes en rafale / factices | 10 par article, 20 lignes, 3 commandes en attente par salon et par cliente, débit limité |
 | B4 | Payer un article que le salon n'a plus | Paiement en ligne possible seulement après confirmation du salon |
 | B5 | Payé puis annulé | Annulation par la cliente impossible une fois payée ; annulation par le salon → `refund_due` (file de remboursement admin) |
-| B6 | Position de livraison exposée | Visible du seul salon de la commande, effacée de la vue une fois la commande terminée ou annulée |
+| B6 | Position de livraison exposée | Visible du seul salon de la commande, retirée de sa vue une fois la commande terminée ou annulée (la cliente garde la sienne) |
+| B10 | Localisation refusée ou impossible (intérieur, téléphone d'entrée de gamme) | Livraison possible avec une adresse décrite (10 caractères au moins) à la place de la position GPS |
 | B7 | Un salon voit / change les commandes d'un autre | Tout passe par le salon du compte connecté (S1) |
 | B8 | Paiement en double, webhook rejoué | Même gestionnaire idempotent que les RDV (R3, U5) |
 | B9 | Contenu injecté | Texte brut, échappé à l'affichage |

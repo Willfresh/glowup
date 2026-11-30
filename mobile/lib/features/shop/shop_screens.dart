@@ -196,7 +196,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         children: [
                           Text(
                             MoneyFormatter().format(p.price),
-                            style: t.titleLarge?.copyWith(color: c.primary, fontWeight: FontWeight.w600),
+                            // Prix en Poppins : les chiffres « elzéviriens » de Playfair se lisent mal.
+                            style: t.titleMedium?.copyWith(color: c.primary, fontWeight: FontWeight.w600, fontSize: 24),
                           ),
                           Text(
                             p.inStock ? 'Disponible' : 'Épuisé pour le moment',
@@ -335,15 +336,16 @@ class _OrderCheckoutScreenState extends ConsumerState<OrderCheckoutScreen> {
       AppHaptics.impact();
       setState(() => _position = p);
     } on LocateException catch (e) {
-      if (mounted) GlowSnack.error(context, '$e');
+      // Jamais bloquant : sans position, l'adresse décrite suffit au salon.
+      if (mounted) GlowSnack.error(context, '$e Décrivez l\'adresse ci-dessous : le salon vous appellera si besoin.');
     } finally {
       if (mounted) setState(() => _locating = false);
     }
   }
 
   Future<void> _submit(Cart cart) async {
-    if (_delivery && _position == null) {
-      GlowSnack.error(context, 'Envoyez votre position pour que le salon sache où livrer.');
+    if (_delivery && _position == null && _address.text.trim().length < 10) {
+      GlowSnack.error(context, 'Envoyez votre position, ou décrivez l\'adresse (quartier, rue, repère).');
       return;
     }
     setState(() => _busy = true);
@@ -464,7 +466,9 @@ class _OrderCheckoutScreenState extends ConsumerState<OrderCheckoutScreen> {
                                       const SizedBox(width: AppSpacing.sm),
                                       Expanded(
                                         child: Text(
-                                          _position == null ? 'Position pas encore envoyée' : 'Position enregistrée',
+                                          _position == null
+                                              ? 'Position conseillée, pas encore envoyée'
+                                              : 'Position enregistrée',
                                           style: t.titleSmall,
                                         ),
                                       ),
@@ -487,7 +491,7 @@ class _OrderCheckoutScreenState extends ConsumerState<OrderCheckoutScreen> {
                                     maxLength: 255,
                                     textCapitalization: TextCapitalization.sentences,
                                     decoration: const InputDecoration(
-                                      labelText: 'Indication pour le livreur',
+                                      labelText: 'Adresse ou repère pour le livreur',
                                       hintText: 'Quartier, repère, couleur du portail…',
                                     ),
                                   ),
@@ -501,7 +505,9 @@ class _OrderCheckoutScreenState extends ConsumerState<OrderCheckoutScreen> {
                     _Choice(
                       icon: IconsaxPlusLinear.money_3,
                       title: _delivery ? 'À la livraison' : 'Au retrait',
-                      subtitle: 'En espèces ou par mobile money, directement au salon.',
+                      subtitle: _delivery
+                          ? 'En espèces ou par mobile money, au livreur.'
+                          : 'En espèces ou par mobile money, directement au salon.',
                       selected: !_payOnline,
                       onTap: () => setState(() => _payOnline = false),
                     ),
@@ -824,10 +830,22 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   Object? _error;
   bool _busy = false;
 
+  /// Commande en cours : l'écran se met à jour seul (confirmation, départ en livraison).
+  Timer? _poll;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _poll = Timer.periodic(kOrderPollInterval, (_) {
+      if (_order?.isOpen ?? true) _load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {

@@ -6,7 +6,9 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Salon;
 use App\Models\User;
+use App\Support\Thumbs;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Boutique de démonstration (CONCEPTION §18) : articles de quelques salons et une
@@ -34,13 +36,31 @@ class ShopSeeder extends Seeder
             ],
             'nail-studio-lome' => [
                 ['Vernis semi-permanent', 'maquillage', 3000, 'Tenue deux à trois semaines. Plusieurs teintes au salon.'],
-                ['Huile pour cuticules', 'soins', 2000, 'Stylo pratique à glisser dans le sac.'],
+                ['Huile pour cuticules', 'soins', 2000, 'Flacon compte-gouttes de 15 ml, à glisser dans le sac.'],
             ],
             'zen-spa-baguida' => [
                 ['Savon noir africain', 'soins', 1500, 'Savon traditionnel, peaux normales à grasses.'],
                 ['Huile de massage coco', 'soins', 4000, 'Coco et citronnelle, flacon de 200 ml.'],
             ],
         ];
+
+        // Photos libres d'Unsplash, sans marque visible (sources : docs/PHOTOS.md).
+        $photos = [
+            'Mèches X-Pression 1B' => 'meches-x-pression-1b',
+            'Mèches X-Pression ombré' => 'meches-x-pression-ombre',
+            'Beurre de karité pur' => 'beurre-de-karite',
+            'Huile de ricin' => 'huile-de-ricin',
+            'Bonnet en satin' => 'bonnet-satin',
+            'Spray hydratant pour tresses' => 'spray-hydratant',
+            'Mèches bouclées (water wave)' => 'meches-bouclees',
+            'Gel coiffant tenue forte' => 'gel-coiffant',
+            'Peigne à queue' => 'peigne',
+            'Vernis semi-permanent' => 'vernis',
+            'Huile pour cuticules' => 'huile-cuticules',
+            'Savon noir africain' => 'savon-noir',
+            'Huile de massage coco' => 'huile-massage',
+        ];
+        $disk = Storage::disk('public');
 
         foreach ($catalog as $slug => $items) {
             $salon = Salon::where('slug', $slug)->first();
@@ -51,6 +71,13 @@ class ShopSeeder extends Seeder
                 $product = Product::firstOrNew(['salon_id' => $salon->id, 'name' => $item[0]]);
                 $product->salon_id = $salon->id;
                 $product->fill(['category' => $item[1], 'price' => $item[2], 'description' => $item[3], 'in_stock' => $item[4] ?? true, 'is_active' => true]);
+                $file = database_path('seeders/photos/products/'.($photos[$item[0]] ?? '').'.jpg');
+                if (isset($photos[$item[0]]) && is_file($file)) {
+                    $path = 'demo/products/'.$photos[$item[0]].'.jpg';
+                    $disk->put($path, (string) file_get_contents($file));
+                    Thumbs::make($path);
+                    $product->photo = $path;
+                }
                 $product->save();
             }
         }

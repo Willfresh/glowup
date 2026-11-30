@@ -39,8 +39,9 @@ class OrderResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601ZuluString(),
             'cancelled_by' => $this->cancelled_by,
             'cancel_reason' => $this->cancel_reason,
-            // B6 : la position ne sert plus une fois la commande terminée ou annulée.
-            'delivery' => $this->fulfillment === 'delivery' && $this->isOpen() ? [
+            // B6 : le salon ne voit plus la position une fois la commande terminée ou annulée ;
+            // la cliente, elle, garde toujours la sienne.
+            'delivery' => $this->fulfillment === 'delivery' && ($this->isOpen() || ! $this->forSalon) ? [
                 'lat' => $this->delivery_lat,
                 'lng' => $this->delivery_lng,
                 'address' => $this->delivery_address,

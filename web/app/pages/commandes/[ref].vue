@@ -110,7 +110,7 @@ const methods = [{ v: 'tmoney', l: 'T-Money' }, { v: 'flooz', l: 'Flooz' }] as c
           </section>
 
           <section v-if="order.can_pay" class="card pay">
-            <h2>Le salon a confirmé : vous pouvez payer</h2>
+            <h2>Le salon a confirmé&nbsp;: vous pouvez payer</h2>
             <template v-if="!payment">
               <div class="methods" role="radiogroup" aria-label="Moyen de paiement">
                 <button v-for="m in methods" :key="m.v" role="radio" class="method" :class="{ 'is-selected': method === m.v }" :aria-checked="method === m.v" @click="method = m.v">{{ m.l }}</button>
