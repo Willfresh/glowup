@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GlowUp — pub appli 9:16</title>
+<style>
+  @font-face { font-family: Playfair; font-weight: 500; src: url(assets/fonts/PlayfairDisplay-500.ttf); }
+  @font-face { font-family: Playfair; font-weight: 600; src: url(assets/fonts/PlayfairDisplay-600.ttf); }
+  @font-face { font-family: Poppins; font-weight: 400; src: url(assets/fonts/Poppins-Regular.ttf); }
+  @font-face { font-family: Poppins; font-weight: 500; src: url(assets/fonts/Poppins-Medium.ttf); }
+  @font-face { font-family: Poppins; font-weight: 600; src: url(assets/fonts/Poppins-SemiBold.ttf); }
+  @font-face { font-family: Poppins; font-weight: 700; src: url(assets/fonts/Poppins-Bold.ttf); }
+  :root { --ac:#7B4B2A; --acL:#D49B6E; --gold:#E8C39E; --ink:#2B2B2B; --bg:#F5EBDC; --dark:#0C0806; --green:#1F7A45; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--dark); }
+  body { font-family: Poppins, sans-serif; color: #fff; }
+  .abs { position: absolute; left: 0; top: 0; }
+  .layer { position: absolute; inset: 0; overflow: hidden; }
+  .center { display: flex; align-items: center; justify-content: center; }
+  .pf { font-family: Playfair, Georgia, serif; font-weight: 600; letter-spacing: -1.5px; }
+  .it { font-family: Playfair, Georgia, serif; font-style: italic; font-weight: 500; }
+  .word { display: inline-block; will-change: transform; }
+  .eyebrow { font-weight: 500; font-size: 26px; letter-spacing: 8px; text-transform: uppercase; }
+  .el { visibility: hidden; }
+  .glass { border-radius: 40px; background: rgba(40,28,20,.55); border: 1.5px solid rgba(255,255,255,.14);
+           box-shadow: 0 50px 100px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.14); backdrop-filter: blur(24px); }
+  .wcard { position: absolute; left: 0; top: 0; border-radius: 44px; padding: 34px 38px; }
+
+  /* Téléphone 3D */
+  .pscene { position: absolute; inset: 0; perspective: 2600px; overflow: hidden; }
+  .p3 { position: absolute; left: 0; top: 0; width: 600px; height: 1287px; transform-style: preserve-3d; transform-origin: 0 0; }
+  .p3 .edge { position: absolute; inset: 0; border-radius: 92px; }
+  .p3 .front { position: absolute; inset: 0; border-radius: 92px; background: #0b0908; transform-style: preserve-3d; box-shadow: inset 0 0 0 3px #5a5052; }
+  .p3 .scr { position: absolute; left: 22px; top: 22px; width: 556px; height: 1243px; border-radius: 72px; overflow: hidden; background: var(--bg); }
+  .p3 .scr img.s { position: absolute; left: 0; top: 0; width: 556px; height: 1243px; }
+  .p3 .island { position: absolute; left: 50%; top: 26px; width: 150px; height: 42px; margin-left: -75px; border-radius: 21px; background: #050404; }
+  .p3 .gloss { position: absolute; inset: 0; border-radius: 72px; pointer-events: none; }
+  .p3 .btn { position: absolute; width: 10px; border-radius: 5px; background: linear-gradient(90deg,#6f6466,#cbbfbf,#6f6466); }
+  .sbar { position: absolute; left: 0; top: 0; width: 556px; height: 66px; display: flex; align-items: center; justify-content: space-between; padding: 6px 52px 0 58px; font-weight: 600; font-size: 25px; }
+  .part { position: absolute; transform-style: preserve-3d; background-repeat: no-repeat; }
+  .pshadow { position: absolute; background: #000; }
+  .phole { position: absolute; }
+
+  .mini { position: absolute; left: 0; top: 0; width: 300px; height: 650px; border-radius: 48px; background: #0b0908; padding: 11px;
+          box-shadow: 0 40px 80px -20px rgba(0,0,0,.8), inset 0 0 0 2px #5a5052; }
+  .mini img { width: 278px; height: 628px; border-radius: 38px; display: block; }
+  .pill { position: absolute; left: 0; top: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" class="layer">
+  <!-- Fond -->
+  <div id="bg" class="layer" style="background:var(--dark)">
+    <div id="glowA" class="abs" style="width:1700px;height:1500px;border-radius:50%;background:radial-gradient(closest-side,rgba(150,85,45,.55),rgba(150,85,45,0))"></div>
+    <div id="glowB" class="abs" style="width:1300px;height:1300px;border-radius:50%;background:radial-gradient(closest-side,rgba(212,155,110,.28),rgba(212,155,110,0))"></div>
+    <div id="bokeh"></div>
+  </div>
+  <div id="bgLight" class="layer el" style="background:radial-gradient(120% 90% at 50% 40%,#FBF5EE 0%,#F1E6D8 70%,#E8DACA 100%)"></div>
+  <div id="bgFlip" class="layer el" style="background:var(--dark)"></div>
+  <div id="bigNum" class="abs pf el" style="font-size:1000px;line-height:1000px;color:transparent;-webkit-text-stroke:3px rgba(212,155,110,.42);letter-spacing:-20px"></div>
+
+  <!-- S1 : photo / iris -->
+  <div id="dot" class="abs el" style="border-radius:50%;background:radial-gradient(circle,#fff 0%,#F3D2B3 30%,rgba(212,155,110,.0) 70%)"></div>
+  <div id="iris" class="abs el" style="overflow:hidden;border-radius:50%;box-shadow:0 0 0 2px rgba(232,195,158,.5),0 0 120px rgba(212,155,110,.45)">
+    <img id="irisImg" class="abs" style="width:1080px;height:1920px;object-fit:cover">
+  </div>
+  <div id="full" class="layer el"><img id="fullImg" class="abs" style="width:1080px;height:1920px;object-fit:cover"></div>
+  <div id="fullShade" class="layer el" style="background:linear-gradient(to bottom,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(10,6,4,.75) 100%)"></div>
+
+  <!-- Logo -->
+  <svg id="streaks" class="abs el" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <div id="ring" class="abs el" style="border-radius:50%;border:3px solid rgba(232,195,158,.9);box-shadow:0 0 60px rgba(212,155,110,.8),inset 0 0 60px rgba(212,155,110,.5)"></div>
+  <div id="logo" class="abs el" style="width:420px;height:420px"><svg id="logoSvg" width="420" height="420" viewBox="16 9 68 68" style="overflow:visible"></svg></div>
+  <div id="wm" class="abs el" style="width:1080px;text-align:center">
+    <div style="height:180px;overflow:hidden"><div id="wm1" class="pf" style="font-size:156px;line-height:180px;letter-spacing:-3px"></div></div>
+    <div id="wm2" class="eyebrow" style="margin-top:18px;color:rgba(255,255,255,.72)">Beauté · Coiffure · Bien-être</div>
+  </div>
+  <div id="flash" class="layer el" style="background:radial-gradient(circle at 50% 50%,rgba(255,240,225,1),rgba(255,220,190,.0) 70%)"></div>
+
+  <!-- Téléphone -->
+  <div id="pscene" class="pscene"><div id="ph" class="p3"></div></div>
+
+  <!-- Mur d'écrans -->
+  <div id="wallScene" class="layer el" style="perspective:2200px"><div id="wall" class="abs" style="transform-style:preserve-3d"></div></div>
+
+  <!-- Mobile money -->
+  <div id="mm" class="abs glass el" style="width:760px;height:520px;padding:50px 56px">
+    <div class="eyebrow" style="color:rgba(255,255,255,.65);font-size:22px">Mobile money · T-Money</div>
+    <div id="mmAmt" class="pf" style="font-size:96px;margin-top:18px;font-feature-settings:'lnum'">15 000 FCFA</div>
+    <div style="font-size:28px;color:rgba(255,255,255,.7);margin-top:4px">Maison Akossiwa · Tresses box braids</div>
+    <div class="abs center" style="left:56px;top:330px;gap:26px">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/>
+        <circle id="mmArc" cx="60" cy="60" r="50" fill="none" stroke="#E8C39E" stroke-width="9" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+        <path id="mmChk" d="M38 61l15 15 30-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80" stroke-dashoffset="80"/>
+      </svg>
+      <div><div id="mmS1" style="font-weight:600;font-size:36px">Validez sur votre téléphone…</div><div id="mmS2" style="font-size:26px;color:rgba(255,255,255,.6);margin-top:6px">Demande envoyée au +228 90 •• •• 01</div></div>
+    </div>
+  </div>
+  <div id="mmBurst" class="abs el" style="border-radius:50%;border:4px solid #7FD3A0"></div>
+
+  <!-- Widgets (bento) -->
+  <div id="w1" class="wcard el" style="width:330px;height:330px;background:#1d1512;box-shadow:0 50px 100px -30px rgba(0,0,0,.85),inset 0 0 0 1.5px rgba(255,255,255,.08)">
+    <div style="color:#E8705A;font-weight:600;font-size:26px;letter-spacing:3px">SAMEDI</div>
+    <div class="pf" style="font-size:150px;line-height:150px;font-family:Poppins;font-weight:600;letter-spacing:-4px">5</div>
+    <div style="font-size:28px;color:rgba(255,255,255,.75)">déc. · 10:00</div>
+  </div>
+  <div id="w2" class="wcard glass el" style="width:560px;padding:28px 32px">
+    <div class="center" style="justify-content:flex-start;gap:18px">
+      <div class="center" style="width:64px;height:64px;border-radius:18px;background:var(--ac)"><svg width="44" height="44" viewBox="16 9 68 68" id="w2logo"></svg></div>
+      <div style="flex:1"><div style="font-weight:600;font-size:26px">GlowUp</div><div style="font-size:22px;color:rgba(255,255,255,.6)">vendredi, 10:00</div></div>
+    </div>
+    <div style="font-size:28px;line-height:40px;margin-top:16px">Rappel : « Tresses box braids » demain à 10:00, Maison Akossiwa.</div>
+  </div>
+  <div id="w3" class="wcard el" style="width:450px;height:170px;white-space:nowrap;background:#F5EBDC;color:var(--ink);padding:28px 34px">
+    <div style="font-size:22px;letter-spacing:4px;color:#6D6059;font-weight:500">ET LE JOUR J</div>
+    <div style="font-weight:600;font-size:40px;margin-top:8px">Rappel 2 h avant</div>
+  </div>
+  <div id="w4" class="wcard glass el" style="width:450px;padding:28px 34px;white-space:nowrap">
+    <div style="font-size:22px;letter-spacing:4px;color:rgba(255,255,255,.6);font-weight:500">ANNULATION</div>
+    <div style="font-weight:600;font-size:34px;margin-top:8px;line-height:44px">Gratuite jusqu'à<br>24 h avant</div>
+  </div>
+  <div id="w5" class="wcard el" style="width:300px;height:250px;background:#fff;color:var(--ink)">
+    <div style="font-weight:600;font-size:92px;line-height:100px;letter-spacing:-2px">4,7</div>
+    <div id="w5stars" style="margin-top:4px"></div>
+    <div style="font-size:24px;color:#6D6059;margin-top:6px">3 avis</div>
+  </div>
+
+  <!-- Petits éléments -->
+  <div id="plus" class="abs el"></div>
+  <div id="cursor" class="abs el" style="width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(255,255,255,.88);border:3px solid rgba(43,30,20,.25);box-shadow:0 14px 34px rgba(0,0,0,.35)"></div>
+  <div id="ripple" class="abs el" style="border-radius:50%;border:4px solid rgba(255,255,255,.9)"></div>
+  <div id="tags"></div>
+
+  <!-- Fin -->
+  <div id="endLock" class="pill el" style="gap:22px;height:120px">
+    <div class="center" style="width:96px;height:96px;border-radius:28px;background:var(--ac)"><svg width="70" height="70" viewBox="16 9 68 68" id="endLogo"></svg></div>
+    <span class="pf" style="font-size:72px;letter-spacing:-1px">GlowUp</span>
+  </div>
+  <div id="endCta" class="pill el" style="height:132px;padding:0 64px;gap:18px;background:linear-gradient(180deg,#8A5632,#6E4123);color:#fff;font-weight:600;font-size:42px;box-shadow:0 30px 70px -18px rgba(212,155,110,.6),inset 0 1px 0 rgba(255,255,255,.25)">
+    <span>Créer mon compte</span><span style="opacity:.78;font-weight:500">· gratuit</span>
+  </div>
+
+  <!-- Titres -->
+  <div id="eb" class="abs eyebrow el" style="left:80px;top:150px;width:920px;color:var(--acL);z-index:30"></div>
+  <div id="t1" class="abs pf el" style="left:80px;top:196px;width:980px;font-size:92px;line-height:108px;z-index:30"></div>
+  <div id="t2" class="abs pf el" style="left:80px;top:304px;width:980px;font-size:92px;line-height:108px;z-index:30"></div>
+  <div id="c1" class="abs pf el" style="left:0;width:1080px;text-align:center;font-size:118px;line-height:132px;z-index:30;text-shadow:0 10px 50px rgba(0,0,0,.55)"></div>
+  <div id="c2" class="abs pf el" style="left:0;width:1080px;text-align:center;font-size:118px;line-height:132px;z-index:30;text-shadow:0 10px 50px rgba(0,0,0,.55)"></div>
+
+  <!-- Finitions -->
+  <div id="vig" class="layer" style="background:radial-gradient(130% 95% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%);z-index:50"></div>
+  <div id="grain" class="abs" style="width:1600px;height:2400px;background:url(assets/img/grain.png);background-size:512px;opacity:.055;mix-blend-mode:overlay;z-index:51"></div>
+  <div id="black" class="layer" style="background:#000;z-index:60;opacity:0"></div>
+</div>
+
+<script src="assets/screens/meta.js"></script>
+<script>
+/* ===================== Outils : chaque image est une fonction pure du temps ===================== */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = {
+  lin: (x) => x, out: (x) => 1 - Math.pow(1 - x, 3), in: (x) => x * x * x,
+  inOut: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  expo: (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * x)),
+  quad: (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2),
+};
+const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+function spring(t, t0, f = 2.2, d = .55) {
+  const x = t - t0; if (x <= 0) return 0;
+  const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - d * d);
+  return 1 - Math.exp(-d * w * x) * (Math.cos(wd * x) + (d * w / wd) * Math.sin(wd * x));
+}
+const logLerp = (a, b, p) => Math.exp(lerp(Math.log(a), Math.log(b), p));
+function css(el, o) { for (const k in o) el.style[k] = o[k]; }
+function on(el) { el.style.visibility = 'inherit'; return el; }
+const inW = (t, a, b) => t >= a && t < b;
+const T2 = (x, y, s = 1, r = 0) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+function words(el, text, acc = '#D49B6E') {
+  el.innerHTML = text.split(' ').map((w) => w.startsWith('_')
+    ? `<span class="word it" style="color:${acc}">${w.slice(1).replace(/~/g, '&nbsp;')}&nbsp;</span>`
+    : `<span class="word">${w.replace(/~/g, '&nbsp;')}&nbsp;</span>`).join('');
+  return [...el.children];
+}
+function riseWords(spans, t, t0, step = .07, dur = .5, dist = 80, blur = 16) {
+  spans.forEach((s, i) => {
+    const p = P(t, t0 + i * step, t0 + i * step + dur, E.expo);
+    s.style.transform = `translateY(${(1 - p) * dist}px)`;
+    s.style.opacity = p > 0 ? Math.min(1, p * 2) : 0;
+    s.style.filter = blur ? `blur(${(1 - p) * blur}px)` : '';
+  });
+}
+const LOGO = (c, w = 5, rise = null) => {
+  const teeth = [[26, 40], [34, 30], [42, 24], [50, 20], [58, 24], [66, 30], [74, 40]];
+  return teeth.map(([x, y], i) => {
+    const r = rise ? rise[i] : 1, yy = 60 - (60 - y) * r;
+    return r > 0.001 ? `<line x1="${x}" y1="60" x2="${x}" y2="${yy}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>` : '';
+  }).join('') + (rise && rise[7] !== undefined
+    ? (rise[7] > 0 ? `<line x1="${50 - 24 * rise[7]}" y1="62" x2="${50 + 24 * rise[7]}" y2="62" stroke="${c}" stroke-width="12" stroke-linecap="round"/>` : '')
+    : `<line x1="26" y1="62" x2="74" y2="62" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`);
+};
+const STAR = '<svg width="34" height="34" viewBox="0 0 24 24"><path fill="#D98A6A" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>';
+
+/* ===================== Musique : Overdue, ~110 BPM ===================== */
+const BEAT = .5444, T0 = .07;
+const B = (n) => T0 + n * BEAT;           // temps du n-ième battement
+const DUR = 66;
+
+/* ===================== Voix off (mêmes instants que mix_app.py) ===================== */
+const VO = { v1: .35, v2: 2.6, v3: 4.9, v4: 11.2, v5: 17.7, v6: 22.2, v7: 26.5, v8: 30.8, v9: 35.1, v10: 39.5, v11: 43.9, v12: 55.2, v13: 61.3 };
+
+/* ===================== Écrans et pièces ===================== */
+const META = window.SCREEN_META;
+const K = 556 / 1344;                     // px appareil → px écran du téléphone
+const SH = 1243;                           // hauteur de l'écran (css)
+// pièce : [écran, x, y, l, h, rayon] en px appareil (capture 1344 × 2992)
+const PARTS = {
+  catT: ['home', 60, 700, 359, 447, 46], catC: ['home', 443, 700, 359, 447, 46], catB: ['home', 827, 700, 359, 447, 46],
+  yao: ['home', 60, 1400, 838, 1019, 50],
+  pinA: ['map3', 282, 1415, 128, 128, 64], pinB: ['map3', 931, 1598, 128, 128, 64], pinC: ['map3', 756, 1850, 168, 168, 84],
+  pinL: ['map3', 655, 2030, 370, 58, 29], mapCard: ['map3', 79, 2083, 1183, 358, 60],
+  ex1: ['explore', 60, 1286, 1222, 338, 52], ex2: ['explore', 60, 1661, 1222, 338, 52], ex3: ['explore', 60, 2036, 1222, 338, 52],
+  sTitle: ['salon', 40, 1320, 1250, 260, 20], sWa: ['salon', 685, 1791, 598, 168, 84], sMsg: ['salon', 60, 1791, 598, 168, 84],
+  sDispo: ['salon', 60, 2019, 1223, 370, 40],
+  r1: ['book1', 60, 500, 1222, 223, 44], r2: ['book1', 60, 748, 1222, 223, 44], r3: ['book1', 60, 998, 1222, 223, 44], r4: ['book1', 60, 1247, 1222, 222, 44],
+  sam: ['book3', 851, 1540, 173, 227, 60], slot: ['book4', 791, 1898, 208, 124, 62], cont: ['book4', 60, 2700, 1222, 166, 83],
+  pSum: ['pay1', 60, 609, 1222, 808, 56], pT: ['pay1', 60, 1572, 1222, 222, 52], pF: ['pay1', 60, 1820, 1222, 224, 52], pBtn: ['pay1', 60, 2683, 1222, 166, 83],
+  cChk: ['confirm', 528, 270, 288, 288, 144], cTitle: ['confirm', 380, 600, 584, 150, 20], cCard: ['confirm', 60, 951, 1224, 810, 56],
+  mMe: ['chat', 235, 1805, 1047, 229, 60], mS1: ['chat', 60, 2060, 1046, 229, 60], mS2: ['chat', 60, 2462, 1046, 170, 60], mWa: ['chat', 521, 226, 364, 122, 61],
+  aToast: ['article2', 49, 175, 1244, 143, 71], aTitle: ['article2', 40, 1220, 1260, 300, 20], aBar: ['article2', 0, 2675, 1344, 245, 0],
+  oItem: ['checkout2', 60, 363, 1224, 264, 52], oLiv: ['checkout2', 60, 1032, 1224, 264, 52], oPay: ['checkout2', 60, 2121, 1224, 213, 52],
+  gAma: ['pro_agenda', 60, 729, 1224, 312, 52], gSam: ['pro_agenda', 828, 375, 168, 234, 50],
+  stCA: ['pro_stats', 60, 375, 1224, 345, 56], stA: ['pro_stats', 60, 756, 594, 294, 50], stW: ['pro_stats', 690, 756, 594, 294, 50],
+  stN: ['pro_stats', 690, 1089, 594, 351, 50], stTop: ['pro_stats', 60, 1569, 1224, 561, 50],
+  regBtn: ['register', 60, 1880, 1222, 166, 83],
+};
+
+/* ===================== Construction ===================== */
+const PH = { w: 600, h: 1287, depth: 36, layers: 16 };
+const SCREENS = Object.keys(META);
+function buildPhone() {
+  let html = '';
+  for (let i = 0; i < PH.layers; i++) {
+    const z = -PH.depth / 2 + (PH.depth * i) / (PH.layers - 1);
+    const shade = 0.5 + 0.5 * Math.sin(Math.PI * i / (PH.layers - 1));
+    const c = Math.round(60 + 110 * shade);
+    html += `<div class="edge" style="transform:translateZ(${z}px);background:linear-gradient(90deg,rgb(${c - 30},${c - 34},${c - 36}),rgb(${c + 46},${c + 40},${c + 36}) 50%,rgb(${c - 30},${c - 34},${c - 36}))"></div>`;
+  }
+  html += `<div class="btn" style="left:-6px;top:300px;height:110px"></div><div class="btn" style="left:-6px;top:440px;height:110px"></div>
+    <div class="btn" style="left:596px;top:360px;height:170px"></div>
+    <div class="front" id="front" style="transform:translateZ(${PH.depth / 2 + .5}px)">
+      <div class="scr" id="phScr">
+        ${SCREENS.map((n) => `<img class="s el" id="s_${n}" src="assets/screens/${n}.jpg">`).join('')}
+        <div id="darkWipe" class="abs el" style="width:556px;height:1243px"><img src="assets/screens/salon_dark.jpg" style="width:556px;height:1243px;display:block"></div>
+        <div id="topShade" class="abs el" style="width:556px;height:150px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0))"></div>
+        <div class="sbar" id="sbar"><span>9:41</span><span id="sicons"></span></div>
+        <div id="homeInd" class="abs" style="left:208px;top:1222px;width:140px;height:6px;border-radius:3px"></div>
+        <div class="island"></div>
+        <div class="gloss" id="phGloss"></div>
+      </div>
+    </div>`;
+  $('ph').innerHTML = html;
+  $('sicons').innerHTML = `<svg width="94" height="22" viewBox="0 0 94 22"><g fill="currentColor"><rect x="0" y="14" width="5" height="8" rx="1.5"/><rect x="8" y="10" width="5" height="12" rx="1.5"/><rect x="16" y="6" width="5" height="16" rx="1.5"/><rect x="24" y="2" width="5" height="20" rx="1.5"/>
+    <path d="M45 6c4-3.6 10-3.6 14 0l-2 2.2c-2.8-2.4-7.2-2.4-10 0zM48.5 10c2-1.7 5-1.7 7 0L52 14z"/>
+    <rect x="66" y="4" width="24" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="69" y="7" width="18" height="8" rx="2"/><rect x="91" y="8.5" width="2.5" height="5" rx="1"/></g></svg>`;
+  // pièces (au-dessus de l'écran, dans l'espace 3D du téléphone)
+  const front = $('front');
+  for (const [name, [scr, x, y, w, h, r]] of Object.entries(PARTS)) {
+    const L = 22 + x * K, T = 22 + y * K, Wd = w * K, Hd = h * K, R = r * K;
+    const hole = document.createElement('div'); hole.className = 'phole el'; hole.id = 'h_' + name;
+    const sh = document.createElement('div'); sh.className = 'pshadow el'; sh.id = 'd_' + name;
+    const p = document.createElement('div'); p.className = 'part el'; p.id = 'p_' + name;
+    for (const e of [hole, sh, p]) css(e, { left: L + 'px', top: T + 'px', width: Wd + 'px', height: Hd + 'px', borderRadius: R + 'px' });
+    css(p, { backgroundImage: `url(assets/screens/${scr}.jpg)`, backgroundSize: `556px ${SH}px`, backgroundPosition: `${-(x * K)}px ${-(y * K)}px` });
+    hole.style.background = META[scr].photoTop && y < 1300 ? '#2a221d' : shade(META[scr].bg);
+    front.appendChild(hole); front.appendChild(sh); front.appendChild(p);
+  }
+}
+function shade(hex) {   // trou laissé par une pièce soulevée : fond de l'écran assombri
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return `rgb(${r * .93 | 0},${g * .91 | 0},${b * .89 | 0})`;
+}
+function buildMisc() {
+  // bokeh
+  let h = '';
+  for (let i = 0; i < 22; i++) h += `<div class="abs" id="bk${i}" style="border-radius:50%"></div>`;
+  $('bokeh').innerHTML = h;
+  // traînées lumineuses vers le logo
+  let s = '<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#D49B6E" stop-opacity="0"/><stop offset="1" stop-color="#FFE7D0"/></linearGradient></defs>';
+  for (let i = 0; i < 10; i++) s += `<path id="st${i}" fill="none" stroke="url(#sg)" stroke-width="5" stroke-linecap="round"/>`;
+  $('streaks').innerHTML = s;
+  $('w2logo').innerHTML = LOGO('#fff', 6);
+  $('endLogo').innerHTML = LOGO('#fff', 6);
+  $('w5stars').innerHTML = STAR.repeat(5);
+  // mur d'écrans
+  const wall = ['home', 'map3', 'salon', 'book4', 'pay1', 'confirm', 'chat', 'article2', 'pro_stats', 'explore_dark', 'checkout2', 'pro_agenda'];
+  $('wall').innerHTML = wall.map((n, i) => `<div class="mini" id="m${i}"><img src="assets/screens/${n}.jpg"></div>`).join('');
+  // étiquettes « +1 »
+  $('tags').innerHTML = [0, 1, 2].map((i) => `<div id="tg${i}" class="pill el" style="height:78px;padding:0 30px;background:#fff;color:var(--ink);font-weight:600;font-size:34px;box-shadow:0 20px 40px -16px rgba(0,0,0,.6)">+1</div>`).join('')
+    + `<div id="tgNew" class="pill el" style="height:86px;padding:0 34px 0 18px;gap:16px;background:var(--green);font-weight:600;font-size:32px;box-shadow:0 24px 50px -18px rgba(0,0,0,.7)"><span class="center" style="width:54px;height:54px;border-radius:50%;background:#fff;color:var(--green);font-size:30px">✓</span>Nouvelle réservation</div>`
+    + `<div id="tgWa" class="pill el" style="height:86px;padding:0 34px 0 22px;gap:14px;background:#25D366;color:#fff;font-weight:600;font-size:32px;box-shadow:0 24px 60px -14px rgba(37,211,102,.55)"><svg width="44" height="44" viewBox="0 0 24 24"><path fill="#fff" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.57.94.95-3.48-.22-.36a9.43 9.43 0 1 1 7.99 4.41zm8.02-17.45A11.32 11.32 0 0 0 12.05.72C5.8.72.72 5.8.72 12.05c0 2 .52 3.94 1.51 5.66L.62 23.28l5.7-1.5a11.3 11.3 0 0 0 5.73 1.46c6.25 0 11.33-5.08 11.33-11.33 0-3.03-1.18-5.87-3.31-8.01z"/></svg>Ou sur WhatsApp</div>`;
+}
+
+/* ===================== Téléphone : pose, écrans, pièces ===================== */
+// pose : centre du téléphone à l'écran (cx, cy), échelle, rotations ; anchor : point du téléphone (px boîte) à garder en (cx, cy)
+function phone(cx, cy, s, rx = 0, ry = 0, rz = 0, anchor = null) {
+  const ax = anchor ? anchor[0] : 300, ay = anchor ? anchor[1] : 643;
+  const x = cx - 300 - (ax - 300) * s, y = cy - 643 - (ay - 643) * s;
+  $('ph').style.transform = `translate(${x}px,${y}px) translate(300px,643px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s}) translate(-300px,-643px)`;
+  $('pscene').style.perspectiveOrigin = `${cx}px ${cy}px`;
+  const g = clamp((ry + 40) / 80);
+  $('phGloss').style.background = `linear-gradient(${115 + rx}deg, rgba(255,255,255,0) ${lerp(5, 45, g)}%, rgba(255,255,255,.13) ${lerp(16, 56, g)}%, rgba(255,255,255,0) ${lerp(30, 70, g)}%)`;
+  $('pscene').style.visibility = 'inherit';
+}
+const partCenter = (n) => { const [, x, y, w, h] = PARTS[n]; return [22 + (x + w / 2) * K, 22 + (y + h / 2) * K]; };
+// screens : [[nom, dx, dy, opacité, échelle]] du fond vers le dessus
+function screens(list) {
+  let top = null;
+  for (const [n, dx = 0, dy = 0, o = 1, sc = 1] of list) {
+    const im = on($('s_' + n));
+    css(im, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: o, zIndex: 1 });
+    if (o > .5) top = n;
+  }
+  const m = META[top || list[list.length - 1][0]];
+  $('sbar').style.color = m.lightText ? '#fff' : '#1c1714';
+  if (m.photoTop) on($('topShade'));
+  $('homeInd').style.background = (top === 'home_dark' || top === 'explore_dark' || top === 'salon_dark') ? 'rgba(255,255,255,.85)' : 'rgba(20,15,12,.85)';
+}
+// soulève une pièce : z (px), échelle, inclinaison
+function lift(name, z, s = 1, tilt = 0, extra = '') {
+  const p = $('p_' + name), d = $('d_' + name), h = $('h_' + name);
+  on(p); on(h);
+  p.style.transform = `translateZ(${z}px) rotateX(${tilt}deg) scale(${s}) ${extra}`;
+  p.style.boxShadow = z > 2 ? `0 0 0 1px rgba(255,255,255,.06)` : '';
+  h.style.opacity = clamp(z / 24); h.style.transform = 'translateZ(.6px)';
+  if (z > 1) {
+    on(d);
+    css(d, { transform: `translate(${0.12 * z}px, ${6 + 0.32 * z}px) translateZ(1px) scale(${s * (1 - Math.min(.2, z / 1500))})`, filter: `blur(${8 + 0.16 * z}px)`, opacity: .45 * clamp(z / 30) });
+  }
+}
+// courbe de soulèvement : monte au rebond en t0, redescend en t1
+function up(t, t0, t1, zmax, f = 2.3) {
+  const a = spring(t, t0, f, .5), b = t1 ? P(t, t1, t1 + .45, E.inOut) : 0;
+  return zmax * a * (1 - b);
+}
+
+/* ===================== Fond ===================== */
+function background(t) {
+  const gA = $('glowA'), gB = $('glowB');
+  const beat = Math.exp(-((t - T0) % BEAT) * 7) * (t > 8.7 && t < 54.4 ? 1 : .3);
+  css(gA, { transform: T2(-310 + Math.sin(t * .23) * 160, 120 + Math.cos(t * .19) * 220, 1 + beat * .03), opacity: .9 });
+  css(gB, { transform: T2(140 + Math.cos(t * .31) * 140, 900 + Math.sin(t * .27) * 200, 1), opacity: .75 + beat * .15 });
+  for (let i = 0; i < 22; i++) {
+    const el = $('bk' + i), r = 8 + ((i * 37) % 30), sp = .012 + ((i * 13) % 7) * .004;
+    const x = ((i * 241) % 1080) + Math.sin(t * .4 + i) * 30, y = 1920 - (((i * 389) + t * 1920 * sp) % 2100);
+    css(el, { width: r * 2 + 'px', height: r * 2 + 'px', transform: `translate(${x}px,${y}px)`, filter: `blur(${(i % 4) * 3 + 2}px)`,
+              background: `radial-gradient(circle, rgba(232,195,158,${.22 + (i % 3) * .1}), rgba(232,195,158,0) 70%)` });
+  }
+  $('grain').style.transform = `translate(${-((Math.floor(t * 24) * 173) % 500)}px,${-((Math.floor(t * 24) * 311) % 480)}px)`;
+}
+
+/* ===================== Titres ===================== */
+const TITLES = [
+  // [début, fin, eyebrow, ligne 1, ligne 2, couleur]
+  [4.95, 6.75, '', 'Il vous faut', '_trois~gestes.'],
+  [11.15, 17.3, '01 — Trouvez', 'Les salons', '_près~de~vous.'],
+  [17.75, 21.7, '02 — Choisissez', 'La prestation,', 'le prix, _l’heure.'],
+  [22.05, 25.9, '03 — Payez', 'T-Money', 'ou _Flooz.'],
+  [26.3, 30.35, '', 'C’est', '_réservé.'],
+  [30.75, 34.7, '', 'Une question ?', '_Écrivez~au~salon.'],
+  [35.6, 39.05, 'La boutique du salon', 'Vos produits,', '_livrés~chez~vous.'],
+  [39.45, 41.3, '', 'En clair,', ''],
+  [41.55, 43.45, '', 'En clair,', 'ou en _sombre.'],
+  [43.85, 46.0, 'Pour les salons', 'Vous tenez', 'un _salon ?'],
+  [46.0, 48.3, 'Pour les salons', 'Agenda, paiements,', '_boutique.'],
+];
+function titles(t) {
+  for (const [a, b, eb, l1, l2] of TITLES) {
+    if (!inW(t, a, b)) continue;
+    const key = a + l1 + l2;
+    const dark = inW(t, 39.27, 41.5);
+    if ($('t1')._k !== key) {
+      $('t1')._k = key;
+      $('eb').textContent = eb;
+      $('t1')._w = words($('t1'), l1, dark ? '#7B4B2A' : '#D49B6E');
+      $('t2')._w = words($('t2'), l2, dark ? '#7B4B2A' : '#D49B6E');
+    }
+    const same = a === 41.55;   // « En clair, » reste en place
+    const out = P(t, b - .28, b, E.in);
+    for (const id of ['eb', 't1', 't2']) {
+      const el = on($(id));
+      el.style.opacity = 1 - out;
+      el.style.transform = `translateY(${-out * 40}px)`;
+      el.style.filter = out > 0 ? `blur(${out * 10}px)` : '';
+      if (id !== 'eb') el.style.color = dark ? '#2B2B2B' : '#fff';
+    }
+    $('eb').style.opacity = (1 - out) * P(t, a, a + .4);
+    riseWords($('t1')._w, t, same ? a - 3 : a, .07);
+    riseWords($('t2')._w, t, a + .25, .08);
+  }
+}
+function centerText(t, a, b, l1, l2, y, acc = '#E8C39E') {
+  if (!inW(t, a, b)) return;
+  const key = l1 + l2;
+  if ($('c1')._k !== key) { $('c1')._k = key; $('c1')._w = words($('c1'), l1, acc); $('c2')._w = words($('c2'), l2, acc); }
+  const out = P(t, b - .25, b, E.in);
+  for (const [id, dy] of [['c1', 0], ['c2', 132]]) {
+    const el = on($(id));
+    css(el, { top: y + dy + 'px', opacity: 1 - out, filter: out ? `blur(${out * 12}px)` : '' });
+  }
+  riseWords($('c1')._w, t, a, .08);
+  riseWords($('c2')._w, t, a + .55, .09);
+}
+function bigNum(t, n, a, b, x, y) {
+  if (!inW(t, a, b)) return;
+  const el = on($('bigNum'));
+  el.textContent = n;
+  const p = P(t, a, a + .7, E.expo), o = P(t, b - .35, b, E.in);
+  css(el, { transform: T2(x + (1 - p) * 120, y + Math.sin(t * .6) * 10, .92 + .08 * p), opacity: p * (1 - o) });
+}
+function tap(t, t0, x, y, from = [900, 1800]) {
+  // curseur qui arrive puis touche en t0 (coordonnées écran)
+  if (!inW(t, t0 - .7, t0 + .5)) return;
+  const pm = P(t, t0 - .7, t0 - .05, E.inOut);
+  const c = on($('cursor'));
+  css(c, { transform: `translate(${lerp(from[0], x, pm)}px,${lerp(from[1], y, pm)}px) scale(${t > t0 && t < t0 + .14 ? .82 : 1})`, opacity: 1 - P(t, t0 + .3, t0 + .5), zIndex: 40 });
+  if (t > t0) {
+    const r = on($('ripple')), q = P(t, t0, t0 + .5);
+    css(r, { width: 160 * q + 'px', height: 160 * q + 'px', transform: `translate(${x - 80 * q}px,${y - 80 * q}px)`, opacity: 1 - q, zIndex: 40 });
+  }
+}
+// point écran d'une pièce quand le téléphone est posé « à plat » (pour viser les touches)
+function scrPt(cx, cy, s, n) { const [px, py] = partCenter(n); return [cx + (px - 300) * s, cy + (py - 643) * s]; }
+
+/* ===================== Scènes ===================== */
+function renderAt(t) {
+  document.querySelectorAll('.el').forEach((e) => (e.style.visibility = 'hidden'));
+  $('pscene').style.visibility = 'hidden';
+  background(t);
+
+  /* ---------- S1 : « Ce look… » (0 → 4,43) ---------- */
+  if (t < 4.75) {
+    // point lumineux puis iris qui s'ouvre sur la photo, d'un temps à l'autre
+    if (t < 2.4) {
+      const d = on($('dot')), pd = .5 + .5 * spring(t, .05, 2.4, .4);
+      const sz = 90 * pd + 30 * Math.exp(-((t - T0) % BEAT) * 6);
+      css(d, { width: sz + 'px', height: sz + 'px', transform: `translate(${540 - sz / 2}px,${880 - sz / 2}px)`, opacity: 1 - P(t, .7, 1.0) });
+      const r = 10 + 140 * spring(t, B(1), 2.4, .5) + 160 * spring(t, B(2), 2.4, .5) + 220 * spring(t, B(3), 2.4, .5) + 900 * P(t, B(4) - .12, B(4) + .25, E.in);
+      if (t > B(1) - .02) {
+        const ir = on($('iris'));
+        css(ir, { width: 2 * r + 'px', height: 2 * r + 'px', transform: `translate(${540 - r}px,${880 - r}px)` });
+        const im = $('irisImg');
+        if (!im._s) { im.src = 'assets/img/cat_tresses.jpg'; im._s = 1; }
+        css(im, { transform: `translate(${r - 540}px,${r - 880}px) scale(${1.06 - .04 * P(t, .6, 2.4, E.lin)})` });
+      }
+    }
+    if (t >= B(4) - .02) {
+      // planche d'humeur : une photo par temps
+      const seq = [[B(4), 'cat_tresses'], [B(5), 'insp_05'], [B(6), 'insp_03'], [B(7), 'insp_09'], [B(8) - .02, 'cat_tresses']];
+      let cur = seq[0];
+      for (const s of seq) if (t >= s[0]) cur = s;
+      const f = on($('full')), im = $('fullImg');
+      if (im._n !== cur[1]) { im.src = `assets/img/${cur[1]}.jpg`; im._n = cur[1]; }
+      const dt = t - cur[0];
+      css(im, { transform: `scale(${1.12 - .06 * (1 - Math.exp(-dt * 3)) + (cur[1] === 'cat_tresses' && cur[0] > 4 ? 0 : 0)})` });
+      f.style.opacity = 1 - P(t, 4.48, 4.72); f.style.zIndex = 10; $('fullShade').style.zIndex = 10;
+      on($('fullShade')).style.opacity = 1 - P(t, 4.43, 4.6);
+      const fl = on($('flash'));
+      fl.style.opacity = (dt < .12 && cur[0] > 2.5 ? .35 * (1 - dt / .12) : 0) + (inW(t, B(4) - .05, B(4) + .2) ? .6 * (1 - P(t, B(4) - .05, B(4) + .2)) : 0);
+    }
+    centerText(t, .35, 2.45, 'Ce look…', 'pour _samedi.', 1420);
+    centerText(t, 2.6, 4.35, 'Sans appeler', '_dix~salons.', 1420);
+  }
+
+  /* ---------- S2 : zoom arrière depuis la tuile « Tresses » (4,43 → 6,9) ---------- */
+  if (inW(t, 4.43, 7.3)) {
+    const p = P(t, 4.43, 6.0, (x) => 1 - Math.pow(1 - x, 4));
+    const [ax, ay] = partCenter('catT');
+    const s0 = 1920 / (447 * K);   // la tuile remplit l'image
+    const s = logLerp(s0, 1.0, p);
+    const anc = [ax, ay];
+    const cx = lerp(540, 540 + (ax - 300) * 1.0, p), cy = lerp(960, 1190 + (ay - 643) * 1.0, p);
+    const leave = P(t, 6.72, 7.25, E.in);
+    const pr = Math.pow(p, 4);
+    phone(cx - leave * 1100, cy + Math.sin(t * 1.2) * 6 * pr, s * (1 - leave * .15), lerp(0, 8, pr), lerp(0, -16, pr) - leave * 70, lerp(0, 2, pr), anc);
+    $('ph').style.filter = leave > 0 ? `blur(${leave * 14}px)` : '';
+    screens([['home']]);
+    // les trois gestes, un par temps
+    [['catT', B(10)], ['catC', B(11)], ['catB', B(12)]].forEach(([n, tt]) => lift(n, up(t, tt, 6.55, 120), 1 + .04 * clamp(up(t, tt, 6.55, 1))));
+  }
+  titles(t);
+
+  /* ---------- S3 : le logo se lève (6,6 → 10,96) ---------- */
+  if (inW(t, 6.7, 11.3)) {
+    const cx = 540, cy = 840, sz = 420;
+    // traînées convergentes
+    if (t < 8.9) {
+      on($('streaks'));
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + .3, R0 = 1500, R1 = 60;
+        const p = P(t, 6.8 + i * .12, 8.0 + i * .08, E.inOut);
+        const r = lerp(R0, R1, p), r2 = lerp(R0, R1, P(t, 6.95 + i * .12, 8.25 + i * .07, E.inOut));
+        const x1 = cx + Math.cos(a) * r2, y1 = cy + Math.sin(a) * r2, x2 = cx + Math.cos(a + .25) * r, y2 = cy + Math.sin(a + .25) * r;
+        const st = $('st' + i);
+        st.setAttribute('d', `M${x1} ${y1} Q ${cx + Math.cos(a + .6) * (r + r2) / 2} ${cy + Math.sin(a + .6) * (r + r2) / 2} ${x2} ${y2}`);
+        st.style.opacity = p > 0 && p < 1 ? .9 : 0;
+      }
+    }
+    // dents qui se lèvent sur les croches, barre au « drop »
+    const rise = [0, 1, 2, 3, 4, 5, 6].map((i) => spring(t, B(13) + i * BEAT / 2, 2.6, .45));
+    rise.push(P(t, B(16) - .05, B(16) + .25, E.expo));
+    const exit = P(t, 10.55, 10.96, E.in);
+    const lg = on($('logo'));
+    css(lg, { transform: T2(cx - sz / 2, cy - sz / 2 - 80 * P(t, B(16), B(16) + .6, E.expo), (1 + .06 * Math.exp(-Math.max(0, t - B(16)) * 4)) * (1 - exit * .5)), opacity: 1 - exit,
+              filter: `drop-shadow(0 0 ${30 + 40 * Math.exp(-Math.max(0, t - B(16)) * 2)}px rgba(232,170,120,.75))` });
+    $('logoSvg').innerHTML = LOGO('#FFF4EA', 5, rise);
+    if (t > B(16)) {
+      const dt = t - B(16);
+      const fl = on($('flash')); fl.style.opacity = .9 * Math.exp(-dt * 5);
+      const rg = on($('ring')), R = 120 + dt * 1300;
+      css(rg, { width: 2 * R + 'px', height: 2 * R + 'px', transform: `translate(${cx - R}px,${cy - 80 - R}px)`, opacity: Math.max(0, 1 - dt * 1.4) });
+      const wm = on($('wm'));
+      if (!$('wm1')._w) $('wm1')._w = words($('wm1'), 'GlowUp');
+      css(wm, { transform: `translate(0px,${1010 + 30 * exit}px)`, opacity: 1 - exit });
+      $('wm1')._w.forEach((s) => { const q = P(t, B(16) + .05, B(16) + .6, E.expo); s.style.transform = `translateY(${(1 - q) * 180}px)`; });
+      $('wm2').style.opacity = P(t, B(17), B(17) + .5);
+    }
+  }
+
+  /* ---------- S4 : 01 Trouvez (10,96 → 17,49) ---------- */
+  if (inW(t, 10.9, 17.9)) {
+    const pin = spring(t, 10.96, 1.4, .72);
+    const out = P(t, 17.3, 17.7, E.in);
+    const cx = lerp(1500, 600, pin) - out * 1200, cy = 1180;
+    const ry = lerp(-70, -17, pin) + Math.sin(t * .5) * 2 - out * 60, rx = 7 + Math.sin(t * .4) * 1.5;
+    const sc = .98 + (inW(t, 13.1, 15.4) ? .03 * P(t, 13.1, 15.3, E.inOut) : 0);
+    phone(cx, cy, sc, rx, ry, 2.5);
+    $('ph').style.filter = out > 0 || pin < .6 ? `blur(${Math.max(out * 14, (1 - P(t, 10.96, 11.3)) * 10)}px)` : '';
+    bigNum(t, '1', 11.05, 17.35, -40, 560);
+    // écrans : accueil → carte (13,14) → liste (15,31)
+    const pm = P(t, 13.14, 13.5, E.inOut), pe = P(t, 15.31, 15.67, E.inOut);
+    if (t < 13.14) screens([['home']]);
+    else if (t < 15.31) screens([['home', -180 * pm, 0, 1 - pm * .5], ['map3', 556 * (1 - pm), 0, 1]]);
+    else screens([['map3', -180 * pe, 0, 1 - pe * .5], ['explore', 556 * (1 - pe), 0, 1]]);
+    if (t < 13.14) {
+      [['catT', B(20.5)], ['catC', B(21)], ['catB', B(21.5)]].forEach(([n, tt]) => lift(n, up(t, tt, 12.85, 110)));
+      lift('yao', up(t, B(22.5), 13.0, 70));
+    } else if (t < 15.31) {
+      if (pm >= 1) {
+        lift('pinA', up(t, B(25), 15.1, 150), 1 + .25 * spring(t, B(25), 2, .5));
+        lift('pinB', up(t, B(25.5), 15.1, 150), 1 + .25 * spring(t, B(25.5), 2, .5));
+        lift('pinC', up(t, B(26), 15.1, 190), 1 + .3 * spring(t, B(26), 2, .5));
+        lift('pinL', up(t, B(26.5), 15.1, 170));
+        lift('mapCard', up(t, B(27), 15.15, 90));
+      }
+    } else if (pe >= 1) {
+      lift('ex1', up(t, 15.75, 16.75, 70)); lift('ex2', up(t, 16.0, 16.75, 70));
+      lift('ex3', up(t, 16.25, 0, 130) * (1 - P(t, 17.2, 17.5)), 1 + .03 * P(t, 16.25, 16.8));
+      tap(t, 16.95, ...scrPt(cx, cy, sc, 'ex3').map((v, i) => v + (i ? -10 : 40)));
+    }
+  }
+
+  /* ---------- S5 : 02 Choisissez (17,49 → 21,85) ---------- */
+  if (inW(t, B(32), 22.2)) {
+    const pin = spring(t, 17.49, 1.5, .75);
+    const out = P(t, 21.7, 22.05, E.in);
+    // plongée : du gros plan sur la photo du salon jusqu'au téléphone entier
+    const pz = P(t, 17.49, 18.5, (x) => 1 - Math.pow(1 - x, 4));
+    const s = logLerp(3.0, .98, pz);
+    const anc = [lerp(300, 300, pz), lerp(330, 643, pz)];
+    const cx = 480 + out * -900, cy = lerp(960, 1180, pz);
+    phone(cx, cy, s, lerp(0, 6, pz), lerp(0, 16, pz) + Math.sin(t * .5) * 2 - out * 50, -2 * pz, anc);
+    $('ph').style.filter = out > 0 ? `blur(${out * 14}px)` : (t < 17.75 ? `blur(${(1 - P(t, B(32), 17.75)) * 12}px)` : '');
+    bigNum(t, '2', 18.0, 21.75, 520, 560);
+    const ps = P(t, 18.6, 19.0, E.inOut), pk = P(t, B(35), B(35) + .4, E.expo);
+    if (t < 18.6) screens([['salon']]);
+    else if (t < B(35)) screens([['salon', 0, -SH * .55 * ps, 1 - ps], ['book1', 0, SH * .45 * (1 - ps), ps]]);
+    else screens([['book1'], [t < B(37) ? 'book3' : 'book4', 0, 520 * (1 - pk), pk]]);
+    if (t < 18.6) { lift('sTitle', up(t, 17.9, 18.45, 70)); lift('sWa', up(t, 18.05, 18.45, 80)); lift('sMsg', up(t, 18.1, 18.45, 60)); }
+    else if (t < B(35)) {
+      if (ps >= 1) { lift('r1', up(t, 19.0, 19.5, 40)); lift('r2', up(t, 19.07, 19.5, 40)); lift('r3', up(t, 19.14, 19.5, 40)); lift('r4', up(t, 19.2, 19.62, 130), 1.03); }
+    } else if (pk >= 1) {
+      if (t < B(37)) lift('sam', up(t, B(36), 0, 150), 1 + .15 * spring(t, B(36), 2, .5));
+      else { lift('slot', up(t, B(37), 21.45, 160), 1 + .2 * spring(t, B(37), 2, .5)); lift('cont', up(t, B(38) - .1, 21.6, 60) * 1, 1 - .04 * P(t, 21.35, 21.45)); }
+      tap(t, B(37) - .03, ...scrPt(cx, cy, s, 'slot'), [950, 1700]);
+    }
+  }
+
+  /* ---------- S6 : 03 Payez (21,85 → 26,2) ---------- */
+  if (inW(t, 22.0, 26.5)) {
+    const pin = spring(t, 21.85, 1.5, .72);
+    const cx = lerp(1500, 560, pin), cy = 1190;
+    const ry = lerp(60, -10, pin) + Math.sin(t * .6) * 2;
+    const mmOn = P(t, 23.6, 24.0, E.expo), mmOff = P(t, 25.6, 25.95, E.in);
+    const sc = .98 - .1 * mmOn * (1 - mmOff);
+    phone(cx, cy, sc, 6 + 6 * mmOn * (1 - mmOff), ry, 1.5);
+    $('ph').style.filter = (pin < .7) ? `blur(${(1 - P(t, 21.85, 22.15)) * 12}px)` : (mmOn > 0 && mmOff < 1 ? `brightness(${1 - .45 * mmOn * (1 - mmOff)})` : '');
+    bigNum(t, '3', 22.2, 25.9, -30, 560);
+    screens(t < 25.75 ? [['pay1']] : [['pay1'], ['confirm', 0, 0, P(t, 25.75, 25.95)]]);
+    if (t < 25.75) {
+      lift('pSum', up(t, 22.25, 23.3, 70));
+      lift('pT', up(t, B(41), 25.5, 140), 1 + .05 * spring(t, B(41), 2, .5));
+      lift('pF', up(t, B(42), 23.4, 110));
+      lift('pBtn', up(t, B(43) - .25, 23.75, 60), 1 - .05 * P(t, B(43) - .02, B(43) + .08) * (1 - P(t, B(43) + .1, B(43) + .25)));
+      tap(t, B(43), ...scrPt(cx, cy, sc, 'pBtn'), [980, 1900]);
+    }
+    // carte mobile money en verre
+    if (inW(t, 23.55, 26.0)) {
+      const mm = on($('mm'));
+      css(mm, { transform: `translate(160px,${lerp(1240, 1120, mmOn)}px) scale(${lerp(.9, 1, mmOn)})`, opacity: mmOn * (1 - mmOff), zIndex: 20 });
+      const pa = P(t, 23.9, B(46), E.inOut), ok = t >= B(46);
+      $('mmArc').setAttribute('stroke-dashoffset', 314.16 * (1 - pa));
+      $('mmArc').setAttribute('stroke', ok ? '#7FD3A0' : '#E8C39E');
+      $('mmChk').setAttribute('stroke-dashoffset', 80 * (1 - P(t, B(46), B(46) + .3)));
+      $('mmS1').textContent = ok ? 'Paiement confirmé' : 'Validez sur votre téléphone…';
+      $('mmS2').textContent = ok ? 'Votre créneau est à vous.' : 'Demande envoyée au +228 90 •• •• 01';
+      if (ok) {
+        const dt = t - B(46), bu = on($('mmBurst')), R = 60 + dt * 900;
+        css(bu, { width: 2 * R + 'px', height: 2 * R + 'px', transform: `translate(${160 + 56 + 60 - R}px,${1120 + 330 + 60 - R}px)`, opacity: Math.max(0, 1 - dt * 1.8), zIndex: 21 });
+      }
+    }
+  }
+
+  /* ---------- S7 : C'est réservé + widgets (26,2 → 30,56) ---------- */
+  if (inW(t, 26.0, 30.9)) {
+    const pb = P(t, 26.2, 30.3, E.inOut);
+    const out = P(t, 30.3, 30.65, E.in);
+    const cx = 540, cy = lerp(1160, 1200, pb);
+    phone(cx + out * -1100, cy, lerp(.95, .76, pb), lerp(4, 22, pb), lerp(-6, 8, pb) - out * 60, lerp(1, -6, pb));
+    $('ph').style.filter = out > 0 ? `blur(${out * 14}px)` : '';
+    screens([['confirm']]);
+    lift('cChk', up(t, 26.2, 0, 200), 1 + .3 * spring(t, 26.2, 1.8, .4));
+    lift('cTitle', up(t, B(47.5), 0, 120));
+    lift('cCard', up(t, B(48.5), 0, 60));
+    const W = [['w1', B(49), 40, 640, -8], ['w2', B(50), 470, 470, 5], ['w3', B(51), 590, 1540, -4], ['w4', B(52), 30, 1480, 4], ['w5', B(53), 740, 920, 6]];
+    for (const [id, tt, x, y, r] of W) {
+      if (t < tt) continue;
+      const p = spring(t, tt, 1.9, .6), el = on($(id));
+      css(el, { transform: `translate(${x + (1 - p) * (x > 400 ? 300 : -300) - out * 1100}px,${y + (1 - p) * 120 + Math.sin(t * .9 + x) * 8}px) rotate(${r * (1 - p) * 3 + r * .3}deg) scale(${lerp(.6, 1, p)})`, opacity: clamp(p * 2), zIndex: 22 });
+    }
+  }
+
+  /* ---------- S8 : messagerie (30,56 → 34,91) ---------- */
+  if (inW(t, 30.4, 35.2)) {
+    const pin = spring(t, 30.56, 1.5, .72);
+    const out = P(t, 34.7, 35.05, E.in);
+    const cx = lerp(1550, 540, pin), cy = 1250, ry = lerp(-60, 14, pin) + Math.sin(t * .5) * 2;
+    const zc = P(t, 30.9, 33.5, E.inOut);
+    phone(cx, cy - out * 300, lerp(1.0, 1.06, zc) + out * .9, 8, ry, -2);
+    $('ph').style.filter = pin < .7 ? `blur(${(1 - P(t, 30.56, 30.9)) * 12}px)` : (out > 0 ? `blur(${out * 16}px)` : '');
+    screens([['chat']]);
+    lift('mMe', up(t, B(57), 0, 320), 1.12 + .08 * spring(t, B(57), 2, .5));
+    lift('mS1', up(t, B(59), 0, 260), 1.12 + .08 * spring(t, B(59), 2, .5));
+    lift('mS2', up(t, B(61), 0, 200), 1.1 + .08 * spring(t, B(61), 2, .5));
+    lift('mWa', up(t, B(62), 0, 90));
+    if (t > B(62.5)) {
+      const p = spring(t, B(62.5), 2, .55), el = on($('tgWa'));
+      css(el, { transform: `translate(${560 + (1 - p) * 200}px,${1690}px) scale(${lerp(.5, 1, p)})`, opacity: clamp(p * 2) * (1 - out), zIndex: 30 });
+    }
+  }
+
+  /* ---------- S9 : boutique (34,91 → 39,27) ---------- */
+  if (inW(t, 34.85, B(72))) {
+    const pz = P(t, 35.25, 36.1, (x) => 1 - Math.pow(1 - x, 4));
+    const s = logLerp(2.6, .98, pz);
+    const out = P(t, 39.0, 39.3, E.in);
+    const cx = 520 - out * 900, cy = lerp(1000, 1180, pz);
+    phone(cx, cy, s, lerp(0, 7, pz), lerp(0, -16, pz) + Math.sin(t * .5) * 2, lerp(0, 2, pz), [lerp(300, 300, pz), lerp(420, 643, pz)]);
+    $('ph').style.filter = t < 35.05 ? `blur(${(1 - P(t, 34.85, 35.05)) * 16}px)` : (out ? `blur(${out * 14}px)` : '');
+    const pc = P(t, 37.55, 37.9, E.inOut);
+    if (t < 37.55) screens([['article2']]); else screens([['article2', -180 * pc, 0, 1 - pc * .5], ['checkout2', 556 * (1 - pc), 0, 1]]);
+    if (t < 37.55) {
+      lift('aToast', up(t, B(66), 37.4, 160), 1 + .05 * spring(t, B(66), 2, .5));
+      lift('aTitle', up(t, 36.2, 37.2, 60));
+      lift('aBar', up(t, B(68), 37.45, 90));
+      [0, 1, 2].forEach((i) => {
+        const tt = B(65) + i * BEAT / 2;
+        if (t < tt || t > tt + 1) return;
+        const q = P(t, tt, tt + 1, E.out), el = on($('tg' + i));
+        css(el, { transform: `translate(${700 + i * 40}px,${lerp(1500, 1180, q)}px) scale(${lerp(.6, 1.05, spring(t, tt, 2.2, .5))})`, opacity: 1 - P(t, tt + .6, tt + 1), zIndex: 30 });
+      });
+    } else if (pc >= 1) {
+      lift('oItem', up(t, 37.95, 38.9, 60)); lift('oLiv', up(t, B(70), 0, 150), 1 + .04 * spring(t, B(70), 2, .5)); lift('oPay', up(t, B(70.5), 38.9, 70));
+    }
+  }
+
+  /* ---------- S10 : clair / sombre (39,27 → 43,62) ---------- */
+  if (inW(t, B(72), B(80))) {
+    const pin = spring(t, 39.27, 1.6, .75);
+    const out = P(t, 43.2, 43.6, E.in);
+    // fond crème, puis le sombre s'étend depuis le coin de l'écran
+    const lt = on($('bgLight')); lt.style.opacity = P(t, 39.27, 39.5) * (t > B(76) + .75 ? 0 : 1);
+    const cx = 540, cy = 1190, sc = .98;
+    phone(cx - out * 1100, lerp(2600, cy, pin), sc, 4, lerp(0, -4, pin) + Math.sin(t * .5) * 2 - out * 60, 0);
+    $('ph').style.filter = out ? `blur(${out * 14}px)` : '';
+    screens([['salon_light2']]);
+    const tw = B(76), pw = P(t, tw, tw + .7, E.inOut);
+    if (t > tw) {
+      const dw = on($('darkWipe')), R = pw * 1500;
+      dw.style.clipPath = `circle(${R}px at 500px 80px)`; dw.style.zIndex = 2;
+      $('sbar').style.color = '#fff';
+      const fl = on($('bgFlip')), R2 = pw * 2300;
+      const [sx, sy] = [cx + (500 + 22 - 300) * sc, cy + (80 + 22 - 643) * sc];
+      fl.style.clipPath = `circle(${R2}px at ${sx}px ${sy}px)`; fl.style.opacity = 1 - P(t, 43.2, 43.6);
+    }
+    if (t < tw + .7) $('homeInd').style.background = 'rgba(20,15,12,.85)';
+  }
+
+  /* ---------- S11 : pour les salons (43,62 → 47,98) ---------- */
+  if (inW(t, B(80), 48.4)) {
+    const pin = spring(t, 43.62, 1.5, .72);
+    const pw = P(t, 47.6, 48.3, E.inOut);
+    const cx = lerp(1500, 580, pin), cy = 1190;
+    phone(lerp(cx, 540, pw), lerp(cy, 1120, pw), lerp(.98, .45, pw), 6, lerp(-60, -15, pin) + Math.sin(t * .5) * 2, 2);
+    $('ph').style.filter = pin < .7 ? `blur(${(1 - P(t, 43.62, 43.95)) * 12}px)` : '';
+    const ps = P(t, 46.0, 46.35, E.inOut);
+    if (t < 46.0) screens([['pro_agenda']]); else screens([['pro_agenda', -180 * ps, 0, 1 - ps * .5], ['pro_stats', 556 * (1 - ps), 0, 1]]);
+    if (t < 46.0) {
+      lift('gSam', up(t, B(80), 45.7, 90));
+      lift('gAma', up(t, B(81), 45.8, 170), 1 + .05 * spring(t, B(81), 2, .5));
+      if (t > B(81.5) && t < 45.9) {
+        const p = spring(t, B(81.5), 2, .55), el = on($('tgNew'));
+        css(el, { transform: `translate(${470 + (1 - p) * 200}px,${640}px) scale(${lerp(.5, 1, p)})`, opacity: clamp(p * 2) * (1 - P(t, 45.6, 45.9)), zIndex: 30 });
+      }
+    } else if (ps >= 1) {
+      lift('stCA', up(t, B(85.5), 47.75, 140), 1.02);
+      lift('stA', up(t, B(86), 47.75, 80)); lift('stW', up(t, B(86.25), 47.75, 80)); lift('stN', up(t, B(86.5), 47.75, 100)); lift('stTop', up(t, B(86.75), 47.75, 60));
+    }
+  }
+
+  /* ---------- S12 : mur d'écrans (47,98 → 54,51) ---------- */
+  if (inW(t, 47.9, 54.6)) {
+    const ws = on($('wallScene'));
+    const pin = P(t, 47.98, 48.9, E.expo);
+    const col = P(t, 52.33, 54.3, E.in);
+    const rot = lerp(-22, 18, P(t, 47.98, 52.6, E.inOut));
+    $('wall').style.transform = `translate(540px,1230px) rotateX(${lerp(26, 16, pin)}deg) rotateY(${rot}deg) rotateZ(-8deg) scale(${lerp(.7, .86, pin) * (1 - col * .6)})`;
+    for (let i = 0; i < 12; i++) {
+      const m = $('m' + i), c = i % 4, r = (i / 4) | 0;
+      const p = spring(t, 47.98 + ((i * 5) % 12) * .06, 1.6, .7);
+      const x = (c - 1.5) * 340 - 150, y = (r - 1) * 720 - 325 + (c % 2 ? 180 : 0);
+      const z = Math.sin(t * .8 + i) * 40 + (1 - p) * -900 + col * (i % 2 ? 600 : -600);
+      css(m, { transform: `translate3d(${x * (1 - col)}px,${y * (1 - col)}px,${z}px)`, opacity: clamp(p * 1.5) * (1 - col) });
+    }
+    ws.style.opacity = 1 - P(t, 54.0, 54.5);
+    centerText(t, 48.6, 52.2, 'Une seule appli.', '_Tout~est~là.', 170);
+    const fl = on($('flash')); fl.style.opacity = .7 * col * col;
+  }
+
+  /* ---------- S13 : votre prochain glow-up (54,51 → 61,04) ---------- */
+  if (inW(t, 54.4, 61.3)) {
+    const d = on($('dot')), pd = spring(t, 54.6, 1.8, .5);
+    const sz = 50 + 40 * pd + 20 * Math.exp(-((t - T0) % BEAT) * 6);
+    css(d, { width: sz + 'px', height: sz + 'px', transform: `translate(${540 - sz / 2}px,${300 - sz / 2}px)`, opacity: P(t, 54.5, 54.8) * (1 - P(t, 55.3, 55.6)) });
+    if (t > 55.3) {
+      const lg = on($('logo')), p = spring(t, 55.3, 1.8, .6);
+      $('logoSvg').innerHTML = LOGO('#FFF4EA', 5);
+      css(lg, { transform: T2(540 - 210, 300 - 230, .42 * p), opacity: clamp(p * 2) * (1 - P(t, 60.8, 61.04)), filter: 'drop-shadow(0 0 30px rgba(232,170,120,.6))' });
+    }
+    centerText(t, 55.6, 60.9, 'Votre prochain _glow-up', 'tient dans votre poche.', 470);
+    $('c1').style.fontSize = $('c2').style.fontSize = '84px';
+    const pr = spring(t, B(104), 1.4, .75);   // 56,69
+    if (t > B(104) - .05) {
+      phone(540, lerp(2700, 1300, pr), .72, lerp(30, 4, pr), lerp(-20, 0, pr) + Math.sin(t * .5) * 2, 0);
+      screens([['register']]);
+      lift('regBtn', up(t, 58.9, 0, 120), 1 - .05 * P(t, 60.45, 60.55) * (1 - P(t, 60.6, 60.8)));
+      tap(t, 60.5, ...scrPt(540, 1300, .72, 'regBtn'), [960, 1900]);
+    }
+    $('c1').style.fontSize = $('c2').style.fontSize = '84px';
+  } else { $('c1').style.fontSize = $('c2').style.fontSize = '118px'; }
+
+  /* ---------- S14 : fin (61,04 → 66) ---------- */
+  if (t >= 60.95) {
+    const dt = t - B(110);   // 61,04
+    if (dt > -.1) { const fl = on($('flash')); fl.style.opacity = .85 * Math.exp(-Math.max(0, dt) * 4); }
+    phone(540, lerp(1300, 1220, P(t, 61, 64)), lerp(.72, .64, P(t, 61, 64)), 4, Math.sin(t * .5) * 3, 0);
+    screens([['register']]);
+    const pl = spring(t, 61.1, 1.8, .6), el = on($('endLock'));
+    css(el, { transform: `translate(${540}px,${200}px) translateX(-50%) scale(${lerp(.6, 1, pl)})`, opacity: clamp(pl * 2), zIndex: 30 });
+    const t1 = $('c1'), t2 = $('c2');
+    if (t1._k !== 'end') { t1._k = 'end'; t1._w = words(t1, 'Votre beauté,', '#E8C39E'); t2._w = words(t2, '_réservée.', '#E8C39E'); }
+    on(t1); on(t2);
+    css(t1, { top: '380px', fontSize: '84px', opacity: 1, filter: '' }); css(t2, { top: '480px', fontSize: '84px', opacity: 1, filter: '' });
+    riseWords(t1._w, t, 61.25, .08); riseWords(t2._w, t, 61.6, .09);
+    const pc = spring(t, 62.1, 1.9, .55), cta = on($('endCta'));
+    css(cta, { transform: `translate(540px,${1700}px) translateX(-50%) scale(${lerp(.5, 1, pc) * (1 + .025 * Math.sin(Math.max(0, t - 62.8) * 5))})`, opacity: clamp(pc * 2), zIndex: 30 });
+    $('black').style.opacity = P(t, 65.0, 66, E.inOut);
+  } else $('black').style.opacity = 0;
+}
+
+/* ===================== Démarrage ===================== */
+buildPhone(); buildMisc();
+const pre = ['cat_tresses', 'insp_05', 'insp_03', 'insp_09'].map((n) => { const i = new Image(); i.src = `assets/img/${n}.jpg`; return i.decode().catch(() => {}); });
+window.ready = Promise.all([document.fonts.ready, ...pre, ...[...document.images].map((im) => im.decode().catch(() => {}))]).then(() => { renderAt(0); return true; });
+window.seek = async (t) => {
+  renderAt(t);
+  for (const id of ['irisImg', 'fullImg']) { const im = $(id); if (im.getAttribute('src')) { try { await im.decode(); } catch (e) {} } }
+};
+</script>
+</body>
+</html>

@@ -7,3 +7,5 @@ assets/clips/
 # Captures pleine page (35 Mo) : recréées par le script de capture du README
 assets/screens/*.png
 !assets/screens/*_top.png
+# Captures brutes de l'émulateur (48 Mo), recréables avec app/cap.sh
+app/shots/
