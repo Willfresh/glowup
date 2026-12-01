@@ -8,8 +8,16 @@ const menuOpen = ref(false)
 /** Sur l'accueil, l'en-tête est transparent au-dessus du hero. */
 const overHero = computed(() => route.path === '/' && !scrolled.value && !menuOpen.value)
 
+/** L'en-tête s'efface quand on descend (plus de place pour le contenu), revient dès qu'on remonte. */
+const hidden = ref(false)
+let lastY = 0
 function onScroll() {
-  scrolled.value = window.scrollY > 24
+  const y = window.scrollY
+  scrolled.value = y > 24
+  if (Math.abs(y - lastY) > 6) {
+    hidden.value = y > lastY && y > 320 && !menuOpen.value
+    lastY = y
+  }
 }
 onMounted(() => {
   onScroll()
@@ -37,7 +45,7 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
 <template>
   <div class="site">
     <a href="#contenu" class="skip">Aller au contenu</a>
-    <header class="header" :class="{ 'header--solid': !overHero }">
+    <header class="header" :class="{ 'header--solid': !overHero, 'header--hidden': hidden }">
       <div class="header__inner">
         <NuxtLink to="/" class="lockup" aria-label="GlowUp, accueil">
           <AppLogo :size="30" />
@@ -105,7 +113,9 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
 .skip { position: absolute; left: -999px; top: 0; }
 .skip:focus { left: var(--space-4); top: var(--space-4); z-index: 100; background: var(--color-surface); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); }
 
-.header { position: fixed; inset: 0 0 auto; z-index: 40; transition: background var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out); }
+.header { position: fixed; inset: 0 0 auto; z-index: 40; transition: background var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out), transform calc(var(--motion-base) * 1.2) var(--ease-out); }
+.header--hidden { transform: translateY(-100%); }
+.header:focus-within { transform: none; }
 .header--solid { background: color-mix(in oklab, var(--color-bg) 92%, transparent); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--color-line); }
 .header__inner { max-width: var(--container); margin: 0 auto; padding: var(--space-4) var(--gutter); display: flex; align-items: center; gap: var(--space-8); }
 .lockup { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--step-2); line-height: 1; }

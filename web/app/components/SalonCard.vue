@@ -11,7 +11,7 @@ const distance = computed(() => {
 </script>
 
 <template>
-  <NuxtLink :to="`/salons/${salon.slug}`" class="card-salon" :class="`card-salon--${size ?? 'normal'}`">
+  <NuxtLink v-tilt="4" :to="`/salons/${salon.slug}`" class="card-salon" :class="`card-salon--${size ?? 'normal'}`">
     <img v-if="salon.cover" :src="salon.cover_thumb ?? salon.cover" :alt="`Salon ${salon.name}`" loading="lazy" class="card-salon__img">
     <!-- Sans photo : pas d'image d'illustration (on croirait voir le salon), une composition sobre. -->
     <span v-else class="card-salon__img card-salon__img--empty" aria-hidden="true">

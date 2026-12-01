@@ -5,22 +5,19 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 
 /// Logo GlowUp « peigne-soleil » : les dents d'un peigne afro forment les
-/// rayons d'un soleil levant, au-dessus d'un horizon rose.
+/// rayons d'un soleil levant (le peigne seul, sans barre d'horizon depuis le 30/11).
 ///
 /// Même géométrie que tool/glowup_logo.py (repère 100 x 100) : ne pas
 /// modifier l'une sans l'autre.
 class GlowLogo extends StatefulWidget {
-  const GlowLogo({super.key, this.size = 48, this.color, this.barColor, this.animate = false, this.glow = false});
+  const GlowLogo({super.key, this.size = 48, this.color, this.animate = false, this.glow = false});
 
   final double size;
 
   /// Couleur du peigne (par défaut : encre).
   final Color? color;
 
-  /// Couleur de l'horizon (par défaut : rose de marque).
-  final Color? barColor;
-
-  /// Lever animé : les dents montent une à une, puis l'horizon s'étire.
+  /// Lever animé : la tête du peigne s'étire, puis les dents montent une à une.
   final bool animate;
 
   /// Halo doux derrière le logo (sur fond sombre).
@@ -60,12 +57,7 @@ class _GlowLogoState extends State<GlowLogo> with SingleTickerProviderStateMixin
           animation: _ctl,
           builder: (_, _) => CustomPaint(
             size: Size.square(widget.size),
-            painter: _LogoPainter(
-              t: _ctl.value,
-              color: widget.color ?? c.ink,
-              barColor: widget.barColor ?? AppConfig.decorColor,
-              glow: widget.glow,
-            ),
+            painter: _LogoPainter(t: _ctl.value, color: widget.color ?? c.ink, glow: widget.glow),
           ),
         ),
       ),
@@ -74,15 +66,14 @@ class _GlowLogoState extends State<GlowLogo> with SingleTickerProviderStateMixin
 }
 
 class _LogoPainter extends CustomPainter {
-  _LogoPainter({required this.t, required this.color, required this.barColor, required this.glow});
+  _LogoPainter({required this.t, required this.color, required this.glow});
 
   final double t;
   final Color color;
-  final Color barColor;
   final bool glow;
 
-  // Le logo occupe x 20..80, y 17.5..81 : on recadre ce rectangle.
-  static const _crop = Rect.fromLTRB(16, 14, 84, 85);
+  // Le peigne occupe x 20..80, y 17.5..68 : carré recadré, centré dessus.
+  static const _crop = Rect.fromLTRB(16, 9, 84, 77);
   static const _teeth = [
     (26.0, 40.0),
     (34.0, 30.0),
@@ -114,7 +105,7 @@ class _LogoPainter extends CustomPainter {
       final g = _phase(.7, 1);
       if (g > 0) {
         canvas.drawCircle(
-          const Offset(50, 45),
+          const Offset(50, 43),
           34,
           Paint()
             ..color = color.withValues(alpha: .22 * g)
@@ -140,18 +131,11 @@ class _LogoPainter extends CustomPainter {
       canvas.drawLine(Offset(x, _toothBottom), Offset(x, math.min(y, _toothBottom - .01)), stroke(color, 5));
     }
 
-    // Horizon rose : s'étire en dernier.
-    final bar = _phase(.55, .95);
-    if (bar > 0) {
-      final half = 23 * bar;
-      canvas.drawLine(Offset(50 - half, 78), Offset(50 + half, 78), stroke(barColor, 6));
-    }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_LogoPainter old) =>
-      old.t != t || old.color != color || old.barColor != barColor || old.glow != glow;
+  bool shouldRepaint(_LogoPainter old) => old.t != t || old.color != color || old.glow != glow;
 }
 
 /// Logo + nom « GlowUp » en Playfair, côte à côte.

@@ -5,7 +5,7 @@ const label = computed(() => categoryLabel(props.product.category))
 </script>
 
 <template>
-  <NuxtLink :to="`/articles/${product.id}`" class="product" :class="{ 'is-out': !product.in_stock }">
+  <NuxtLink v-tilt="5" :to="`/articles/${product.id}`" class="product" :class="{ 'is-out': !product.in_stock }">
     <div class="product__media">
       <img v-if="product.photo_thumb || product.photo" :src="product.photo_thumb ?? product.photo" :alt="product.name" loading="lazy">
       <span v-else class="product__ph" aria-hidden="true">{{ label.charAt(0) }}</span>
@@ -22,8 +22,8 @@ const label = computed(() => categoryLabel(props.product.category))
 
 <style scoped>
 .product { display: grid; grid-template-rows: auto 1fr; background: var(--color-surface); border-radius: var(--radius-md); overflow: hidden;
-  text-decoration: none; color: inherit; transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out); }
-.product:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
+  text-decoration: none; color: inherit; transition: transform var(--motion-base) var(--ease-out), translate var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out); }
+.product:hover { translate: 0 -3px; box-shadow: var(--shadow-soft); }
 .product:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 .product__media { position: relative; aspect-ratio: 1; background: radial-gradient(120% 120% at 20% 15%, var(--color-decor-soft), var(--color-primary-soft)); }
 .product__media img { width: 100%; height: 100%; object-fit: cover; transition: transform calc(var(--motion-base) * 2) var(--ease-out); }
@@ -37,5 +37,5 @@ const label = computed(() => categoryLabel(props.product.category))
 .product__price { font-weight: 600; color: var(--color-primary); }
 .is-out .product__price { color: var(--color-ink-muted); }
 .product__salon { font-size: var(--step--1); color: var(--color-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (prefers-reduced-motion: reduce) { .product, .product__media img { transition: none; } .product:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .product, .product__media img { transition: none; } .product:hover { translate: none; } }
 </style>

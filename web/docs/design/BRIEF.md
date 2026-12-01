@@ -16,7 +16,7 @@ Chaleureux · fier · précis. On parle comme une amie qui connaît les bons sal
 - Fond beige, cartes blanches, texte noir doux.
 - **Café** pour les accents : un mot clé par titre, liens, section « pros ».
 - **Bouton principal noir en pilule**, un seul type d'appel à l'action : « Réserver ».
-- **Rose poudré décoratif seulement** : horizon du logo, soulignés, puces. Jamais sur un bouton.
+- **Rose poudré décoratif seulement** : soulignés, puces, petits peignes du bandeau défilant. Jamais sur un bouton. (Depuis le 01/12/2026, le logo n'a plus de barre d'horizon : le peigne seul.)
 
 ## Structure de l'accueil
 1. **Hero (moment spectaculaire)** : grand titre à gauche (« Votre prochain glow-up, réservé en 2 minutes ») et barre de recherche (prestation + quartier). À droite, trois colonnes de photos qui défilent à des vitesses différentes. Au défilement, les colonnes montent comme les dents du peigne-soleil, et le logo se forme.
@@ -56,3 +56,10 @@ Chaleureux · fier · précis. On parle comme une amie qui connaît les bons sal
 - Animations avec **GSAP + ScrollTrigger** (bibliothèque à ajouter via npm), désactivées si « réduire les animations ».
 - Photos WebP, chargées en différé.
 - Objectifs : affichage principal en moins de 2,5 s en 4G, pas de saut de mise en page.
+
+## Motion design (01/12/2026)
+- Transition douce entre les pages ; en-tête qui s'efface en descendant et revient en remontant.
+- `v-reveal` (entrée à l'écran : montée, image qui se découvre « clip », titre en lignes masquées), `v-magnetic` (bouton qui suit la souris), `v-tilt` (carte inclinable) : `app/plugins/motion.ts`.
+- Défilement doux (Lenis) sur ordinateur seulement, synchronisé avec GSAP ScrollTrigger ; fenêtres, cartes et listes internes gardent leur défilement.
+- Accueil : titre ligne par ligne, mur de photos en profondeur (souris + défilement), lever du peigne avec soleil qui s'allume, bandeau défilant des envies et des villes, fil de lecture « Comment ça marche », chiffres qui comptent.
+- Tout est coupé si l'utilisateur demande de réduire les animations ; aimant et inclinaison seulement à la souris.

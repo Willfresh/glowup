@@ -4,6 +4,8 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ['~/design/base.css'],
   app: {
+    // Transition douce entre les pages (désactivée si « réduire les animations », voir base.css).
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'fr', 'data-theme': 'light' },
       title: 'GlowUp',

@@ -86,3 +86,44 @@ textarea.input { border-radius: var(--radius-md); padding: var(--space-3) var(--
   background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-surface) 60%, transparent), transparent);
   animation: shimmer calc(var(--motion-base) * 3) linear infinite; }
 @keyframes shimmer { to { transform: translateX(100%); } }
+
+/* ---------- Motion design (CONCEPTION §8) ---------- */
+
+/* Transition entre les pages : la page sortante s'efface, l'entrante monte légèrement. */
+.page-enter-active, .page-leave-active { transition: opacity calc(var(--motion-base) * .7) var(--ease-out), transform calc(var(--motion-base) * .7) var(--ease-out); }
+.page-enter-from { opacity: 0; transform: translateY(14px); }
+.page-leave-to { opacity: 0; transform: translateY(-6px); }
+
+/* v-reveal : l'élément entre quand il arrive à l'écran (posé seulement sous la ligne de flottaison). */
+/* « translate » (propriété à part) : se combine avec l'inclinaison (transform) des cartes v-tilt. */
+.rv { opacity: 0; translate: 0 32px; transition: opacity calc(var(--motion-base) * 2) var(--ease-out), translate calc(var(--motion-base) * 2.2) var(--ease-out), transform var(--motion-base) var(--ease-out);
+  transition-delay: calc(var(--rv-i, 0) * 80ms); }
+.rv.rv-in { opacity: 1; translate: none; }
+/* Variante « clip » : l'image se découvre depuis le centre, puis se pose (léger dézoom). */
+.rv--clip { opacity: 1; translate: none; clip-path: inset(10% 6% 10% 6% round var(--radius-lg)); transition: clip-path calc(var(--motion-base) * 3) var(--ease-out); transition-delay: calc(var(--rv-i, 0) * 90ms); }
+.rv--clip.rv-in { clip-path: inset(0 0 0 0 round var(--radius-lg)); }
+.rv--clip img { transform: scale(1.14); transition: transform calc(var(--motion-base) * 4) var(--ease-out); }
+.rv--clip.rv-in img { transform: none; }
+/* Variante « lines » : chaque ligne (span.rv-line) monte de derrière un masque. */
+.rv--lines { opacity: 1; translate: none; }
+/* Lignes masquées : le masque sert aussi aux titres animés par GSAP (accueil). */
+.rv-line { display: block; overflow: hidden; padding-bottom: .08em; }
+.rv-line > span { display: block; }
+.rv--lines .rv-line > span { transform: translateY(105%); transition: transform calc(var(--motion-base) * 2.4) var(--ease-out); transition-delay: calc(var(--rv-l, 0) * 110ms); }
+.rv--lines.rv-in .rv-line > span { transform: none; }
+
+/* Cartes inclinables (souris seulement, voir v-tilt). */
+.tilt { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform var(--motion-base) var(--ease-out); }
+
+/* Bandeau défilant (catégories, villes). */
+.marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, var(--color-ink) 8%, var(--color-ink) 92%, transparent); }
+.marquee__track { display: flex; width: max-content; animation: marquee var(--marquee-speed, 38s) linear infinite; }
+.marquee:hover .marquee__track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active, .page-leave-active { transition: none; }
+  .rv, .rv--clip, .rv--clip img, .rv--lines .rv-line > span { opacity: 1; translate: none; transform: none; clip-path: none; transition: none; }
+  .marquee__track { animation: none; }
+  .tilt { transform: none; }
+}

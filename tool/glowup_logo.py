@@ -15,14 +15,16 @@ CAFE, CREAM, ROSE, ROSE_DEEP = "#7B4B2A", "#F5EBDC", "#D9A99B", "#B88A7D"
 TEETH = [(26, 40), (34, 30), (42, 24), (50, 20), (58, 24), (66, 30), (74, 40)]
 TOOTH_BOTTOM, TOOTH_W = 60, 5.0
 HEAD = ((26, 62), (74, 62), 12.0)      # tête du peigne (de 20 à 80)
-BAR = ((27, 78), (73, 78), 6.0)        # horizon rose
+# Plus de barre d'horizon (30/11) : le peigne seul occupe y 17.5..68 ; on le recentre
+# verticalement dans le carré (décalage appliqué au rendu, géométrie inchangée).
+DY = 50 - (17.5 + 68) / 2
 
 
 def capsules():
-    """(x1, y1, x2, y2, épaisseur, rôle) ; rôle = 'mark' ou 'bar'."""
-    out = [(x, y, x, TOOTH_BOTTOM, TOOTH_W, "mark") for x, y in TEETH]
-    out.append((*HEAD[0], *HEAD[1], HEAD[2], "mark"))
-    out.append((*BAR[0], *BAR[1], BAR[2], "bar"))
+    """(x1, y1, x2, y2, épaisseur, rôle), recentrés de DY ; rôle = 'mark'."""
+    out = [(x, y + DY, x, TOOTH_BOTTOM + DY, TOOTH_W, "mark") for x, y in TEETH]
+    (hx1, hy1), (hx2, hy2), hw = HEAD
+    out.append((hx1, hy1 + DY, hx2, hy2 + DY, hw, "mark"))
     return out
 
 
@@ -143,4 +145,16 @@ if __name__ == "__main__":
     for folder, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
         png(res / f"mipmap-{folder}" / "ic_launcher.png", px, CREAM, ROSE, bg=CAFE, scale=.9)
         png(res / f"mipmap-{folder}" / "launch_mark.png", round(px * 2), CREAM, ROSE, scale=.9)
+
+    # iOS : icônes carrées pleines (iOS arrondit lui-même les coins). L'App Store refuse
+    # le canal alpha : après ce script, convertir en RVB (ffmpeg -pix_fmt rgb24).
+    ios = root / "mobile" / "ios" / "Runner" / "Assets.xcassets" / "AppIcon.appiconset"
+    for f in sorted(ios.glob("Icon-App-*.png")):
+        side, mult = f.stem.removeprefix("Icon-App-").split("@")
+        png(f, round(float(side.split("x")[0]) * int(mult.rstrip("x"))), CREAM, ROSE, bg=CAFE, radius=0, scale=.9)
+
+    # Admin web (appli installable) : icônes du manifeste
+    png(web / "admin-icon-192.png", 192, CREAM, ROSE, bg=CAFE)
+    png(web / "admin-icon-512.png", 512, CREAM, ROSE, bg=CAFE)
+    png(web / "admin-icon-maskable.png", 512, CREAM, ROSE, bg=CAFE, radius=0, scale=.72)
     print("logo genere")

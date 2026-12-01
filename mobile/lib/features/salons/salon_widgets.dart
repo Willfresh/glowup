@@ -72,7 +72,7 @@ class _NoPhoto extends StatelessWidget {
                 bottom: -side * .12,
                 child: Opacity(
                   opacity: .12,
-                  child: GlowLogo(size: side * .9, color: c.primary, barColor: c.primary),
+                  child: GlowLogo(size: side * .9, color: c.primary),
                 ),
               ),
               Align(
