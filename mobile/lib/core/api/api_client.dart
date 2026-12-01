@@ -8,6 +8,19 @@ import '../config/app_config.dart';
 /// Surcharge : `flutter run --dart-define=API_URL=https://api.glowup.tg/api/v1`.
 const String kApiBaseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8010/api/v1');
 
+/// M1 (audit du 01/12/2026) : en version publiée, le serveur n'est joint qu'en HTTPS
+/// (mot de passe et jeton ne circulent jamais en clair). HTTP n'est permis qu'en développement.
+bool isSafeServerUrl(String url, {required bool release}) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || !uri.hasAuthority || uri.host.isEmpty) return false;
+  return uri.scheme == 'https' || (!release && uri.scheme == 'http');
+}
+
+/// M2 : le jeton de connexion ne part que vers l'API GlowUp (même schéma, hôte et port),
+/// jamais vers une adresse absolue d'un tiers passée par erreur au client HTTP.
+bool sendsTokenTo(Uri request, Uri api) =>
+    request.scheme == api.scheme && request.host == api.host && request.port == api.port;
+
 /// Erreur API lisible par l'interface (message français + erreurs par champ).
 class ApiException implements Exception {
   ApiException(this.message, {this.status, this.fieldErrors = const {}});
@@ -87,7 +100,9 @@ final dioProvider = Provider<Dio>((ref) {
     InterceptorsWrapper(
       onRequest: (options, handler) {
         final token = tokens.token;
-        if (token != null) options.headers['Authorization'] = 'Bearer $token';
+        if (token != null && sendsTokenTo(options.uri, Uri.parse(kApiBaseUrl))) {
+          options.headers['Authorization'] = 'Bearer $token';
+        }
         handler.next(options);
       },
     ),

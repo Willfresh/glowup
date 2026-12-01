@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'core/api/api_client.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme_mode.dart';
@@ -10,6 +12,13 @@ import 'features/auth/auth_controller.dart';
 import 'router.dart';
 
 Future<void> main() async {
+  // M1 : une version publiée compilée sans adresse HTTPS ne démarre pas (erreur de compilation à corriger).
+  for (final url in [kApiBaseUrl, kWebUrl]) {
+    if (!isSafeServerUrl(url, release: kReleaseMode)) {
+      throw StateError('Adresse non sécurisée pour une version publiée : $url. '
+          'Compilez avec --dart-define=API_URL=https://… et WEB_URL=https://…');
+    }
+  }
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('fr');
   runApp(const ProviderScope(child: GlowUpApp()));

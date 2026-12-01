@@ -177,6 +177,19 @@
   - connexion admin sur téléphone.
 - Les valeurs liées au compte dans la mise en page salon ne s'affichent qu'après le montage, pour éviter les écarts d'hydratation.
 
+### A ter. Audit de sécurité (01/12/2026)
+- **Détail** : 13 failles trouvées et corrigées, et risques gardés, dans `CONCEPTION.md` §21. Aucune faille critique : aucun accès aux données d'un autre compte, aucune injection de script.
+- **Tests** : `tests/Feature/SecurityTest.php` et `PaymentTest` (API), `test/links.test.ts` (site), `test/security_test.dart` (appli).
+- **À régler à la mise en ligne** :
+  - `APP_ENV=production` et `APP_DEBUG=false` ;
+  - `APP_URL` : adresse publique de l'API ;
+  - `CORS_ALLOWED_ORIGINS` : domaine(s) du site ;
+  - `PAYMENT_DRIVER=paygate` (la démo est refusée en production) ;
+  - compiler l'appli avec `--dart-define=API_URL=https://…` et `WEB_URL=https://…`, sinon elle ne démarre pas ;
+  - créer la clé de signature Android et `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) ;
+  - compiler l'appli publiée avec `--obfuscate --split-debug-info=build/symbols`.
+- **Correctif annexe** : la permission Internet manquait à la version publiée Android (seules debug et profile l'avaient).
+
 ### C. À faire avec vous (impossible sans vos informations)
 - **Notifications push** :
   - créer un projet Firebase (gratuit) ;

@@ -522,3 +522,36 @@ Le site peut sortir avant l'appli : il couvre les mêmes fonctions, sur la même
 | H9 | Préférences qui coupent une info indispensable | Remboursements et messages de sécurité toujours envoyés ; la liste dans l'appli garde tout |
 | H10 | Adresses : trop nombreuses ou d'un autre compte | 10 au plus ; seulement les siennes (404 sinon) |
 | H11 | Verrouillage qui bloque l'accès | Repli sur le code de l'appareil ; désactivable ; jamais de mot de passe GlowUp stocké |
+
+## 21. Audit de sécurité (01/12)
+Test d'intrusion du site, de l'API et de l'appli, avec deux comptes « attaquants » (une cliente, un salon) contre les données d'une autre cliente et d'un autre salon.
+
+**Ce qui a résisté** :
+- **Accès croisés** : 38 essais sans fuite (rendez-vous, commandes, adresses, conversations, prestations, articles, photos, avis, agenda, paiement de démonstration, espaces salon et admin).
+- **Prix** : toujours recalculés par le serveur.
+- **Rôles** : aucun moyen de s'inscrire administrateur.
+- **Injection de script** : aucune dans les fiches et articles (données structurées et méta échappées).
+- **Fichiers envoyés** : images seulement (jpg, png, webp), 5 Mo au plus, nom aléatoire.
+- **Paiements** : notifications de paiement signées ou revérifiées auprès du prestataire.
+- **Appli** : jeton dans le stockage chiffré.
+
+| # | Faille trouvée | Parade (testée) |
+|---|---|---|
+| X1 | Jetons de connexion valables sans limite, y compris admin | Admin 12 h, autres 180 jours (`SANCTUM_EXPIRATION`) ; purge quotidienne |
+| X2 | Mot de passe devinable en changeant d'adresse IP ; existence d'un compte visible au temps de réponse | 5 essais par compte et par quart d'heure ; même calcul que le compte existe ou non |
+| X3 | Paiement de démonstration (secret public) utilisable si laissé en production | Refusé en production : 503 au paiement, 404 au webhook |
+| X4 | CORS ouvert à tous les sites | Limité au site (`CORS_ALLOWED_ORIGINS`) |
+| X5 | API sans en-têtes de sécurité, version de PHP affichée | nosniff, cadres interdits, CSP, HSTS en HTTPS ; `X-Powered-By` retiré |
+| X6 | Erreur 404 qui révèle les noms des classes internes | Message « Introuvable. » |
+| X7 | Liens des photos construits sur l'hôte envoyé par le navigateur | Hors local, seul l'hôte d'`APP_URL` est accepté |
+| X8 | Retour après connexion contournable (`/\autre-site`) | `safeReturn` : chemin du site uniquement |
+| X9 | Site affichable dans le cadre d'un autre site (vol de clics) | En-têtes du site : cadres interdits, nosniff, Permissions-Policy |
+| M1 | Appli publiée possible avec une API en HTTP | Démarrage refusé sans HTTPS en version publiée ; HTTP en clair interdit sur Android |
+| M2 | Jeton joint à toute adresse demandée au client HTTP | Envoyé seulement à l'hôte de l'API |
+| M3 | Sauvegarde Android des données de l'appli (cloud, transfert d'appareil) | Sauvegarde et transfert désactivés |
+| M4 | Version publiée signée avec la clé de debug | Clé GlowUp lue dans `android/key.properties` (non versionné) |
+
+**Risques connus, gardés** :
+- **Jeton du site** : il reste dans un cookie lisible par la page. Sans faille d'injection trouvée, et avec les en-têtes ci-dessus, le risque est faible. La parade complète serait un cookie httpOnly posé par un serveur intermédiaire.
+- **Photos de messages** : elles sont publiques pour qui connaît leur adresse exacte (H2).
+- **Épinglage de certificat dans l'appli** : non mis en place, car il faudrait une mise à jour de l'appli à chaque changement de certificat.

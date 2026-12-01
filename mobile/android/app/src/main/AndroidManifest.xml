@@ -3,10 +3,18 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Position exacte : seulement pour qu'une pro place son salon (CONCEPTION §13, L10). -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Sans elle, la version publiée ne joint pas le serveur (seuls debug/profile l'avaient). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Audit du 01/12/2026 (M3) : pas de sauvegarde ni de transfert des données de l'appli
+         (session, préférences) vers le cloud ou un autre téléphone. HTTP en clair interdit. -->
     <application
         android:label="GlowUp"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"
