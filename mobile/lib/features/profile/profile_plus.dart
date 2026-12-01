@@ -98,28 +98,28 @@ final appConfigProvider = FutureProvider<({String? whatsapp, String? email})>(
 /// Questions fréquentes : uniquement les règles réelles de GlowUp (CONCEPTION).
 const faq = <(String, String)>[
   (
-    'Comment réserver ?',
+    'Comment réserver00a0?',
     'Choisissez un salon, une prestation puis un créneau libre. Le créneau vous est gardé 15 minutes le temps de payer en T-Money ou Flooz.',
   ),
   (
-    'Puis-je annuler un rendez-vous ?',
+    'Puis-je annuler un rendez-vous00a0?',
     "Oui, gratuitement jusqu'à 24 h avant. Si vous aviez payé, GlowUp vous rembourse. Moins de 24 h avant, appelez directement le salon.",
   ),
   ('Et si le salon annule ?', 'Vous êtes prévenue tout de suite et, si vous aviez payé, GlowUp vous rembourse.'),
   (
-    'Les salons sont-ils vérifiés ?',
+    'Les salons sont-ils vérifiés00a0?',
     "Oui : l'équipe GlowUp valide chaque salon (photos, prestations, prix, horaires) avant qu'il soit visible.",
   ),
   (
-    'Comment fonctionne la boutique ?',
+    'Comment fonctionne la boutique00a0?',
     "Vous commandez les articles d'un salon, puis vous les retirez sur place ou vous vous faites livrer en envoyant votre position. Vous payez au retrait, ou dans l'appli une fois la commande confirmée par le salon.",
   ),
   (
-    'Qui voit mon profil beauté ?',
+    'Qui voit mon profil beauté00a0?',
     "Personne, sauf si vous activez le partage : alors seuls les salons où vous avez rendez-vous le voient, dans leur agenda. Il n'apparaît jamais dans une notification.",
   ),
   (
-    'Un message me dérange, que faire ?',
+    'Un message me dérange, que faire00a0?',
     "Appui long sur le message, puis « Signaler » : l'équipe GlowUp l'examine. L'autre personne n'est pas prévenue.",
   ),
 ];
