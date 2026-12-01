@@ -132,10 +132,10 @@ async function toggleStock(p: any) {
             </span>
           </span>
         </button>
-        <label class="switch">
+        <label class="stock">
           <input type="checkbox" :checked="p.in_stock" @change="toggleStock(p)">
-          <span class="switch__track" aria-hidden="true" />
-          <span class="small switch__label">{{ p.in_stock ? 'Disponible' : 'Épuisé' }}</span>
+          <span class="stock__track" aria-hidden="true" />
+          <span class="small stock__label">{{ p.in_stock ? 'Disponible' : 'Épuisé' }}</span>
         </label>
       </li>
     </ul>
@@ -204,15 +204,15 @@ async function toggleStock(p: any) {
 .row__text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .warn { color: var(--color-danger); }
 .small { font-size: var(--step--1); }
-@media (max-width: 480px) { .switch__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-.switch { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
-.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.switch__track { width: 44px; height: 26px; border-radius: var(--radius-pill); background: var(--color-line); position: relative; transition: background var(--motion-base) var(--ease-out); }
-.switch__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--color-surface);
+@media (max-width: 480px) { .stock__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.stock { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.stock input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.stock__track { width: 44px; height: 26px; border-radius: var(--radius-pill); background: var(--color-line); position: relative; transition: background var(--motion-base) var(--ease-out); }
+.stock__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--color-surface);
   transition: transform var(--motion-base) var(--ease-out); }
-.switch input:checked + .switch__track { background: var(--color-success); }
-.switch input:checked + .switch__track::after { transform: translateX(18px); }
-.switch input:focus-visible + .switch__track { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.stock input:checked + .stock__track { background: var(--color-success); }
+.stock input:checked + .stock__track::after { transform: translateX(18px); }
+.stock input:focus-visible + .stock__track { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 .dialog { border: 0; border-radius: var(--radius-lg); padding: 0; width: min(560px, calc(100vw - 2 * var(--gutter))); background: var(--color-surface); color: var(--color-ink); }
 .dialog::backdrop { background: rgb(0 0 0 / .4); }
 .dialog__body { display: grid; gap: var(--space-4); padding: var(--space-6); max-height: 85vh; overflow-y: auto; }
