@@ -1,0 +1,205 @@
+# GlowUp : passation du projet
+
+> État au 01/12/2026. À lire en premier pour reprendre le projet, avec `docs/CONCEPTION.md` (besoins, choix et risques de chaque module, §1 à §20).
+
+## 1. Le projet
+- **GlowUp** : réservation de salons de beauté au Togo (coiffure, tresses, barbier, ongles, soins), paiement T-Money / Flooz, boutique des salons, messagerie cliente ↔ salon.
+- **Dépôt git** : `C:\Users\Fresh\ZCodeProject\glowup`
+  - `backend/` : API Laravel 13 (PHP 8.3), SQLite en local.
+  - `mobile/` : application Flutter (cliente, et espace salon pour les gérantes).
+  - `web/` : site Nuxt 4 (public, cliente, espace salon `/mon-salon`, administration `/admin`).
+  - `docs/` : `CONCEPTION.md`, `PHOTOS.md`, `brand/` (logo), `design/BRIEF.md` dans `web/docs`.
+- **Méthode suivie** : besoins → architecture → risques → tests écrits avant le code.
+
+## 2. Règles à respecter
+- Tout en français.
+- Pas de faux avis, pas de chiffres inventés, pas de logos « ils nous font confiance ».
+- **Charte graphique** :
+  - couleurs : café, beige et noir ;
+  - rose poudré décoratif seulement, jamais sur un bouton.
+- **Logo** :
+  - le peigne seul, sans barre d'horizon depuis le 01/12/2026 ;
+  - source unique : `tool/glowup_logo.py`.
+- **Site (web)** :
+  - le site doit offrir toutes les fonctions de l'appli, car il peut sortir avant elle ;
+  - aucune valeur de design en dur (vérifié par `npm run check`).
+
+## 3. Lancer en local
+- API :
+  - `cd backend && php artisan serve --host=0.0.0.0 --port=8010` ;
+  - tests : `php artisan test --compact` (218 passent) ;
+  - mise en forme du code : `vendor/bin/pint --dirty`.
+- Site :
+  - `cd web && npm run dev` (port 3010) ;
+  - tests : `npm test` ;
+  - règles de design : `npm run check`.
+- Appli :
+  - `cd mobile && flutter run` (l'émulateur joint l'API via 10.0.2.2:8010) ;
+  - tests : `flutter test` (124 passent) ;
+  - analyse : `flutter analyze` (propre).
+- Comptes de démonstration (mot de passe `glowup2026`) : `client@glowup.test`, `salon@glowup.test`, `admin@glowup.test`.
+
+## 4. Ce qui est fait
+### API (Laravel)
+- **Salons et recherche** :
+  - recherche par ville, par « autour de moi » et par filtres ;
+  - fiche du salon et créneaux libres.
+- **Réservation et paiement** :
+  - créneau gardé 15 minutes le temps de payer ;
+  - paiement T-Money / Flooz via un gestionnaire de paiement, avec webhook ;
+  - annulation gratuite jusqu'à 24 h avant ;
+  - remboursements.
+- **Notifications** : dans l'appli, par e-mail, en SMS et en push. Côté serveur, le push passe par FCM, mais le pilote reste `log` tant que le projet Firebase n'existe pas.
+- **Avis** : avis, réponse du salon, modération.
+- **Villes** : référentiel des villes.
+- **Boutique des salons** : commandes, retrait ou livraison, paiement au retrait ou en ligne.
+- **Messagerie** : voir le détail plus bas.
+- **Compte** : signalement, suppression du compte, pages légales.
+- **Espace salon** :
+  - agenda et prestations ;
+  - horaires et fermetures ;
+  - fiche et photos ;
+  - statistiques ;
+  - articles et commandes.
+- **Administration** :
+  - validation des salons ;
+  - comptes, avis et messages signalés ;
+  - remboursements ;
+  - journal des actions.
+- **Nouveau le 01/12 (§20)** :
+  - **Messagerie** :
+    - photos ;
+    - statut lu ;
+    - cartes prestation et article ;
+    - créneau proposé par le salon ;
+    - message d'absence ;
+    - archive et sourdine ;
+    - réponses rapides (`/pro/quick-replies`) ;
+    - délai de réponse habituel (`response_minutes` sur la fiche du salon).
+  - **Profil** :
+    - photo (`/me/photo`) ;
+    - mot de passe (`/me/password`) ;
+    - préférences de notifications (`notification_prefs`) ;
+    - adresses (`/me/addresses`) ;
+    - profil beauté avec consentement (`beauty_profile`, `share_beauty_profile`) ;
+    - mobile money par défaut (`payment_provider`, `payment_phone`) ;
+    - contacts du support (`/app-config`, variables `SUPPORT_WHATSAPP` et `SUPPORT_EMAIL`).
+
+### Site web (Nuxt)
+- Accueil avec motion design :
+  - Lenis (défilement doux) et GSAP ;
+  - lever du peigne, mur de photos, bandeau défilant.
+- Pages publiques :
+  - salons, fiche salon, pages catégorie × ville ;
+  - boutiques et articles ;
+  - page pros, connexion et inscription.
+- Espace cliente :
+  - réservation et paiement ;
+  - mes rendez-vous, avis ;
+  - favoris, messages, notifications ;
+  - commandes ;
+  - profil, suppression du compte.
+- Espace salon `/mon-salon` : toutes les fonctions de l'appli.
+- Administration `/admin`.
+- Affichage mobile vérifié sur 40 pages en 390 et 360 px (aucun débordement).
+
+### Appli mobile (Flutter)
+- **Parcours de la cliente** :
+  - exploration, carte, fiche salon ;
+  - réservation, paiement ;
+  - mes rendez-vous avec « Reprendre ce rendez-vous » ;
+  - favoris, notifications ;
+  - boutique, panier, commandes ;
+  - profil, thème clair/sombre, économiseur de données.
+- **Espace salon** :
+  - agenda, messages, prestations, statistiques ;
+  - mon salon, boutique.
+- **Nouveau le 01/12** :
+  - **Messagerie** (`features/messages`) :
+    - photos, avec plein écran et zoom ;
+    - cartes prestation / article ;
+    - créneau proposé par le salon, réservable en un geste ;
+    - ✓✓ lu ;
+    - séparateurs par jour ;
+    - copier, signaler ;
+    - archive, sourdine, recherche ;
+    - réponses rapides et message d'absence (écran `/pro/quick-replies`) ;
+    - « Répond en général en… » sur la fiche du salon ;
+    - profil beauté dans l'agenda du salon.
+  - **Profil, préparé mais pas encore branché à l'écran** :
+    - modèle `AppUser` complété ;
+    - `AuthController.patchMe`, `uploadPhoto`, `removePhoto`, `changePassword` ;
+    - `features/profile/profile_plus.dart` : adresses, aide (FAQ réelle), verrouillage `AppLockController` (paquet `local_auth`).
+  - **Android** : `MainActivity` passe en `FlutterFragmentActivity`.
+  - **iOS** : phrases d'autorisation ajoutées pour l'appareil photo, la galerie et Face ID. Elles manquaient : choisir une photo faisait planter l'app sur iPhone.
+
+## 5. Reste à faire (par priorité)
+### A. Appli : écrans du profil haut de gamme
+La logique et l'API sont prêtes ; il manque les écrans.
+1. **Photo de profil** : appui sur l'avatar dans `profile_screen.dart`, choisir ou prendre une photo (`ImagePicker`), retirer → `uploadPhoto` / `removePhoto`.
+2. **Écran Notifications** (`/profile/notifications`) : 4 interrupteurs (`notificationCategories`) → `patchMe({'notification_prefs': {...}})`.
+3. **Écran Mot de passe** (`/profile/password`) → `changePassword`.
+4. **Écran Mes adresses** (`/profile/addresses`), via `savedAddressesProvider` / `ProfileRepository`. Dans le panier (`shop_screens.dart`, `OrderCheckoutScreen`), proposer les adresses enregistrées pour remplir `_address` et `_position`.
+5. **Écran Profil beauté** (`/profile/beauty`) : champs `beautyFields` et interrupteur de partage, avec une explication H7 (qui voit quoi).
+6. **Écran Mobile money** (`/profile/payment`) : T-Money / Flooz et numéro. Préremplir `_method` et `_phone` dans `bookings/checkout_screen.dart` et dans `_OrderPaySheet` (`shop_screens.dart`).
+7. **Verrouillage** :
+   - un interrupteur dans le profil (`appLockProvider.set`) ;
+   - un écran de verrou dans `main.dart` (`MaterialApp.router`, propriété `builder`) ;
+   - redemande au retour du premier plan, via `shouldRelock` (60 s).
+   - À tester sur un vrai téléphone.
+8. **Écran Aide et contact** (`/profile/help`) : FAQ (`faq`) et boutons WhatsApp / e-mail si `appConfigProvider` les renvoie.
+9. **Historique beauté** : une entrée de profil qui ouvre `/bookings` (historique, avec « Reprendre ce rendez-vous » déjà en place).
+10. Ajouter des tests pour `AppUser.fromJson`, les nouveaux champs et `shouldRelock`.
+
+### B. Site web : mêmes nouveautés
+- **Messages** (`pages/messages/[id].vue`, `pages/mon-salon/messages/[id].vue`) :
+  - envoi de photo (FormData) et affichage ;
+  - ✓✓ lu, avec `meta.other_read_id` ;
+  - cartes prestation, article et créneau, avec « Réserver ce créneau » vers `/salons/[slug]?service=…&at=…`, pris en charge par le panneau de réservation ;
+  - séparateurs par jour ;
+  - archive et sourdine ;
+  - recherche dans la liste ;
+  - réponses rapides et message d'absence côté salon.
+- **Fiche salon** : afficher `response_minutes`.
+- **Profil** (`mon-compte.vue`) :
+  - photo, mot de passe ;
+  - préférences de notifications ;
+  - adresses (et leur reprise dans `commande/[slug].vue`) ;
+  - profil beauté ;
+  - mobile money prérempli au paiement ;
+  - page Aide.
+- **Agenda salon** (`mon-salon/agenda.vue`) : afficher `client.beauty_profile`.
+- **Admin, messages signalés** : afficher la photo (`photo`) dans la modération.
+
+### C. À faire avec vous (impossible sans vos informations)
+- **Notifications push** :
+  - créer un projet Firebase (gratuit) ;
+  - ajouter `google-services.json` (Android) et `GoogleService-Info.plist` (iOS) ;
+  - ajouter `firebase_core` et `firebase_messaging` à l'appli ;
+  - enregistrer le téléphone avec `POST /me/devices` (déjà dans l'API) ;
+  - côté serveur, mettre `PUSH_DRIVER=fcm` et la clé de service.
+- **Contacts du support** : `SUPPORT_WHATSAPP` et `SUPPORT_EMAIL` dans `backend/.env` (numéro et e-mail réels de l'équipe).
+- **Paiement réel** : identifiants marchands T-Money / Flooz, ou d'un agrégateur.
+- **SMS réels** : fournisseur et identifiants (`SMS_DRIVER`).
+- **Hébergement** : voir la section D.
+- **Contenu réel** : vrais salons, photos et textes légaux relus.
+
+### D. Hébergement (choix arrêté : on garde Laravel)
+- **API Laravel** : sur un hébergement PHP.
+- **Base de données** : Postgres sur Supabase.
+- **Photos** : disque S3 sur Supabase Storage (aujourd'hui, disque `public` local).
+- **Tâches de fond** : cron pour `schedule:run` et un worker pour la file d'attente (les notifications passent par la queue).
+- **Site Nuxt** : sur Vercel, avec la variable `NUXT_PUBLIC_API_BASE`.
+- **Appli** : URL de l'API de production, puis compilations signées pour Android et iOS.
+
+### E. Plus tard (volontairement reporté)
+- Messages vocaux : coût en données et en stockage.
+- Autres langues (anglais, puis éwé) : l'appli et le site sont écrits en français en dur, il faudra passer par des fichiers de traduction.
+- Temps réel dans la messagerie (WebSocket) : aujourd'hui, actualisation toutes les 5 s.
+- Supprimer les photos de messages quand un compte est supprimé (aujourd'hui, seule la modération les retire).
+
+## 6. Points d'attention
+- Les photos envoyées dans la messagerie sont publiques si l'on connaît l'adresse exacte du fichier. Le nom de fichier est aléatoire (32 caractères), c'est le risque H2. En production, une URL signée serait plus sûre.
+- Le message d'absence ne part que si le salon a des horaires renseignés et qu'il est fermé à cet instant (fuseau Lomé, UTC+0).
+- Les tests mobiles qui formatent des dates en français doivent appeler `initializeDateFormatting('fr')`.
+- Pour lancer les captures d'écran avec Puppeteer, les scripts sont dans un dossier temporaire et ne sont pas versionnés. On peut les recréer avec `puppeteer-core` et Edge.

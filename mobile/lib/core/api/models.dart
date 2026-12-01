@@ -15,7 +15,20 @@ int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 double _double(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 
 class AppUser {
-  const AppUser({required this.id, required this.name, this.email, this.phone, required this.role, this.photo});
+  const AppUser({
+    required this.id,
+    required this.name,
+    this.email,
+    this.phone,
+    required this.role,
+    this.photo,
+    this.photoThumb,
+    this.notificationPrefs = const {},
+    this.beautyProfile = const {},
+    this.shareBeautyProfile = false,
+    this.paymentProvider,
+    this.paymentPhone,
+  });
 
   final int id;
   final String name;
@@ -23,9 +36,26 @@ class AppUser {
   final String? phone;
   final String role;
   final String? photo;
+  final String? photoThumb;
+
+  /// Notifications par catégorie (`bookings`, `messages`, `orders`, `reviews`), CONCEPTION §20.
+  final Map<String, bool> notificationPrefs;
+
+  /// Profil beauté (type de cheveux, longueur, sensibilités, préférences).
+  final Map<String, String> beautyProfile;
+
+  /// Partagé avec le salon de chaque rendez-vous (H7) ?
+  final bool shareBeautyProfile;
+
+  /// Mobile money par défaut : `tmoney` ou `flooz`, et son numéro.
+  final String? paymentProvider;
+  final String? paymentPhone;
 
   bool get isSalon => role == 'salon';
   String get firstName => name.split(' ').first;
+
+  /// Catégorie activée (tout est activé tant que rien n'est réglé).
+  bool wants(String category) => notificationPrefs[category] ?? true;
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
     id: _int(j['id']),
@@ -34,6 +64,17 @@ class AppUser {
     phone: j['phone'] as String?,
     role: '${j['role'] ?? 'client'}',
     photo: j['photo'] as String?,
+    photoThumb: j['photo_thumb'] as String?,
+    notificationPrefs: {
+      for (final e in ((j['notification_prefs'] as Map?) ?? const {}).entries) '${e.key}': e.value == true,
+    },
+    beautyProfile: {
+      for (final e in ((j['beauty_profile'] as Map?) ?? const {}).entries)
+        if (e.value != null) '${e.key}': '${e.value}',
+    },
+    shareBeautyProfile: j['share_beauty_profile'] == true,
+    paymentProvider: j['payment_provider'] as String?,
+    paymentPhone: j['payment_phone'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -43,6 +84,12 @@ class AppUser {
     'phone': ?phone,
     'role': role,
     'photo': ?photo,
+    'photo_thumb': ?photoThumb,
+    'notification_prefs': notificationPrefs,
+    'beauty_profile': beautyProfile,
+    'share_beauty_profile': shareBeautyProfile,
+    'payment_provider': ?paymentProvider,
+    'payment_phone': ?paymentPhone,
   };
 }
 

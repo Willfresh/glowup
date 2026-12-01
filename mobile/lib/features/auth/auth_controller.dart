@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -120,6 +121,54 @@ class AuthController extends AsyncNotifier<AppUser?> {
     } catch (e) {
       throw ApiException.from(e);
     }
+  }
+
+  /// Profil haut de gamme (§20) : préférences, profil beauté, mobile money…
+  Future<void> patchMe(Map<String, dynamic> data) async {
+    try {
+      final res = await ref.read(dioProvider).patch('/me', data: data);
+      await _setUser(res.data['data']);
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  /// Photo de profil (envoyée réduite par l'appli).
+  Future<void> uploadPhoto(String filePath) async {
+    try {
+      final res = await ref
+          .read(dioProvider)
+          .post('/me/photo', data: FormData.fromMap({'image': await MultipartFile.fromFile(filePath)}));
+      await _setUser(res.data['data']);
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  Future<void> removePhoto() async {
+    try {
+      final res = await ref.read(dioProvider).delete('/me/photo');
+      await _setUser(res.data['data']);
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  /// Changer son mot de passe : l'actuel est exigé, les autres appareils sont déconnectés (H8).
+  Future<void> changePassword(String current, String next) async {
+    try {
+      await ref
+          .read(dioProvider)
+          .post('/me/password', data: {'current_password': current, 'password': next, 'password_confirmation': next});
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  Future<void> _setUser(Object? data) async {
+    final user = AppUser.fromJson((data as Map).cast<String, dynamic>());
+    await ref.read(userCacheProvider).write(user);
+    state = AsyncData(user);
   }
 
   /// Supprimer son compte (CONCEPTION §17) : mot de passe exigé (D1) ; l'API

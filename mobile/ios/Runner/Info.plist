@@ -66,6 +66,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>GlowUp utilise l'appareil photo pour votre photo de profil, les photos de votre salon et les photos envoyées dans la messagerie.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>GlowUp ouvre vos photos pour votre photo de profil, les photos de votre salon et les photos envoyées dans la messagerie.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>GlowUp peut utiliser Face ID pour verrouiller l'appli, si vous l'activez dans votre profil.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>GlowUp utilise votre position pour afficher les salons autour de vous (arrondie au kilomètre) et, si vous tenez un salon, pour le placer sur la carte.</string>
 </dict>
