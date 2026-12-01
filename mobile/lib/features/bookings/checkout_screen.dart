@@ -29,8 +29,11 @@ enum _Step { choose, waiting }
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Booking? _booking;
   Object? _loadError;
-  String _method = 'tmoney';
-  late final _phone = TextEditingController(text: ref.read(authProvider).valueOrNull?.phone ?? '');
+  // Mobile money par défaut du profil (§20), sinon T-Money et le numéro du compte.
+  late String _method = ref.read(authProvider).valueOrNull?.paymentProvider ?? 'tmoney';
+  late final _phone = TextEditingController(
+    text: ref.read(authProvider).valueOrNull?.paymentPhone ?? ref.read(authProvider).valueOrNull?.phone ?? '',
+  );
   _Step _step = _Step.choose;
   PaymentInfo? _payment;
   bool _busy = false;

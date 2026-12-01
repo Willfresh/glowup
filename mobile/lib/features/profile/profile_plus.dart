@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/models.dart';
 
 /// Profil haut de gamme (CONCEPTION §20) : adresses, aide, verrouillage de l'appli.
 
@@ -60,14 +61,19 @@ class ProfileRepository {
     return [for (final a in res.data['data'] as List) SavedAddress.fromJson((a as Map).cast<String, dynamic>())];
   });
 
-  Future<SavedAddress> saveAddress({int? id, required String label, required String address, double? lat, double? lng}) =>
-      _call(() async {
-        final body = {'label': label.trim(), 'address': address.trim(), 'lat': lat, 'lng': lng};
-        final res = id == null
-            ? await _ref.read(dioProvider).post('/me/addresses', data: body)
-            : await _ref.read(dioProvider).patch('/me/addresses/$id', data: body);
-        return SavedAddress.fromJson((res.data['data'] as Map).cast<String, dynamic>());
-      });
+  Future<SavedAddress> saveAddress({
+    int? id,
+    required String label,
+    required String address,
+    double? lat,
+    double? lng,
+  }) => _call(() async {
+    final body = {'label': label.trim(), 'address': address.trim(), 'lat': lat, 'lng': lng};
+    final res = id == null
+        ? await _ref.read(dioProvider).post('/me/addresses', data: body)
+        : await _ref.read(dioProvider).patch('/me/addresses/$id', data: body);
+    return SavedAddress.fromJson((res.data['data'] as Map).cast<String, dynamic>());
+  });
 
   Future<void> deleteAddress(int id) => _call(() => _ref.read(dioProvider).delete('/me/addresses/$id'));
 
@@ -99,10 +105,7 @@ const faq = <(String, String)>[
     'Puis-je annuler un rendez-vous ?',
     "Oui, gratuitement jusqu'à 24 h avant. Si vous aviez payé, GlowUp vous rembourse. Moins de 24 h avant, appelez directement le salon.",
   ),
-  (
-    'Et si le salon annule ?',
-    'Vous êtes prévenue tout de suite et, si vous aviez payé, GlowUp vous rembourse.',
-  ),
+  ('Et si le salon annule ?', 'Vous êtes prévenue tout de suite et, si vous aviez payé, GlowUp vous rembourse.'),
   (
     'Les salons sont-ils vérifiés ?',
     "Oui : l'équipe GlowUp valide chaque salon (photos, prestations, prix, horaires) avant qu'il soit visible.",
@@ -179,3 +182,54 @@ const kAppLockGrace = Duration(seconds: 60);
 /// Faut-il redemander le déverrouillage en revenant au premier plan ?
 bool shouldRelock({required bool enabled, required DateTime? pausedAt, required DateTime now}) =>
     enabled && pausedAt != null && now.difference(pausedAt) >= kAppLockGrace;
+
+/// Étape du profil à compléter (libellé, écran à ouvrir).
+typedef ProfileStep = ({String label, String path});
+
+/// Complétion du profil cliente : uniquement des éléments réels et utiles.
+class ProfileCompletion {
+  const ProfileCompletion({required this.done, required this.total, this.next});
+
+  final int done;
+  final int total;
+
+  /// Prochaine étape conseillée ; null quand tout est complet.
+  final ProfileStep? next;
+}
+
+ProfileCompletion profileCompletion(AppUser user) {
+  final steps = <(bool, ProfileStep)>[
+    (user.photo != null, (label: 'Ajoutez une photo : les salons vous reconnaissent.', path: '/profile/photo')),
+    (user.beautyProfile.isNotEmpty, (label: 'Décrivez vos cheveux et vos préférences.', path: '/profile/beauty')),
+    (user.paymentPhone != null, (label: 'Enregistrez votre numéro mobile money.', path: '/profile/payment')),
+    (user.email != null, (label: 'Ajoutez un e-mail pour recevoir vos confirmations.', path: '/profile/edit')),
+  ];
+  final missing = steps.where((s) => !s.$1).toList();
+  return ProfileCompletion(
+    done: steps.length - missing.length,
+    total: steps.length,
+    next: missing.isEmpty ? null : missing.first.$2,
+  );
+}
+
+/// « Toutes activées », « Messages coupés », « 2 catégories coupées ».
+String notificationSummary(AppUser user) {
+  final off = [
+    for (final (key, label, _) in notificationCategories)
+      if (!user.wants(key)) label,
+  ];
+  if (off.isEmpty) return 'Toutes activées';
+  if (off.length == 1) return '${off.first} : coupées';
+  return '${off.length} catégories coupées';
+}
+
+/// Solidité d'un mot de passe, de 0 (vide) à 4 : longueur, lettres, chiffres, symboles.
+int passwordStrength(String p) {
+  if (p.isEmpty) return 0;
+  var score = 0;
+  if (p.length >= 8) score++;
+  if (p.length >= 12) score++;
+  if (RegExp('[A-Za-z]').hasMatch(p) && RegExp('[0-9]').hasMatch(p)) score++;
+  if (RegExp(r'[^A-Za-z0-9]').hasMatch(p)) score++;
+  return score.clamp(1, 4);
+}

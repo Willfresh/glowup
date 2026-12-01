@@ -26,6 +26,7 @@ import 'features/pro/reviews_screen.dart';
 import 'features/pro/salon_screens.dart';
 import 'features/pro/services_screen.dart';
 import 'features/pro/stats_screen.dart';
+import 'features/profile/profile_plus_screens.dart';
 import 'features/profile/delete_account_screen.dart';
 import 'features/profile/edit_profile_screen.dart';
 import 'features/profile/profile_screen.dart';
@@ -105,6 +106,13 @@ final appRouter = GoRouter(
     GoRoute(path: '/favorites', builder: (_, _) => const FavoritesScreen()),
     GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
     GoRoute(path: '/profile/delete', builder: (_, _) => const DeleteAccountScreen()),
+    // Profil haut de gamme (CONCEPTION §20).
+    GoRoute(path: '/profile/notifications', builder: (_, _) => const NotificationSettingsScreen()),
+    GoRoute(path: '/profile/password', builder: (_, _) => const ChangePasswordScreen()),
+    GoRoute(path: '/profile/payment', builder: (_, _) => const PaymentPrefsScreen()),
+    GoRoute(path: '/profile/beauty', builder: (_, _) => const BeautyProfileScreen()),
+    GoRoute(path: '/profile/addresses', builder: (_, _) => const AddressesScreen()),
+    GoRoute(path: '/profile/help', builder: (_, _) => const HelpScreen()),
     GoRoute(path: '/pro/reviews', builder: (_, _) => const ProReviewsScreen()),
     GoRoute(path: '/pro/quick-replies', builder: (_, _) => const QuickRepliesScreen()),
     GoRoute(path: '/pro/setup', builder: (_, _) => const SalonFormScreen()),

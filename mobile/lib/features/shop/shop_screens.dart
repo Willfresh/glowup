@@ -16,6 +16,7 @@ import '../explore/explore_screen.dart';
 import '../location/search_area.dart';
 import '../messages/messages.dart';
 import '../messages/messages_screens.dart';
+import '../profile/profile_plus.dart';
 import '../salons/salon_repository.dart';
 import 'shop.dart';
 import 'shop_widgets.dart';
@@ -485,6 +486,26 @@ class _OrderCheckoutScreenState extends ConsumerState<OrderCheckoutScreen> {
                                     style: PillButtonStyle.secondary,
                                     onPressed: _locating ? null : _locate,
                                   ),
+                                  // Adresses enregistrées dans le profil (§20) : un geste pour les reprendre.
+                                  if (ref.watch(savedAddressesProvider).valueOrNull case final saved? when saved.isNotEmpty) ...[
+                                    const SizedBox(height: AppSpacing.sm),
+                                    Wrap(
+                                      spacing: AppSpacing.xs,
+                                      runSpacing: AppSpacing.xs,
+                                      children: [
+                                        for (final a in saved)
+                                          GlowChip(
+                                            label: a.label,
+                                            icon: IconsaxPlusLinear.location,
+                                            selected: _address.text == a.address,
+                                            onTap: () => setState(() {
+                                              _address.text = a.address;
+                                              if (a.hasPosition) _position = (a.lat!, a.lng!);
+                                            }),
+                                          ),
+                                      ],
+                                    ),
+                                  ],
                                   const SizedBox(height: AppSpacing.sm),
                                   TextField(
                                     controller: _address,
@@ -1160,8 +1181,11 @@ class _OrderPaySheet extends ConsumerStatefulWidget {
 }
 
 class _OrderPaySheetState extends ConsumerState<_OrderPaySheet> {
-  String _method = 'tmoney';
-  late final _phone = TextEditingController(text: ref.read(authProvider).valueOrNull?.phone ?? '');
+  // Mobile money par défaut du profil (§20), sinon T-Money et le numéro du compte.
+  late String _method = ref.read(authProvider).valueOrNull?.paymentProvider ?? 'tmoney';
+  late final _phone = TextEditingController(
+    text: ref.read(authProvider).valueOrNull?.paymentPhone ?? ref.read(authProvider).valueOrNull?.phone ?? '',
+  );
   PaymentInfo? _payment;
   bool _busy = false;
   String? _phoneError;
