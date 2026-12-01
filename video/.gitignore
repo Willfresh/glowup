@@ -1,7 +1,7 @@
 # Fichiers générés ou lourds (recréables)
 out/
 stills/
-out_render.log
+out_*.log
 # Images extraites des enregistrements d'écran (Downloads/GlowUp) : recréer avec la commande du README
 assets/clips/
 # Captures pleine page (35 Mo) : recréées par le script de capture du README
