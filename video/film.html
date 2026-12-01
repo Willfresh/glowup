@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GlowUp — pub site 9:16</title>
+<style>
+  @font-face { font-family: Playfair; font-weight: 500; src: url(assets/fonts/PlayfairDisplay-500.ttf); }
+  @font-face { font-family: Playfair; font-weight: 600; src: url(assets/fonts/PlayfairDisplay-600.ttf); }
+  @font-face { font-family: Poppins; font-weight: 400; src: url(assets/fonts/Poppins-Regular.ttf); }
+  @font-face { font-family: Poppins; font-weight: 500; src: url(assets/fonts/Poppins-Medium.ttf); }
+  @font-face { font-family: Poppins; font-weight: 600; src: url(assets/fonts/Poppins-SemiBold.ttf); }
+  @font-face { font-family: Poppins; font-weight: 700; src: url(assets/fonts/Poppins-Bold.ttf); }
+  :root { --ac:#7B4B2A; --acL:#D49B6E; --soft:#FDE6D8; --ink:#2B2B2B; --muted:#6D6059; --bg:#F5EBDC; --line:#DED4C5; --green:#07672E; --dark:#120D0A; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+  body { font-family: Poppins, sans-serif; color: var(--ink); }
+  .abs { position: absolute; }
+  .layer { position: absolute; inset: 0; overflow: hidden; }
+  .center { display: flex; align-items: center; justify-content: center; }
+  .pf { font-family: Playfair, Georgia, serif; font-weight: 600; letter-spacing: -1px; }
+  .it { font-family: Playfair, Georgia, serif; font-style: italic; font-weight: 500; }
+  .pill { position: absolute; border-radius: 999px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .card { position: absolute; background: #fff; border-radius: 40px; box-shadow: 0 30px 70px -22px rgba(43,30,20,.30); }
+  .word { display: inline-block; will-change: transform; }
+  .eyebrow { font-weight: 500; font-size: 25px; letter-spacing: 7px; text-transform: uppercase; }
+  .hid { visibility: hidden; }
+
+  #bgFloor { background: radial-gradient(120% 80% at 50% 45%, #fbf7f1 0%, #f3ebdf 70%, #ece1d1 100%); }
+  #bgSoft { background: linear-gradient(170deg, #fde6d8 0%, #f8efe6 45%, #fffdfb 100%); }
+  #bgDark { background: var(--dark); }
+  #bgBrand { background: var(--ac); }
+  .blob { position: absolute; border-radius: 50%; }
+
+  .floor { position: absolute; inset: 0; perspective: 1700px; overflow: hidden; }
+  .cam { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform-origin: 0 0; }
+  .board { position: absolute; border-radius: 44px; overflow: hidden; background: #fff;
+           box-shadow: 0 0 0 1px rgba(43,30,20,.05), 0 60px 160px -40px rgba(60,40,25,.40); }
+  .board img { display: block; width: 100%; }
+  .part { position: absolute; transform-style: preserve-3d; }
+  .part img { display: block; width: 100%; height: 100%; border-radius: 40px; box-shadow: 0 0 0 1px rgba(43,30,20,.05); }
+  .shadow { position: absolute; border-radius: 40px; background: #2a1c12; }
+  .hole { position: absolute; border-radius: 40px; background: #efe5d8; opacity: 0; }
+  .dof { position: absolute; left: 0; width: 1080px; pointer-events: none; }
+
+  .pscene { position: absolute; inset: 0; perspective: 2400px; overflow: hidden; }
+  .p3 { position: absolute; left: 0; top: 0; width: 600px; height: 1287px; transform-style: preserve-3d; }
+  .p3 .edge { position: absolute; inset: 0; border-radius: 92px; }
+  .p3 .front { position: absolute; inset: 0; border-radius: 92px; background: #0d0b0c; transform-style: preserve-3d; box-shadow: inset 0 0 0 3px #4a4446; }
+  .p3 .scr { position: absolute; left: 22px; top: 22px; width: 556px; height: 1243px; border-radius: 72px; overflow: hidden; background: var(--bg); transform-style: preserve-3d; }
+  .p3 .scr > .sc { position: absolute; inset: 0; }
+  .p3 .scr img.shot { position: absolute; left: 0; top: 0; width: 556px; }
+  .p3 .island { position: absolute; left: 50%; top: 30px; width: 150px; height: 42px; margin-left: -75px; border-radius: 21px; background: #050404; }
+  .p3 .gloss { position: absolute; inset: 0; border-radius: 72px; pointer-events: none; }
+  .p3 .btn { position: absolute; width: 10px; border-radius: 5px; background: linear-gradient(90deg,#6f686a,#bdb5b7,#6f686a); }
+
+  .glass { position: absolute; border-radius: 40px; background: rgba(34,24,18,.62); border: 1.5px solid rgba(255,255,255,.14);
+           box-shadow: 0 40px 90px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter: blur(22px); }
+  .flood { position: absolute; z-index: 40; }
+  .ptile { position: absolute; border-radius: 36px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.45); }
+  .ptile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tcap { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px; color: #fff; font-weight: 600; font-size: 34px;
+          background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+  .bub { position: absolute; padding: 28px 34px; font-size: 31px; line-height: 44px; font-weight: 500; box-shadow: 0 30px 60px -22px rgba(43,30,20,.35); }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 24px 30px; border-radius: 26px; border: 2px solid var(--line); background: #fff; }
+  .slot { height: 76px; border-radius: 22px; border: 2px solid var(--line); background: #fff; font-weight: 600; font-size: 32px; display: flex; align-items: center; justify-content: center; }
+  .browser { position: absolute; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 60px 140px -40px rgba(43,30,20,.55), 0 0 0 1px rgba(43,30,20,.06); }
+  .browser .bar { height: 54px; background: #efe7dc; display: flex; align-items: center; gap: 12px; padding: 0 22px; }
+  .browser .bar i { width: 15px; height: 15px; border-radius: 50%; background: #d8cbbb; display: block; }
+  .browser .url { margin-left: 18px; flex: 1; height: 32px; border-radius: 16px; background: #fff; font-size: 18px; color: var(--muted); display: flex; align-items: center; padding-left: 18px; }
+</style>
+</head>
+<body>
+<div id="root" class="layer">
+  <div id="bgFloor" class="layer"></div>
+  <div id="bgSoft" class="layer"></div>
+  <div id="bgDark" class="layer">
+    <div id="blob1" class="blob" style="width:1500px;height:1100px;background:radial-gradient(closest-side,rgba(160,95,50,.55),rgba(160,95,50,0))"></div>
+    <div id="blob2" class="blob" style="width:1300px;height:1300px;background:radial-gradient(closest-side,rgba(130,115,105,.30),rgba(130,115,105,0))"></div>
+    <div id="blob3" class="blob" style="width:1000px;height:900px;background:radial-gradient(closest-side,rgba(212,155,110,.32),rgba(212,155,110,0))"></div>
+    <svg id="swirl" class="abs" width="1080" height="1920" viewBox="0 0 1080 1920" style="left:0;top:0;opacity:.35"></svg>
+  </div>
+  <div id="bgBrand" class="layer"></div>
+
+  <!-- Sols 3D -->
+  <div id="floorA" class="floor"><div class="cam" id="camA"></div></div>
+  <div id="floorB" class="floor"><div class="cam" id="camB"></div></div>
+  <div id="floorC" class="floor"><div class="cam" id="camC"></div></div>
+  <div id="dofNear" class="dof" style="top:1300px;height:620px;backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to bottom,transparent,black 75%)"></div>
+  <div id="dofFar" class="dof" style="top:0;height:400px;backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(to top,transparent,black 80%)"></div>
+
+  <div id="topFade" class="abs" style="left:0;top:0;width:1080px;height:640px;background:linear-gradient(#f7f0e7 0%,#f7f0e7 66%,rgba(247,240,231,0) 100%);z-index:2"></div>
+  <!-- S1 : horloge -->
+  <div id="dot" class="abs" style="border-radius:50%;background:var(--acL)"></div>
+  <div id="clock" class="abs center" style="width:420px;height:420px;border-radius:110px;background:#fbf6f0;box-shadow:0 50px 120px -30px rgba(0,0,0,.7)">
+    <svg width="340" height="340" viewBox="0 0 340 340" id="clockSvg"></svg>
+  </div>
+  <div id="satPill" class="pill" style="height:96px;padding:0 40px;gap:18px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:36px"></div>
+
+  <!-- Photos flottantes (fond sombre) -->
+  <div id="orbit"></div>
+
+  <!-- Téléphone 3D -->
+  <div id="pscene" class="pscene"><div id="ph" class="p3"></div></div>
+
+  <!-- S2 : appels sans réponse -->
+  <div id="calls"></div>
+
+  <!-- S3 : carte de verre + minuteur -->
+  <div id="g3" class="glass" style="z-index:10;left:80px;top:1240px;width:920px;height:330px;padding:50px 58px">
+    <div id="g3l1" class="pf" style="color:#fff;font-size:62px;line-height:84px;white-space:nowrap"></div>
+    <div id="g3l2" class="pf" style="color:#fff;font-size:62px;line-height:96px;white-space:nowrap"></div>
+    <div id="g3u" class="abs" style="height:7px;border-radius:4px;background:var(--acL)"></div>
+  </div>
+  <div id="timer" class="abs center" style="width:520px;height:520px;z-index:11">
+    <svg width="520" height="520" viewBox="0 0 520 520">
+      <circle cx="260" cy="260" r="220" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="18"/>
+      <circle id="tArc" cx="260" cy="260" r="220" fill="none" stroke="#D49B6E" stroke-width="18" stroke-linecap="round" transform="rotate(-90 260 260)" stroke-dasharray="1382.3" stroke-dashoffset="1382.3"/>
+    </svg>
+    <div class="abs center" style="inset:0;flex-direction:column;color:#fff">
+      <div id="tNum" style="font-weight:700;font-size:150px;letter-spacing:-4px;font-feature-settings:'tnum'">0:00</div>
+      <div class="eyebrow" style="color:rgba(255,255,255,.6);margin-top:-6px">pour réserver</div>
+    </div>
+  </div>
+
+  <!-- S4 : marque -->
+  <div id="logo" class="abs" style="left:340px;top:560px;width:400px;height:400px">
+    <svg width="400" height="400" viewBox="16 9 68 68" id="logoSvg" style="overflow:visible"></svg>
+  </div>
+  <div id="wordmark" class="abs" style="left:0;top:1010px;width:1080px;text-align:center;color:#fff">
+    <div style="height:170px;overflow:hidden"><div id="wm1" class="pf" style="font-size:150px;line-height:170px;letter-spacing:-3px"></div></div>
+    <div id="wm2" class="eyebrow" style="margin-top:22px;color:rgba(255,255,255,.75);font-size:28px">Beauté · Togo</div>
+  </div>
+  <svg id="streaks" class="abs" width="1080" height="1920" viewBox="0 0 1080 1920" style="left:0;top:0"></svg>
+
+  <!-- tuiles catégories (S5) -->
+  <div id="cats"></div>
+  <!-- badges (S6) -->
+  <div id="badges"></div>
+
+  <!-- S7 : carte de réservation -->
+  <div id="bookCard" class="card" style="left:90px;top:520px;width:900px;padding:46px 46px 40px;border-radius:52px">
+    <div class="eyebrow" style="color:var(--muted)">Maison Akossiwa · Bè, Lomé</div>
+    <div class="pf" style="font-size:56px;margin:8px 0 26px">Réserver</div>
+    <div id="svcRows" style="display:flex;flex-direction:column;gap:16px"></div>
+    <div id="slotZone" style="margin-top:30px">
+      <div class="eyebrow" style="color:var(--muted);font-size:22px;margin-bottom:16px">Jeudi · créneaux libres</div>
+      <div id="slots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px"></div>
+      <div id="bookCta" class="center" style="margin-top:28px;height:98px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:36px">Réserver à 17:00</div>
+    </div>
+  </div>
+
+  <!-- S8 : paiement -->
+  <div id="ops"></div>
+  <div id="pct" class="abs" style="z-index:10;left:90px;top:1590px;width:900px">
+    <div class="center" style="justify-content:space-between;color:#fff">
+      <div class="eyebrow" style="opacity:.7">Mobile money</div>
+      <div id="pctn" style="font-weight:700;font-size:78px;font-feature-settings:'tnum'">0 FCFA</div>
+    </div>
+    <div style="position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:16px">
+      <div id="pctbar" class="abs" style="left:0;top:0;height:8px;border-radius:4px;background:linear-gradient(90deg,#e9b98f,#D49B6E)"></div>
+      <div id="pctdot" class="abs" style="top:-11px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 8px rgba(212,155,110,.35)"></div>
+    </div>
+  </div>
+  <div id="paid" class="pill" style="z-index:12;background:var(--green);color:#fff;font-weight:600;font-size:42px;gap:22px;padding:0 46px 0 22px;height:110px">
+    <div class="center" style="width:68px;height:68px;border-radius:50%;background:#fff">
+      <svg width="44" height="44" viewBox="0 0 24 24"><path id="paidChk" d="M5 12.5l4.5 4.5L19 7.5" stroke="#07672E" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22" stroke-dashoffset="22"/></svg></div>
+    <span>Rendez-vous confirmé</span>
+  </div>
+
+  <!-- S9 : bulles -->
+  <div id="bubA" class="bub" style="z-index:12;width:640px;background:var(--ink);color:#fff;border-radius:44px 44px 12px 44px">Bonjour ! Vous faites les box braids jusqu'à la taille&nbsp;? Il faut apporter les mèches&nbsp;?</div>
+  <div id="typing" class="pill" style="z-index:12;height:84px;width:150px;background:#fff;gap:12px;box-shadow:0 20px 40px -18px rgba(43,30,20,.3)"><i></i><i></i><i></i></div>
+  <div id="bubB" class="bub" style="z-index:12;width:640px;background:#fff;color:var(--ink);border-radius:44px 44px 44px 12px">Bonjour Ama ! Oui, comptez environ 4&nbsp;h. Les mèches sont comprises dans le prix.</div>
+
+  <!-- S10 : panier -->
+  <div id="cart" class="pill" style="z-index:12;height:110px;padding:0 40px 0 30px;gap:20px;background:var(--ink);color:#fff;font-weight:600;font-size:36px">
+    <svg width="46" height="46" viewBox="0 0 24 24"><path fill="#fff" d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+    <span>Panier</span><div id="cartN" class="center" style="width:58px;height:58px;border-radius:50%;background:var(--acL);color:var(--ink);font-size:30px">0</div>
+  </div>
+
+  <!-- S11-S12 : navigateur -->
+  <div id="brw" class="browser">
+    <div class="bar"><i></i><i></i><i></i><div class="url">glowup · Réservez coiffure, tresses, barbier et soins au Togo</div></div>
+    <div style="position:relative;overflow:hidden" id="brwView"><img id="brwImg" style="display:block;width:100%"></div>
+  </div>
+  <div id="proPills"></div>
+
+  <!-- Titres (zone titre) -->
+  <div id="eyebrow" class="abs eyebrow" style="left:80px;top:150px;width:920px;z-index:30"></div>
+  <div id="title" class="abs pf" style="left:80px;top:196px;width:960px;font-size:84px;line-height:100px;z-index:30"></div>
+  <div id="title2" class="abs it" style="left:80px;top:296px;width:960px;font-size:84px;line-height:100px;z-index:30"></div>
+
+  <!-- Floods -->
+  <div id="flood" class="flood"></div>
+
+  <!-- S14 : fin -->
+  <div id="endCard" class="abs" style="border-radius:44px;overflow:hidden;box-shadow:0 60px 140px -40px rgba(43,30,20,.5);background:var(--bg)">
+    <img src="assets/screens/inscription_top.png" style="width:100%;display:block">
+  </div>
+  <div id="endTiles"></div>
+  <div id="endBadge" class="pill" style="height:96px;background:#fff;box-shadow:0 18px 40px -16px rgba(43,30,20,.25);gap:18px;font-weight:600;font-size:34px;padding:0 38px 0 16px">
+    <div class="center" style="width:66px;height:66px;border-radius:20px;background:var(--ac)" id="endBadgeLogo"></div>
+    <span class="pf" style="font-size:40px;letter-spacing:0">GlowUp</span>
+  </div>
+  <div id="endT1" class="abs pf" style="left:0;width:1080px;text-align:center;font-size:92px;letter-spacing:-2px"></div>
+  <div id="endT2" class="abs it" style="left:0;width:1080px;text-align:center;font-size:104px;color:var(--ac)"></div>
+  <div id="endCta" class="pill" style="height:124px;padding:0 60px;gap:20px;background:var(--ac);color:#fff;font-weight:600;font-size:40px;box-shadow:0 30px 60px -20px rgba(123,75,42,.6)">
+    <span>Créer mon compte</span><span style="opacity:.8;font-weight:500">· gratuit</span>
+  </div>
+  <div id="cursor" class="abs" style="width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.85);border:3px solid rgba(43,30,20,.25);box-shadow:0 10px 30px rgba(0,0,0,.25)"></div>
+</div>
+
+<script src="assets/parts/parts.js"></script>
+<script>
+/* ===================== Outils : chaque image est une fonction pure du temps ===================== */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = {
+  lin: (x) => x, out: (x) => 1 - Math.pow(1 - x, 3), in: (x) => x * x * x,
+  inOut: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  quad: (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2),
+};
+const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+function spring(t, t0, f = 2.2, d = .55) {
+  const x = t - t0; if (x <= 0) return 0;
+  const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - d * d);
+  return 1 - Math.exp(-d * w * x) * (Math.cos(wd * x) + (d * w / wd) * Math.sin(wd * x));
+}
+const logLerp = (a, b, p) => Math.exp(lerp(Math.log(a), Math.log(b), p));
+function kf(t, keys, e = E.inOut) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1] = keys[i], [t0, v0] = keys[i - 1];
+    if (t <= t1) { const p = e((t - t0) / (t1 - t0)); return Array.isArray(v0) ? v0.map((v, k) => lerp(v, v1[k], p)) : lerp(v0, v1, p); }
+  }
+  return keys[keys.length - 1][1];
+}
+function css(el, o) { for (const k in o) el.style[k] = o[k]; }
+function show(el, on) { el.style.visibility = on ? 'inherit' : 'hidden'; }
+const T2 = (x, y, s = 1, r = 0) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+const inW = (t, a, b) => t >= a && t < b;
+function words(el, text, acc = '#D49B6E') {
+  // « _mot » : mot en italique serif, couleur d'accent
+  el.innerHTML = text.split(' ').map((w) => w.startsWith('_')
+    ? `<span class="word it" style="color:${acc}">${w.slice(1).replace(/~/g, '&nbsp;')}&nbsp;</span>`
+    : `<span class="word">${w.replace(/~/g, '&nbsp;')}&nbsp;</span>`).join('');
+  return [...el.children];
+}
+function riseWords(spans, t, t0, step = .07, dur = .45, dist = 70, blur = 14) {
+  spans.forEach((s, i) => {
+    const p = P(t, t0 + i * step, t0 + i * step + dur);
+    s.style.transform = `translateY(${(1 - p) * dist}px)`;
+    s.style.opacity = p > 0 ? Math.min(1, p * 2.2) : 0;
+    s.style.filter = blur ? `blur(${(1 - p) * blur}px)` : '';
+  });
+}
+function fadeOut(el, t, t0, d = .3) { const p = P(t, t0, t0 + d, E.in); el.style.opacity = 1 - p; return p; }
+const svgIcon = (d, s, c) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="${c}" d="${d}"/></svg>`;
+const ICON = {
+  check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  phone: 'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z',
+  missed: 'M19.59 7L12 14.59 6.41 9H11V7H3v8h2v-4.59l7 7 9-9z',
+  star: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  shield: 'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z',
+  tag: 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',
+  cal: 'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z',
+  wallet: 'M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
+  bell: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
+};
+const LOGO = (c, w = 5) => {
+  const teeth = [[26, 40], [34, 30], [42, 24], [50, 20], [58, 24], [66, 30], [74, 40]];
+  return teeth.map(([x, y]) => `<line x1="${x}" y1="60" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join('')
+    + `<line x1="26" y1="62" x2="74" y2="62" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`;
+};
+
+/* ===================== Données ===================== */
+const PARTS = window.PARTS;
+const K = 900 / 390;                       // px css de la capture → plateau de 900 px
+const BOARD = { home: 1250 * K, salons: 2060 * K, articles: 1630 * K, salon: 1340 * K };
+const GAP = 140;
+const Y_SAL = BOARD.home + GAP;            // plateau « salons » sous l'accueil (sol A)
+const PH = { w: 600, h: 1287, depth: 34, layers: 14 };
+
+/* ===================== Construction ===================== */
+function addBoard(cam, src, x, y, w = 900, h) {
+  const d = document.createElement('div'); d.className = 'board';
+  css(d, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  d.innerHTML = `<img src="assets/boards/${src}.jpg">`;
+  cam.appendChild(d); return d;
+}
+function addShot(cam, src, x, y, w, h) {
+  const d = document.createElement('div'); d.className = 'board';
+  css(d, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  d.innerHTML = `<img src="assets/screens/${src}_top.png" style="width:100%">`;
+  cam.appendChild(d); return d;
+}
+function addPart(cam, name, ox, oy) {
+  const m = PARTS[name];
+  const x = ox + m.x * K, y = oy + m.y * K, w = m.w * K, h = m.h * K;
+  const hole = document.createElement('div'); hole.className = 'hole';
+  const sh = document.createElement('div'); sh.className = 'shadow';
+  const p = document.createElement('div'); p.className = 'part';
+  for (const e of [hole, sh, p]) css(e, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  p.innerHTML = `<img src="assets/parts/${name}.png">`;
+  cam.appendChild(hole); cam.appendChild(sh); cam.appendChild(p);
+  return { p, sh, hole, x, y, w, h };
+}
+function lift(part, z, a, s = 1) {
+  part.p.style.transform = `translateZ(${z}px) rotateX(${-a}deg) scale(${s})`;
+  const on = z > 1;
+  part.sh.style.visibility = on ? 'inherit' : 'hidden';
+  part.hole.style.opacity = clamp(z / 25);
+  if (on) {
+    part.sh.style.transform = `translate(${0.10 * z}px, ${4 + 0.36 * z}px) scale(${1 - Math.min(.25, z / 1600)})`;
+    part.sh.style.filter = `blur(${7 + 0.5 * z}px)`;
+    part.sh.style.opacity = .26 * clamp(z / 30);
+  }
+}
+const liftCurve = (t, t0, zmax, amax, dur = .9) => [zmax * P(t, t0, t0 + dur), amax * P(t, t0 + .1, t0 + dur + .2, E.inOut)];
+function camSet(cam, floor, lx, ly, tilt, s, cy = 1000) {
+  floor.style.perspectiveOrigin = `540px ${cy}px`;
+  cam.style.transform = `translate(540px, ${cy}px) rotateX(${tilt}deg) scale(${s}) translate(${-lx}px, ${-ly}px)`;
+}
+
+function buildPhone() {
+  let html = '';
+  for (let i = 0; i < PH.layers; i++) {
+    const z = -PH.depth / 2 + (PH.depth * i) / (PH.layers - 1);
+    const shade = 0.55 + 0.45 * Math.sin(Math.PI * i / (PH.layers - 1));
+    const c = Math.round(70 + 95 * shade);
+    html += `<div class="edge" style="transform:translateZ(${z}px);background:linear-gradient(90deg,rgb(${c - 26},${c - 32},${c - 36}),rgb(${c + 40},${c + 32},${c + 26}) 50%,rgb(${c - 26},${c - 32},${c - 36}))"></div>`;
+  }
+  html += `<div class="btn" style="left:-6px;top:300px;height:110px"></div><div class="btn" style="left:-6px;top:440px;height:110px"></div>
+    <div class="btn" style="left:596px;top:360px;height:170px"></div>
+    <div class="front" style="transform:translateZ(${PH.depth / 2 + .5}px)">
+      <div class="scr" id="phScr">
+        <div class="sc" id="scCall" style="background:linear-gradient(170deg,#3a2a20,#120d0a);color:#fff">
+          <div class="abs center" style="left:0;right:0;top:250px;flex-direction:column">
+            <div class="center" style="width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.1);font-size:80px" class="pf"><span class="pf">S</span></div>
+            <div class="pf" style="font-size:52px;margin-top:40px">Mon salon</div>
+            <div id="callState" style="font-size:30px;opacity:.7;margin-top:12px">Appel en cours…</div>
+          </div>
+          <div class="abs center" style="left:0;right:0;bottom:170px;gap:120px">
+            <div class="center" style="width:130px;height:130px;border-radius:50%;background:#b3403a">${svgIcon(ICON.phone, 64, '#fff')}</div>
+          </div>
+        </div>
+        <div class="sc" id="scShot"><img class="shot" id="phImg"></div>
+        <div class="sc" id="scPay" style="background:var(--bg);padding:150px 44px 0">
+          <div class="eyebrow" style="color:var(--muted);font-size:20px">Paiement</div>
+          <div class="pf" style="font-size:50px;margin:6px 0 4px">Tresses box braids</div>
+          <div style="font-size:24px;color:var(--muted)">Maison Akossiwa · Jeu. 17:00</div>
+          <div class="pf" style="font-size:76px;margin:34px 0 30px">15 000 FCFA</div>
+          <div style="display:flex;gap:16px">
+            <div id="opT" class="center" style="flex:1;height:96px;border-radius:24px;border:3px solid var(--ink);font-weight:600;font-size:30px;background:#fff">T-Money</div>
+            <div id="opF" class="center" style="flex:1;height:96px;border-radius:24px;border:2px solid var(--line);font-weight:600;font-size:30px;background:#fff">Flooz</div>
+          </div>
+          <div style="margin-top:22px;height:90px;border-radius:24px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;padding-left:28px;font-size:30px">+228 90 00 00 01</div>
+          <div id="payBtn" class="center" style="margin-top:26px;height:100px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:32px">Payer 15 000 FCFA</div>
+        </div>
+        <div class="island"></div>
+        <div class="gloss" id="phGloss"></div>
+      </div>
+    </div>`;
+  $('ph').innerHTML = html;
+}
+function phoneSet(x, y, s, rx, ry, rz) {
+  $('ph').style.transform = `translate(${x}px,${y}px) translate(300px,643px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s}) translate(-300px,-643px)`;
+  $('pscene').style.perspectiveOrigin = `${x + 300}px ${y + 643}px`;
+  const g = (ry + 40) / 80;
+  $('phGloss').style.background = `linear-gradient(${115 + rx}deg, rgba(255,255,255,0) ${lerp(10, 50, g)}%, rgba(255,255,255,.16) ${lerp(20, 60, g)}%, rgba(255,255,255,0) ${lerp(32, 72, g)}%)`;
+}
+function phoneScreen(name, scroll = 0) {
+  show($('scCall'), name === 'call'); show($('scPay'), name === 'pay');
+  const shot = !['call', 'pay'].includes(name);
+  show($('scShot'), shot);
+  if (shot) {
+    const img = $('phImg');
+    if (img.dataset.n !== name) { img.src = `assets/screens/${name}.png`; img.dataset.n = name; }
+    img.style.transform = `translateY(${-scroll}px)`;
+  }
+}
+
+const A = {}, B = {}, C = {};
+const OVER = [['home', 0, 0], ['salons', 1, 0], ['salon', 2, 0], ['articles', 0, 1], ['chat', 1, 1], ['inscription', 2, 1]];
+const SHOT_H = 1950;
+function buildFloors() {
+  const ca = $('camA');
+  addBoard(ca, 'home', 0, 0, 900, BOARD.home);
+  addBoard(ca, 'salons', 0, Y_SAL, 900, BOARD.salons);
+  A.title = addPart(ca, 'h_title', 0, 0);
+  A.form = addPart(ca, 'h_form', 0, 0);
+  A.cards = [0, 1, 2, 3, 4].map((i) => addPart(ca, 's_card' + i, 0, Y_SAL));
+  const cb = $('camB');
+  addBoard(cb, 'articles', 0, 0, 900, BOARD.articles);
+  B.cards = [0, 1, 2, 3, 4, 5].map((i) => addPart(cb, 'a_card' + i, 0, 0));
+  const cc = $('camC');
+  C.cells = OVER.map(([n, c, r]) => addShot(cc, n, c * (900 + 120), r * (SHOT_H + 140), 900, SHOT_H));
+}
+
+const CATS = [['tresses', 'Tresses'], ['coiffure', 'Coupe'], ['barbier', 'Barbier'], ['ongles', 'Ongles'], ['soins-visage', 'Soins visage']];
+const SVC = [['Pose vernis semi-permanent', '45 min', '5 000'], ['Nattes collées', '1 h 30', '6 000'], ['Soin hydratant visage', '1 h', '10 000'], ['Tresses box braids', '4 h', '15 000']];
+const SLOTS = ['16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '09:00', '09:30'];
+function buildMisc() {
+  // horloge
+  let ticks = '';
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ticks += `<line x1="${170 + Math.sin(a) * 132}" y1="${170 - Math.cos(a) * 132}" x2="${170 + Math.sin(a) * 150}" y2="${170 - Math.cos(a) * 150}" stroke="${i % 3 ? '#cdbfae' : '#2B2B2B'}" stroke-width="${i % 3 ? 5 : 8}" stroke-linecap="round"/>`; }
+  $('clockSvg').innerHTML = ticks + `<line id="hH" x1="170" y1="170" x2="170" y2="95" stroke="#2B2B2B" stroke-width="14" stroke-linecap="round"/>
+    <line id="hM" x1="170" y1="170" x2="170" y2="52" stroke="#2B2B2B" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="170" cy="170" r="13" fill="#7B4B2A"/>`;
+  $('satPill').innerHTML = `<i style="display:block;width:16px;height:16px;border-radius:50%;background:#D49B6E"></i>Samedi`;
+  // appels sans réponse
+  $('calls').innerHTML = [0, 1, 2].map((i) => `
+    <div id="call${i}" class="card" style="width:560px;height:150px;border-radius:40px;display:flex;align-items:center;gap:26px;padding:0 34px">
+      <div class="center" style="width:88px;height:88px;border-radius:28px;background:var(--soft)">${svgIcon(ICON.missed, 52, '#7B4B2A')}</div>
+      <div><div style="font-weight:600;font-size:34px">Mon salon</div><div style="font-size:26px;color:var(--muted)">Appel sans réponse · ${['9:02', '9:09', '9:17'][i]}</div></div></div>`).join('');
+  // photos en orbite
+  const ph = ['04', '01', '12', '06', '10', '14'];
+  $('orbit').innerHTML = ph.map((n, i) => `<div id="ob${i}" class="ptile" style="width:250px;height:320px"><img src="assets/img/insp_${n}.jpg"></div>`).join('');
+  // logo
+  $('logoSvg').innerHTML = `<g id="lgTeeth">${[[26, 40], [34, 30], [42, 24], [50, 20], [58, 24], [66, 30], [74, 40]].map(([x, y], i) =>
+    `<line id="lt${i}" x1="${x}" y1="60" x2="${x}" y2="${y}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>
+    <line id="lhead" x1="26" y1="62" x2="74" y2="62" stroke="#fff" stroke-width="12" stroke-linecap="round"/>`;
+  $('endBadgeLogo').innerHTML = `<svg width="48" height="48" viewBox="16 9 68 68">${LOGO('#F5EBDC')}</svg>`;
+  // traînées lumineuses
+  $('streaks').innerHTML = [0, 1, 2, 3, 4, 5].map((i) => `<path id="stk${i}" fill="none" stroke="${i % 2 ? '#f3d2b4' : '#ffffff'}" stroke-width="${6 - i * .6}" stroke-linecap="round"/>`).join('');
+  // tuiles catégories
+  $('cats').innerHTML = CATS.map(([k, l], i) => `<div id="cat${i}" class="ptile" style="width:300px;height:380px"><img src="assets/img/cat_${k}.jpg"><div class="tcap">${l}</div></div>`).join('');
+  // badges salons
+  $('badges').innerHTML = [['shield', 'Vérifié'], ['tag', 'Vrais prix'], ['star', 'Vrais avis']].map(([ic, l], i) =>
+    `<div id="bd${i}" class="pill" style="height:92px;padding:0 36px 0 18px;gap:16px;background:#fff;box-shadow:0 24px 50px -18px rgba(43,30,20,.35);font-weight:600;font-size:34px">
+      <div class="center" style="width:62px;height:62px;border-radius:50%;background:${i === 0 ? 'var(--ac)' : 'var(--soft)'}">${svgIcon(ICON[ic], 36, i === 0 ? '#fff' : '#7B4B2A')}</div>${l}</div>`).join('');
+  // réservation
+  $('svcRows').innerHTML = SVC.map(([n, d, p], i) => `<div id="svc${i}" class="row"><div><div style="font-weight:600;font-size:32px">${n}</div><div style="font-size:24px;color:var(--muted)">${d}</div></div><div style="font-weight:600;font-size:32px;white-space:nowrap">${p} FCFA</div></div>`).join('');
+  $('slots').innerHTML = SLOTS.map((s, i) => `<div id="sl${i}" class="slot">${s}</div>`).join('');
+  // opérateurs
+  $('ops').innerHTML = [['T-Money', 'Togocom'], ['Flooz', 'Moov Africa'], ['15 000', 'FCFA'], ['Jeudi', '17:00']].map(([a, b], i) => `
+    <div id="op${i}" class="glass center" style="width:230px;height:170px;border-radius:48px;flex-direction:column;color:#fff;gap:4px">
+      <div style="font-weight:700;font-size:40px">${a}</div><div style="font-size:22px;opacity:.65">${b}</div></div>`).join('');
+  // typing
+  $('typing').innerHTML = [0, 1, 2].map((i) => `<i id="td${i}" style="display:block;width:16px;height:16px;border-radius:50%;background:#b9a99a"></i>`).join('');
+  // pastilles pros
+  $('proPills').innerHTML = [['cal', 'Agenda à jour'], ['wallet', 'Payé d\'avance'], ['bell', 'Moins d\'oublis']].map(([ic, l], i) =>
+    `<div id="pp${i}" class="pill" style="height:92px;padding:0 36px 0 18px;gap:16px;background:#fff;box-shadow:0 24px 50px -18px rgba(43,30,20,.35);font-weight:600;font-size:32px">
+      <div class="center" style="width:62px;height:62px;border-radius:50%;background:var(--soft)">${svgIcon(ICON[ic], 34, '#7B4B2A')}</div>${l}</div>`).join('');
+  // volutes
+  let sw = '';
+  for (let i = 0; i < 9; i++) sw += `<ellipse id="sw${i}" cx="540" cy="960" rx="${520 + i * 90}" ry="${260 + i * 70}" fill="none" stroke="rgba(255,225,200,${.10 - i * .008})" stroke-width="${36 - i * 2}"/>`;
+  $('swirl').innerHTML = sw;
+  // fin
+  $('endTiles').innerHTML = [0, 1, 2, 3].map((i) => `<div id="et${i}" class="abs center" style="width:150px;height:150px;border-radius:30%;background:var(--ac);box-shadow:0 26px 50px -18px rgba(123,75,42,.55),inset 0 2px 0 rgba(255,255,255,.2)"><svg width="96" height="96" viewBox="16 9 68 68">${LOGO('#F5EBDC')}</svg></div>`).join('');
+}
+
+/* ===================== Clips du site (images extraites des enregistrements) ===================== */
+const CLIP = { hero: { n: 150, fps: 30 }, pros: { n: 180, fps: 30 } };
+const clipSrc = (k, i) => `assets/clips/${k}/f${String(clamp(i, 1, CLIP[k].n) | 0).padStart(3, '0')}.jpg`;
+const preload = [];
+function preloadClips() {
+  for (const k in CLIP) for (let i = 1; i <= CLIP[k].n; i++) { const im = new Image(); im.src = clipSrc(k, i); preload.push(im.decode().catch(() => {})); }
+}
+
+/* ===================== Titres ===================== */
+const TITLES = [];
+function setTitle(t, list) {
+  // list : [t0, t1, eyebrow, ligne1, ligne2, couleurs]
+  let cur = null;
+  for (const it of list) if (t >= it[0] - .05 && t < it[1]) cur = it;
+  const eb = $('eyebrow'), t1 = $('title'), t2 = $('title2');
+  if (!cur) { show(eb, false); show(t1, false); show(t2, false); return; }
+  const [a, b, e, l1, l2, dark] = cur;
+  const key = a + '';
+  if (t1.dataset.k !== key) {
+    t1.dataset.k = key;
+    eb.textContent = e; eb._w = null;
+    t1._w = words(t1, l1); t2._w = l2 ? words(t2, l2) : [];
+  }
+  const col = dark ? '#fff' : 'var(--ink)';
+  css(eb, { color: dark ? 'rgba(255,255,255,.6)' : 'var(--muted)' }); css(t1, { color: col }); css(t2, { color: dark ? 'var(--acL)' : 'var(--ac)' });
+  show(eb, true); show(t1, true); show(t2, !!l2);
+  const out = P(t, b - .3, b, E.in);
+  eb.style.opacity = P(t, a, a + .3) * (1 - out);
+  riseWords(t1._w, t, a + .05); riseWords(t2._w, t, a + .05 + t1._w.length * .07 + .1);
+  t1.style.opacity = t2.style.opacity = 1 - out;
+  t1.style.transform = t2.style.transform = `translateY(${-out * 40}px)`;
+}
+
+/* ===================== Flood : forme qui inonde puis se contracte ===================== */
+function flood(t, t0, color, from, to, rTo = 72) {
+  // from : [cx, cy, r0] ; to : [x, y, w, h] (cible de contraction) ; expansion 0,35 s + contraction 0,45 s
+  const el = $('flood');
+  const pE = P(t, t0, t0 + .35, E.in), pC = P(t, t0 + .38, t0 + .83, E.out);
+  if (t < t0 || t > t0 + .8) return false;
+  el.style.background = color;
+  if (pC <= 0) {
+    const r = lerp(from[2], 2300, pE);
+    css(el, { left: from[0] - r + 'px', top: from[1] - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', opacity: 1 });
+  } else {
+    const [x, y, w, h] = to;
+    css(el, { left: lerp(-40, x, pC) + 'px', top: lerp(-40, y, pC) + 'px', width: lerp(1160, w, pC) + 'px', height: lerp(2000, h, pC) + 'px',
+              borderRadius: lerp(0, rTo, pC) + 'px', opacity: 1 - P(t, t0 + .62, t0 + .8) });
+  }
+  show(el, true);
+  return true;
+}
+
+/* ===================== Scènes ===================== */
+const VO = { v1: .45, v2: 2.75, v3: 6.35, v4: 10.35, v5: 12.55, v6: 17.3, v7: 22.4, v8: 26.0, v9: 29.6, v10: 33.6, v11: 38.3, v12: 41.7, v13: 48.6 };
+const DUR = 59;
+const SC = { s2: 2.55, s3: 5.95, s4: 9.95, s5: 12.1, s6: 17.0, s7: 21.95, s8: 25.55, s9: 29.15, s10: 33.0, s11: 37.85, s12: 41.4, s13: 47.0, s14: 48.45 };
+const TL = [
+  [.4, 2.45, '', 'Samedi,', '9 h.', true],
+  [2.9, 5.85, 'Vos tresses lâchent', 'Le salon', 'ne décroche pas.', false],
+  [12.45, 16.95, 'Tout est là', 'Tresses, coupe,', 'barbier, ongles…', false],
+  [17.4, 21.85, 'Salons vérifiés', 'Près de', 'chez vous.', false],
+  [22.2, 25.45, 'Réservation', 'Votre prestation.', 'Votre heure.', false],
+  [26.0, 29.05, 'Paiement mobile', 'T-Money', 'ou Flooz.', true],
+  [29.6, 32.95, 'Messagerie', 'Une question ?', 'Écrivez au salon.', false],
+  [33.5, 37.75, 'Boutique du salon', 'Mèches, soins,', 'accessoires.', false],
+  [38.2, 41.3, 'Le site GlowUp', 'Téléphone.', 'Ordinateur.', false],
+  [41.6, 46.85, 'Pour les salons', 'Votre agenda,', 'rempli d\'avance.', false],
+];
+
+function renderAt(t) {
+  const W = 1080, H = 1920;
+  /* ---------- mondes ---------- */
+  // Le monde change quand l'inondation couvre tout le cadre (jamais à découvert).
+  const world = t < SC.s2 + .05 ? 'dark' : t < SC.s3 ? 'soft' : t < SC.s4 + .35 ? 'dark' : t < SC.s5 + .35 ? 'brand'
+    : t < SC.s7 + .35 ? 'floor' : t < SC.s8 ? 'soft' : t < SC.s9 ? 'dark' : t < SC.s10 + .35 ? 'soft'
+    : t < SC.s11 + .05 ? 'floor' : t < SC.s13 ? 'soft' : 'floor';
+  show($('bgDark'), world === 'dark'); show($('bgSoft'), world === 'soft'); show($('bgBrand'), world === 'brand'); show($('bgFloor'), world === 'floor');
+  if (world === 'dark') {
+    css($('blob1'), { left: 540 - 750 + Math.sin(t * .5) * 120 + 'px', top: 700 - 550 + Math.cos(t * .4) * 140 + 'px' });
+    css($('blob2'), { left: 540 - 650 + Math.cos(t * .3) * 160 + 'px', top: 1300 - 650 + Math.sin(t * .35) * 120 + 'px' });
+    css($('blob3'), { left: 300 - 500 + Math.sin(t * .6 + 1) * 140 + 'px', top: 400 - 450 + Math.cos(t * .45) * 160 + 'px' });
+    for (let i = 0; i < 9; i++) $('sw' + i).setAttribute('transform', `rotate(${Math.sin(t * .3 + i) * 8 + i * 6} 540 960) translate(${Math.sin(t * .5 + i) * 30} ${Math.cos(t * .4 + i) * 40})`);
+  }
+  show($('flood'), false);
+
+  /* ---------- S1 : point → horloge « Samedi, 9 h » ---------- */
+  const s1 = t < SC.s2 + .4;
+  show($('dot'), s1 && t < .75); show($('clock'), s1 && t >= .55); show($('satPill'), s1 && t >= .9);
+  if (s1) {
+    const pd = spring(t, 0, 2.4, .5), r = 18 * pd * (1 + .15 * Math.sin(t * 9));
+    css($('dot'), { left: 540 - r + 'px', top: 1080 - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', boxShadow: `0 0 ${80 * pd}px ${30 * pd}px rgba(212,155,110,.55)` });
+    const pc = spring(t, .55, 1.9, .6);
+    $('clock').style.transform = T2(540 - 210, 1080 - 210 - (t - .55) * 18, lerp(.08, 1, pc), lerp(-14, -3, pc) + Math.sin(t * 1.3) * 1.2);
+    const mins = lerp(-70, 0, P(t, .7, 2.0, E.inOut));               // 7:50 → 9:00
+    const mAng = mins * 6, hAng = 270 + mins * .5;
+    $('hM').setAttribute('transform', `rotate(${mAng} 170 170)`); $('hH').setAttribute('transform', `rotate(${hAng} 170 170)`);
+    const ps = spring(t, .9, 2, .6);
+    css($('satPill'), { transform: T2(540 - 160, 1420 + (1 - ps) * 60, ps), opacity: clamp(ps * 2) });
+  }
+  // flood beige depuis l'horloge
+  flood(t, SC.s2 - .3, '#1d1410', [540, 1060, 200], [310, 608, 480, 1030], 74);
+
+  /* ---------- S2 : téléphone « appel sans réponse » ---------- */
+  const s2 = inW(t, SC.s2 - .1, SC.s3 + .1);
+  const s8 = inW(t, SC.s8, SC.s9 + .1), s9 = inW(t, SC.s9, SC.s10 + .1);
+  const phoneOn = s2 || s8 || s9;
+  show($('pscene'), phoneOn);
+  if (s2) {
+    const pe = P(t, SC.s2 - .1, SC.s2 + 1.1, E.out);
+    phoneSet(lerp(330, 240, pe) + Math.sin(t) * 6, lerp(560, 470, pe), .8, lerp(14, 6, pe), lerp(-26, -14, pe) + Math.sin(t * .8) * 2, lerp(-8, -3, pe));
+    phoneScreen('call');
+    $('callState').textContent = t < 4.2 ? 'Appel en cours…' : 'Pas de réponse';
+  }
+  [0, 1, 2].forEach((i) => {
+    const el = $('call' + i), t0 = 3.0 + i * .45;
+    const on = inW(t, t0, SC.s3 + .1); show(el, on);
+    if (on) { const p = spring(t, t0, 2.1, .55); el.style.transform = T2(lerp(1100, 440 - i * 40, p), 1480 + i * 120, 1, lerp(8, (i - 1) * 2.5, p)); el.style.zIndex = 15; }
+  });
+
+  /* ---------- S3 : question + minuteur + photos en orbite ---------- */
+  flood(t, SC.s3 - .35, '#120d0a', [540, 1100, 100], [300, 420, 480, 480], 240);
+  const s3 = inW(t, SC.s3, SC.s4 + .45);
+  show($('g3'), s3); show($('timer'), s3 && t < SC.s4 + .1);
+  if (s3) {
+    if (!$('g3l1')._w) { $('g3l1')._w = words($('g3l1'), 'Et si votre prochain _glow-up'); $('g3l2')._w = words($('g3l2'), 'se réservait en 2~minutes~?'); }
+    const pg = spring(t, SC.s3 + .3, 1.8, .62);
+    $('g3').style.transform = T2(0, (1 - pg) * 120, lerp(.92, 1, pg)); $('g3').style.opacity = clamp(pg * 2) * (1 - P(t, SC.s4 - .1, SC.s4 + .2));
+    riseWords($('g3l1')._w, t, VO.v3 + .05, .1); riseWords($('g3l2')._w, t, VO.v3 + 1.4, .1);
+    const pu = P(t, VO.v3 + 2.4, VO.v3 + 3.0, E.inOut);
+    css($('g3u'), { left: '470px', top: '238px', width: 330 * pu + 'px' });
+    // minuteur : 2:00 se remplit
+    const pt = P(t, SC.s3 + .4, VO.v3 + 3.2, E.inOut);
+    $('tArc').setAttribute('stroke-dashoffset', 1382.3 * (1 - pt));
+    const sec = Math.round(pt * 120);
+    $('tNum').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    const pT = spring(t, SC.s3 - .1, 1.8, .6);
+    $('timer').style.transform = T2(280, 400 + Math.sin(t * 1.1) * 8, lerp(.5, 1, pT) * (1 - .9 * P(t, SC.s4 - .2, SC.s4 + .1, E.in)));
+    $('timer').style.opacity = clamp(pT * 2);
+  }
+  // orbite de photos (S3) et explosion vers la marque
+  const orbOn = inW(t, SC.s3 + .1, SC.s4 + .5);
+  for (let i = 0; i < 6; i++) {
+    const el = $('ob' + i); show(el, orbOn);
+    if (!orbOn) continue;
+    const ang = (t - SC.s3) * .55 + i * Math.PI / 3;
+    const depth = (Math.sin(ang) + 1) / 2;
+    const burst = P(t, SC.s4 - .15, SC.s4 + .45, E.in);
+    const rx = 440 + burst * 900, ry = 260 + burst * 600;
+    const s = lerp(.62, 1.05, depth) * spring(t, SC.s3 + .15 + i * .12, 2, .55);
+    el.style.transform = T2(540 + Math.cos(ang) * rx - 125, 660 + Math.sin(ang) * ry * .62 - 160, s, Math.cos(ang) * 10);
+    el.style.filter = `blur(${(1 - depth) * 4 + burst * 10}px)`;
+    el.style.zIndex = depth > .72 ? 9 : 4;
+    el.style.opacity = .95 - (1 - depth) * .35;
+  }
+
+  /* ---------- S4 : marque (inondation café → logo) ---------- */
+  flood(t, SC.s4 - .2, '#7B4B2A', [540, 590, 60], [0, 0, 1080, 1920], 0);
+  const s4 = inW(t, SC.s4, SC.s5 + .9);
+  show($('logo'), s4); show($('wordmark'), s4); show($('streaks'), inW(t, SC.s4 + .1, SC.s4 + 1.6));
+  if (s4) {
+    const pl = spring(t, SC.s4 + .2, 1.8, .5);
+    $('lhead').style.transformBox = 'fill-box'; $('lhead').style.transformOrigin = 'center';
+    $('lhead').style.transform = `scaleX(${P(t, SC.s4 + .15, SC.s4 + .5)})`;
+    for (let i = 0; i < 7; i++) { const e = $('lt' + i); e.style.transformBox = 'fill-box'; e.style.transformOrigin = 'bottom';
+      e.style.transform = `scaleY(${spring(t, SC.s4 + .35 + Math.abs(i - 3) * .07, 2.4, .5)})`; }
+    // la plaque se rétracte en écran puis se couche (mise à plat) : logo et texte partent vers le haut
+    const out = P(t, SC.s5 - .5, SC.s5 - .05, E.in);
+    $('logo').style.transform = T2(0, -out * 300 + (1 - pl) * 40, lerp(.86, 1, pl) * (1 - .3 * out));
+    $('logo').style.opacity = 1 - out;
+    $('logo').style.filter = `drop-shadow(0 0 ${30 + 20 * Math.sin(t * 4)}px rgba(255,220,190,.6))`;
+    if (!$('wm1')._w) $('wm1')._w = words($('wm1'), 'GlowUp');
+    riseWords($('wm1')._w, t, VO.v4 + .15, .1, .5, 170, 10);
+    $('wordmark').style.opacity = (1 - out) * 1; $('wordmark').style.transform = `translateY(${-out * 300}px)`;
+    $('wm2').style.opacity = P(t, VO.v4 + .6, VO.v4 + 1.0);
+    for (let i = 0; i < 6; i++) {
+      const p = P(t, SC.s4 + .1 + i * .06, SC.s4 + 1.1 + i * .06, E.out), q = P(t, SC.s4 + .5 + i * .06, SC.s4 + 1.5, E.in);
+      const a0 = -1.2 + i * .45, R = 900;
+      const pts = []; for (let k = 0; k <= 24; k++) { const u = lerp(q, p, k / 24); const ang = a0 + u * 2.3; pts.push(`${540 + Math.cos(ang) * R * (.35 + u * .8)},${760 + Math.sin(ang) * R * .7 * (.35 + u * .8)}`); }
+      $('stk' + i).setAttribute('d', 'M' + pts.join(' L')); $('stk' + i).setAttribute('opacity', (1 - q) * .8);
+    }
+  }
+
+  /* ---------- S5-S6 : sol A (accueil → salons) ---------- */
+  const fA = inW(t, SC.s5 + .3, SC.s7 + .45);
+  show($('floorA'), fA);
+  // plaque café → écran face caméra → se couche
+  const plate = inW(t, SC.s5, SC.s5 + 1.7);
+  if (fA) {
+    const pf = P(t, SC.s5 + .3, SC.s5 + 1.3, E.inOut);         // inclinaison 0 → 56°
+    const tilt = lerp(0, 56, pf);
+    // vitesse intégrée : glisse 0 → croisière → freinage (y du point regardé)
+    const g = (x) => x <= 0 ? 0 : x;
+    const t0 = SC.s5 + .9;
+    const glide = (tt) => { // intégrale d'une vitesse 0→620 px/s en 0,8 s, croisière, freinage avant SC.s7
+      const u = tt - t0; if (u <= 0) return 0;
+      const v = 620, ramp = .8, stop = SC.s7 - .2 - t0;
+      let d = u < ramp ? v * u * u / (2 * ramp) : v * ramp / 2 + v * (u - ramp);
+      if (u > stop - .9) { const k = clamp((u - (stop - .9)) / .9); d -= v * .9 * k * k / 2; }
+      return d;
+    };
+    let ly = 640 + glide(Math.min(t, SC.s7 - .2));
+    const lx = 450 + Math.sin(t * .4) * 30;
+    const s = lerp(1.0, .66, pf);
+    camSet($('camA'), $('floorA'), lx, ly, tilt, s, 1050);
+    // pièces : titre & formulaire de l'accueil, puis cartes salons
+    lift(A.title, ...liftCurve(t, SC.s5 + 1.0, 90, 22));
+    lift(A.form, ...liftCurve(t, SC.s5 + 1.4, 80, 18));
+    A.cards.forEach((c, i) => {
+      const t1 = VO.v6 + .1 + i * .45;
+      const [z, a] = liftCurve(t, t1, 70 + (i % 2) * 25, 20 + (i % 2) * 6);
+      lift(c, z, a);
+    });
+  }
+  show($('topFade'), fA || inW(t, SC.s10 + .3, SC.s11 + .2));
+  show($('dofNear'), fA || inW(t, SC.s10 + .3, SC.s11 + .45)); show($('dofFar'), fA || inW(t, SC.s10 + .3, SC.s11 + .45));
+  // plaque qui se rétracte (avant que le sol ne prenne le relais)
+  if (plate && t < SC.s5 + .45) {
+    const pr = P(t, SC.s5, SC.s5 + .4, E.inOut);
+    css($('flood'), { background: '#7B4B2A', left: lerp(0, 90, pr) + 'px', top: lerp(0, 200, pr) + 'px', width: lerp(1080, 900, pr) + 'px', height: lerp(1920, 1600, pr) + 'px', borderRadius: lerp(0, 44, pr) + 'px', opacity: 1 - P(t, SC.s5 + .3, SC.s5 + .45) });
+    show($('flood'), true);
+  }
+  // tuiles de catégories, sur les mots prononcés
+  const catT = [.2, .88, 1.32, 2.04, 2.5].map((x) => VO.v5 + x);
+  CATS.forEach((_, i) => {
+    const el = $('cat' + i), on = inW(t, catT[i], SC.s6 + .1); show(el, on);
+    if (!on) return;
+    const p = spring(t, catT[i], 2.1, .5), out = P(t, SC.s6 - .3, SC.s6 + .1, E.in);
+    const pos = [[70, 1180], [400, 1240], [720, 1170], [180, 1530], [560, 1560]][i];
+    el.style.transform = T2(pos[0], pos[1] + (1 - p) * 300 + out * 700, lerp(.4, 1, p) * (1 - .3 * out), (i - 2) * 4 * (1 - p) + [-6, 3, 7, -3, 5][i]);
+    el.style.opacity = clamp(p * 2) * (1 - out);
+    el.style.zIndex = 20;
+  });
+  // badges (S6)
+  const bdT = [VO.v6 + 1.62, VO.v6 + 2.9, VO.v6 + 3.7];
+  bdT.forEach((t0, i) => {
+    const el = $('bd' + i), on = inW(t, t0, SC.s7 + .05); show(el, on);
+    if (!on) return;
+    const p = spring(t, t0, 2, .55), out = P(t, SC.s7 - .3, SC.s7, E.in);
+    el.style.transform = T2([90, 380, 690][i] - (i === 1 ? 30 : 0), 1690 + (1 - p) * 80 - out * 30, lerp(.6, 1, p));
+    el.style.opacity = clamp(p * 2) * (1 - out); el.style.zIndex = 22;
+  });
+
+  /* ---------- S7 : morph de la carte salon → carte de réservation ---------- */
+  const s7 = inW(t, SC.s7 - .05, SC.s8 + .45);
+  show($('bookCard'), s7);
+  if (s7) {
+    const pm = P(t, SC.s7 - .05, SC.s7 + .5, E.out);
+    const card = $('bookCard');
+    card.style.transform = `translate(0px, ${(1 - pm) * 760}px) scale(${lerp(.42, 1, pm)})`;
+    card.style.transformOrigin = '50% 0%';
+    card.style.opacity = clamp(pm * 3);
+    SVC.forEach((_, i) => {
+      const el = $('svc' + i), p = spring(t, SC.s7 + .25 + i * .08, 2, .6);
+      el.style.transform = `translateY(${(1 - p) * 40}px)`; el.style.opacity = clamp(p * 2);
+      const sel = i === 3 && t >= VO.v7 + .6;
+      css(el, { borderColor: sel ? '#7B4B2A' : '#DED4C5', background: sel ? '#FDE6D8' : '#fff', boxShadow: sel ? '0 0 0 4px rgba(123,75,42,.18)' : 'none' });
+      el.style.transform += sel ? ` scale(${1 + .04 * Math.exp(-(t - VO.v7 - .6) * 6)})` : '';
+    });
+    const pz = P(t, VO.v7 + .8, VO.v7 + 1.3);
+    $('slotZone').style.opacity = pz; $('slotZone').style.transform = `translateY(${(1 - pz) * 40}px)`;
+    SLOTS.forEach((_, i) => {
+      const el = $('sl' + i), p = spring(t, VO.v7 + .9 + i * .05, 2.2, .55);
+      const sel = i === 1 && t >= VO.v7 + 2.0;
+      el.style.transform = `scale(${lerp(.6, 1, p) * (sel ? 1 + .1 * Math.exp(-(t - VO.v7 - 2.0) * 5) : 1)})`;
+      css(el, { background: sel ? '#2B2B2B' : (i > 5 ? '#f6f1eb' : '#fff'), color: sel ? '#fff' : (i > 5 ? '#b9a99a' : '#2B2B2B'), borderColor: sel ? '#2B2B2B' : '#DED4C5' });
+    });
+    const pc = P(t, VO.v7 + 2.3, VO.v7 + 2.7);
+    $('bookCta').style.transform = `scale(${lerp(.9, 1, pc) * (1 + .03 * Math.sin(Math.max(0, t - VO.v7 - 2.7) * 9) * Math.exp(-Math.max(0, t - VO.v7 - 2.7) * 2))})`;
+    $('bookCta').style.opacity = .35 + .65 * pc;
+    card.style.opacity = clamp(pm * 3) * (1 - P(t, SC.s8 - .05, SC.s8 + .2));
+  }
+
+  /* ---------- S8 : paiement (fond sombre, téléphone) ---------- */
+  flood(t, SC.s8 - .35, '#0d0b0c', [540, 1500, 50], [294, 415, 492, 1055], 76);
+  if (s8) {
+    const pe = spring(t, SC.s8 - .1, 1.6, .65);
+    phoneSet(240 + Math.sin(t) * 5, lerp(330, 300, pe), .82, lerp(8, 4, pe), lerp(16, 10, pe) + Math.sin(t * .8) * 2, lerp(4, 2, pe));
+    phoneScreen('pay');
+    const flz = t >= VO.v8 + 1.1 && t < VO.v8 + 1.7;
+    css($('opT'), { borderColor: flz ? '#DED4C5' : '#2B2B2B', borderWidth: flz ? '2px' : '3px' }); css($('opF'), { borderColor: flz ? '#2B2B2B' : '#DED4C5', borderWidth: flz ? '3px' : '2px' });
+    const pb = t >= VO.v8 + 1.8 ? 1 - .06 * Math.exp(-(t - VO.v8 - 1.8) * 8) : 1;
+    $('payBtn').style.transform = `scale(${pb})`;
+  }
+  const opOn = inW(t, SC.s8 + .3, SC.s9);
+  for (let i = 0; i < 4; i++) {
+    const el = $('op' + i); show(el, opOn); if (!opOn) continue;
+    const ang = (t - SC.s8) * .7 + i * Math.PI / 2;
+    const depth = (Math.sin(ang) + 1) / 2;
+    const p = spring(t, SC.s8 + .3 + i * .1, 2, .5);
+    el.style.transform = T2(540 + Math.cos(ang) * 470 - 115, 950 + Math.sin(ang) * 230 - 85, lerp(.72, 1.1, depth) * p);
+    el.style.filter = `blur(${(1 - depth) * 3}px)`; el.style.zIndex = depth > .5 ? 12 : 1;
+  }
+  const pctOn = inW(t, SC.s8 + .5, SC.s9); show($('pct'), pctOn);
+  if (pctOn) {
+    const pp = P(t, VO.v8 + 1.8, VO.v8 + 2.4, E.inOut);
+    $('pctn').textContent = (Math.round(pp * 15000 / 100) * 100).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' FCFA';
+    $('pctbar').style.width = pp * 900 + 'px'; $('pctdot').style.left = pp * 900 - 15 + 'px';
+    $('pct').style.opacity = P(t, SC.s8 + .5, SC.s8 + .9) * (1 - P(t, SC.s9 - .3, SC.s9));
+  }
+  const paidOn = inW(t, VO.v8 + 2.45, SC.s9 + .05); show($('paid'), paidOn);
+  if (paidOn) {
+    const p = spring(t, VO.v8 + 2.45, 1.9, .55);
+    $('paid').style.transform = T2(540 - 300, 1400 + (1 - p) * 60, lerp(.5, 1, p)); $('paid').style.opacity = clamp(p * 2);
+    $('paidChk').setAttribute('stroke-dashoffset', 22 * (1 - P(t, VO.v8 + 2.6, VO.v8 + 2.95)));
+  }
+
+  /* ---------- S9 : messagerie (lumière douce) ---------- */
+  flood(t, SC.s9 - .35, '#0d0b0c', [540, 1450, 60], [460, 650, 468, 1004], 72);
+  if (s9) {
+    const pe = P(t, SC.s9, SC.s9 + 1.2, E.out);
+    phoneSet(lerp(300, 420, pe) + Math.sin(t) * 5, lerp(470, 520, pe), .78, lerp(6, 10, pe), lerp(-14, -24, pe) + Math.sin(t * .8) * 2, lerp(-3, -5, pe));
+    phoneScreen('chat_top');
+  }
+  const bA = inW(t, VO.v9 + .3, SC.s10 + .1), bB = inW(t, VO.v9 + 1.9, SC.s10 + .1), ty = inW(t, VO.v9 + 1.1, VO.v9 + 1.95);
+  show($('bubA'), bA); show($('bubB'), bB); show($('typing'), ty);
+  if (bA) { const p = spring(t, VO.v9 + .3, 2.1, .55), o = P(t, SC.s10 - .25, SC.s10, E.in); $('bubA').style.transform = T2(lerp(500, 360, p), 760 + (1 - p) * 60 - o * 80, lerp(.6, 1, p)); $('bubA').style.opacity = clamp(p * 2) * (1 - o); }
+  if (ty) { const p = spring(t, VO.v9 + 1.1, 2.2, .5); $('typing').style.transform = T2(120, 1120, p); for (let i = 0; i < 3; i++) $('td' + i).style.transform = `translateY(${-8 * Math.max(0, Math.sin(t * 9 - i * .9))}px)`; }
+  if (bB) { const p = spring(t, VO.v9 + 1.9, 2.1, .55), o = P(t, SC.s10 - .25, SC.s10, E.in); $('bubB').style.transform = T2(lerp(-80, 90, p), 1120 + (1 - p) * 60 - o * 80, lerp(.6, 1, p)); $('bubB').style.opacity = clamp(p * 2) * (1 - o); }
+
+  /* ---------- S10 : sol B (boutique) ---------- */
+  flood(t, SC.s10 - .35, '#fbf7f1', [540, 960, 80], [0, 0, 1080, 1920], 0);
+  const fB = inW(t, SC.s10 + .3, SC.s11 + .45);
+  show($('floorB'), fB);
+  if (fB) {
+    const u = t - (SC.s10 + .3);
+    const ly = 480 + (u < .8 ? 400 * u * u / 1.6 : 200 + 400 * (u - .8));
+    const rise = P(t, SC.s11 - .6, SC.s11 + .3, E.inOut);          // montée à la verticale (5.6)
+    camSet($('camB'), $('floorB'), 450 + Math.sin(t * .5) * 20, ly, lerp(54, 20, rise), logLerp(.68, .4, rise), 1000);
+    B.cards.forEach((c, i) => { lift(c, ...liftCurve(t, VO.v10 + .2 + i * .32, 80 + (i % 2) * 30, 22 + (i % 3) * 6)); });
+  }
+  const cartOn = inW(t, VO.v10 + 2.3, SC.s11 + .1); show($('cart'), cartOn);
+  if (cartOn) {
+    const p = spring(t, VO.v10 + 2.3, 2, .55), o = P(t, SC.s11 - .2, SC.s11 + .1, E.in);
+    $('cart').style.transform = T2(540 - 170, 1700 + (1 - p) * 80, lerp(.5, 1, p)); $('cart').style.opacity = clamp(p * 2) * (1 - o); $('cart').style.zIndex = 25;
+    const n = t < VO.v10 + 2.8 ? 0 : t < VO.v10 + 3.3 ? 1 : t < VO.v10 + 3.8 ? 2 : 3;
+    $('cartN').textContent = n;
+    const bump = [VO.v10 + 2.8, VO.v10 + 3.3, VO.v10 + 3.8].reduce((a, x) => t >= x ? x : a, -9);
+    $('cartN').style.transform = `scale(${1 + .35 * Math.exp(-(t - bump) * 7) * (bump > 0 ? 1 : 0)})`;
+  }
+
+  /* ---------- S11-S12 : navigateur (site sur ordinateur) ---------- */
+  flood(t, SC.s11 - .3, '#ffffff', [540, 900, 60], [60, 640, 960, 488], 26);
+  const brOn = inW(t, SC.s11 + .35, SC.s13 + .3);
+  show($('brw'), brOn);
+  if (brOn) {
+    const p = .82 + .18 * spring(t, SC.s11 + .3, 1.6, .65);
+    const push = P(t, SC.s12 - .2, SC.s12 + .3, E.inOut);
+    const out = P(t, SC.s13 - .2, SC.s13 + .3, E.in);
+    const bw = 960, bh = 54 + 960 * 868 / 1920 * 1440 / 1440;
+    css($('brw'), { width: bw + 'px', left: '60px', top: '0px' });
+    $('brwView').style.height = (960 * 868 / 1920) + 'px';
+    const y = 640 + Math.sin(t * .7) * 8;
+    $('brw').style.transform = `perspective(2200px) translate(0px, ${y + (1 - p) * 200 - out * 300}px) rotateX(${lerp(16, 6, p) + Math.sin(t * .5) * 1.5}deg) rotateY(${lerp(-12, -4, p) + Math.sin(t * .4) * 2}deg) scale(${lerp(.7, 1, p) * (1 - .4 * out)})`;
+    $('brw').style.opacity = 1 - out;
+    // clip : accueil (S11) puis page « pour les salons » (S12)
+    const k = t < SC.s12 ? 'hero' : 'pros';
+    const i = k === 'hero' ? Math.round((t - SC.s11 - .35) * 30) + 1 : Math.round((t - SC.s12) * 30) + 1;
+    $('brwImg').src = clipSrc(k, i);
+    $('brwImg').style.transform = push > 0 && push < 1 ? `translateX(${(k === 'pros' ? 1 - push : -push) * 30}px)` : '';
+  }
+  // petit téléphone devant le navigateur (S11)
+  const miniOn = inW(t, SC.s11 + .6, SC.s12 + .2);
+  if (miniOn && !s2 && !s8 && !s9) {
+    show($('pscene'), true);
+    const p = spring(t, SC.s11 + .6, 1.8, .6), o = P(t, SC.s12 - .2, SC.s12 + .2, E.in);
+    phoneSet(440 + (1 - p) * 500 + o * 600, 640 + Math.sin(t) * 6, .56, 8, -22 + Math.sin(t * .8) * 2, 4);
+    phoneScreen('home_top');
+  }
+  // pastilles « pour les salons »
+  const ppT = [VO.v12 + 2.0, VO.v12 + 2.7, VO.v12 + 3.5];
+  ppT.forEach((t0, i) => {
+    const el = $('pp' + i), on = inW(t, t0, SC.s13 + .05); show(el, on);
+    if (!on) return;
+    const p = spring(t, t0, 2, .55), o = P(t, SC.s13 - .3, SC.s13, E.in);
+    el.style.transform = T2([80, 560, 300][i], [1240, 1240, 1380][i] + (1 - p) * 80, lerp(.6, 1, p)); el.style.opacity = clamp(p * 2) * (1 - o); el.style.zIndex = 22;
+  });
+
+  /* ---------- S13 : vue d'ensemble (montée) puis plongée ---------- */
+  const fC = inW(t, SC.s13, SC.s14 + .7);
+  show($('floorC'), fC);
+  if (fC) {
+    const pr = P(t, SC.s13, SC.s14 - .1, E.inOut);
+    const pd = P(t, SC.s14 - .1, SC.s14 + .5, E.quad);
+    const target = [2 * 1020 + 450, (SHOT_H + 140) + 900];      // inscription
+    const lx = lerp(lerp(1470, 1470, pr), target[0], pd), ly = lerp(lerp(1500, 2050, pr), target[1], pd);
+    const s = pd > 0 ? logLerp(.3, 1.05, pd) : logLerp(.55, .3, pr);
+    camSet($('camC'), $('floorC'), lx, ly, lerp(lerp(40, 22, pr), 0, pd), s, 960);
+    $('floorC').style.opacity = 1 - P(t, SC.s14 + .4, SC.s14 + .7);
+  }
+
+  /* ---------- S14 : carte de fin ---------- */
+  const s14 = t >= SC.s14 + .4;
+  ['endCard', 'endTiles', 'endBadge', 'endT1', 'endT2', 'endCta'].forEach((id) => show($(id), s14));
+  show($('cursor'), inW(t, VO.v13 + 4.0, VO.v13 + 5.6));
+  if (s14) {
+    const pc = P(t, SC.s14 + .4, SC.s14 + 1.1, E.out), hold = (t - SC.s14) * .004;
+    const cw = lerp(950, 560, pc) * (1 + hold), ch = cw * 2532 / 1170;
+    css($('endCard'), { width: cw + 'px', height: Math.min(ch, lerp(1700, 760, pc) * (1 + hold)) + 'px', left: 540 - cw / 2 + 'px', top: lerp(110, 700, pc) + 'px', transform: `rotate(${lerp(0, -2, pc)}deg)` });
+    const pb = spring(t, SC.s14 + .9, 1.9, .55);
+    css($('endBadge'), { left: '540px', top: '150px', transform: `translateX(-50%) scale(${pb})`, opacity: clamp(pb * 2) });
+    if (!$('endT1')._w) { $('endT1')._w = words($('endT1'), 'Votre prochain _glow-up', '#7B4B2A'); $('endT2')._w = words($('endT2'), 'commence ici.'); }
+    css($('endT1'), { top: '300px' }); css($('endT2'), { top: '400px' });
+    riseWords($('endT1')._w, t, VO.v13 + 1.6, .08); riseWords($('endT2')._w, t, VO.v13 + 2.4, .1);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy], i) => {
+      const p = spring(t, SC.s14 + 1.1 + i * .12, 2, .5);
+      const big = i >= 2;
+      const x = 540 + sx * (big ? 400 : 300) - 75, y = (big ? 1640 : 690) + Math.sin(t * .8 + i) * 12;
+      const el = $('et' + i);
+      el.style.transform = T2(x, y, (big ? 1.5 : .8) * p, sx * 12 * (1 - p) + sx * 6);
+      el.style.filter = big ? 'blur(10px)' : ''; el.style.opacity = big ? .55 : 1; el.style.zIndex = big ? 1 : 5;
+    });
+    const pa = spring(t, VO.v13 + 4.2, 1.9, .55);
+    const tap = t >= VO.v13 + 5.2 ? 1 - .07 * Math.exp(-(t - VO.v13 - 5.2) * 6) * (t < VO.v13 + 5.6 ? 1 : 0) : 1;
+    css($('endCta'), { left: '540px', top: '1560px', transform: `translateX(-50%) scale(${lerp(.5, 1, pa) * tap * (1 + .02 * Math.sin(Math.max(0, t - VO.v13 - 5.8) * 4))})`, opacity: clamp(pa * 2), zIndex: 30 });
+    if (inW(t, VO.v13 + 4.0, VO.v13 + 5.6)) {
+      const pm = P(t, VO.v13 + 4.0, VO.v13 + 5.1, E.inOut);
+      css($('cursor'), { left: lerp(900, 640, pm) + 'px', top: lerp(1900, 1590, pm) + 'px', transform: `scale(${t > VO.v13 + 5.2 ? .8 : 1})`, opacity: 1 - P(t, VO.v13 + 5.4, VO.v13 + 5.6), zIndex: 31 });
+    }
+  }
+
+  /* ---------- titres ---------- */
+  setTitle(t, TL);
+}
+
+/* ===================== Démarrage ===================== */
+buildPhone(); buildFloors(); buildMisc();   // les images des extraits se chargent à la demande (mémoire)
+window.ready = Promise.all([document.fonts.ready, ...preload,
+  ...[...document.images].map((im) => im.decode().catch(() => {}))]).then(() => { renderAt(0); return true; });
+window.seek = async (t) => {
+  renderAt(t);
+  const im = $('brwImg');
+  if (im.getAttribute('src')) { try { await im.decode(); } catch (e) {} }
+  const ph = $('phImg');
+  if (ph.getAttribute('src')) { try { await ph.decode(); } catch (e) {} }
+};
+</script>
+</body>
+</html>
