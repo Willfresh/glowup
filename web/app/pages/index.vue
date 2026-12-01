@@ -103,10 +103,11 @@ onMounted(() => {
       })
     }
 
-    // Le moment spectaculaire : la section est épinglée, les dents-photos montent
-    // du centre vers les bords, la tête du peigne s'étire, puis le soleil s'allume.
+    // Le moment spectaculaire : le peigne se lève pendant que la section arrive à l'écran
+    // (pas d'épinglage, pas d'écran café vide) : dents-photos du centre vers les bords,
+    // tête du peigne, soleil. Tout est en place quand le haut de la section atteint ~20 % de l'écran.
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: lever.value, start: 'top top', end: '+=140%', scrub: 0.6, pin: true },
+      scrollTrigger: { trigger: lever.value, start: 'top 85%', end: 'top 20%', scrub: 0.4 },
     })
     tl.from('.tooth', { scaleY: 0, transformOrigin: 'bottom', duration: duration.scene, ease: ease.out, stagger: { each: stagger * 2, from: 'center' } })
       .from('.comb-head', { scaleX: 0, duration: duration.enter, ease: ease.out }, '<0.2')
@@ -241,8 +242,7 @@ onBeforeUnmount(() => {
       </div>
       <p v-if="!featured.length" class="muted">Pas encore de salon dans cette zone. Choisissez une autre ville ou « Tout le Togo ».</p>
       <div v-else class="salons">
-        <SalonCard v-for="(s, i) in featured" :key="s.slug" v-reveal :salon="s" :size="i === 0 && featured.length >= 3 ? 'large' : 'normal'"
-                   :class="{ 'salons__first': i === 0 && featured.length >= 3 }" :style="{ '--rv-i': i }" />
+        <SalonCard v-for="(s, i) in featured" :key="s.slug" v-reveal :salon="s" :style="{ '--rv-i': i }" />
       </div>
     </section>
 
@@ -380,8 +380,8 @@ em { font-style: italic; color: var(--color-primary); }
   font-family: var(--font-display); font-style: italic; font-size: clamp(1.8rem, 4vw, 3.2rem); color: var(--color-ink); }
 .ticker__mark { color: var(--color-decor); }
 
+/* Six salons, cartes de même taille : deux lignes de trois. Pour en voir plus : « Tous les salons ». */
 .salons { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
-.salons__first { grid-row: span 2; aspect-ratio: auto; }
 
 .how { display: grid; grid-template-columns: 1fr minmax(260px, 360px); gap: var(--space-16); align-items: start; }
 .how__list { position: relative; padding-left: var(--space-8); }
@@ -392,8 +392,11 @@ em { font-style: italic; color: var(--color-primary); }
 .step__num { color: var(--color-decor); font-weight: 600; }
 .step h3 { font-size: var(--step-3); margin: var(--space-3) 0; }
 .step p { font-size: var(--step-1); color: var(--color-ink-muted); margin: 0; max-width: 40ch; }
-.how__phone { position: sticky; top: calc(50vh - 300px); }
-.phone { position: relative; aspect-ratio: 9 / 19.5; border-radius: calc(var(--radius-lg) * 1.6); background: var(--color-ink); padding: 10px; box-shadow: var(--shadow-soft); }
+/* Téléphone plus petit, toujours entier à l'écran : il reste fixe pendant les trois étapes,
+   puis remonte avec la page une fois la troisième atteinte (fin de la section). */
+.how { --ph-h: min(560px, 100vh - 160px); }
+.how__phone { position: sticky; top: calc((100vh - var(--ph-h)) / 2); display: grid; justify-items: center; }
+.phone { position: relative; height: var(--ph-h); aspect-ratio: 9 / 19.5; border-radius: calc(var(--radius-lg) * 1.6); background: var(--color-ink); padding: 10px; box-shadow: var(--shadow-soft); }
 .phone img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: cover; object-position: top; border-radius: calc(var(--radius-lg) * 1.2);
   opacity: 0; transform: scale(.96) translateY(10px); transition: opacity var(--motion-base) var(--ease-out), transform calc(var(--motion-base) * 1.4) var(--ease-out); }
 .phone img.is-active { opacity: 1; transform: none; }
@@ -426,7 +429,6 @@ em { font-style: italic; color: var(--color-primary); }
   .lever__stage { grid-template-columns: 1fr; align-content: center; gap: var(--space-8); }
   .comb { height: 38vh; }
   .salons { grid-template-columns: 1fr 1fr; }
-  .salons__first { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 4.6; }
   .how { grid-template-columns: 1fr; }
   .how__phone { display: none; }
   .step { opacity: 1; min-height: auto; padding: var(--space-8) 0; }
