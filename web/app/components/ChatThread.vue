@@ -270,7 +270,7 @@ const slotWhen = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'l
         <h1>{{ who?.name ?? 'Conversation' }}</h1>
       </div>
       <div class="head__actions">
-        <a v-if="wa" :href="wa" target="_blank" rel="noopener" class="btn btn--secondary btn--small">WhatsApp</a>
+        <a v-if="wa" :href="wa" target="_blank" rel="noopener" class="btn btn--secondary btn--small"><WhatsAppIcon />WhatsApp</a>
         <a v-if="pro && who?.phone" :href="`tel:${who.phone}`" class="btn btn--secondary btn--small">Appeler</a>
         <NuxtLink v-if="!pro && who?.slug" :to="`/salons/${who.slug}`" class="btn btn--secondary btn--small">Voir le salon</NuxtLink>
         <div v-if="meta" class="menu">

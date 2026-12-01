@@ -27,7 +27,7 @@ async function write() {
 <template>
   <div class="contact">
     <button type="button" class="btn btn--secondary" :disabled="opening" @click="write">{{ opening ? 'Ouverture…' : 'Écrire au salon' }}</button>
-    <a v-if="wa" :href="wa" target="_blank" rel="noopener" class="btn btn--secondary">WhatsApp</a>
+    <a v-if="wa" :href="wa" target="_blank" rel="noopener" class="btn btn--secondary"><WhatsAppIcon />WhatsApp</a>
   </div>
 </template>
 

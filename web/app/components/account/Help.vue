@@ -19,7 +19,7 @@ const contact = computed(() => data.value?.data)
     </div>
     <div v-if="contact?.support_whatsapp || contact?.support_email" class="set-list">
       <a v-if="contact?.support_whatsapp" class="set-row link" :href="`https://wa.me/${contact.support_whatsapp}?text=${encodeURIComponent('Bonjour GlowUp, ')}`" target="_blank" rel="noopener">
-        <span class="set-row__icon"><AppIcon name="mail" /></span>
+        <span class="set-row__icon"><WhatsAppIcon /></span>
         <span class="set-row__text"><strong>WhatsApp de l'équipe</strong><small>+{{ contact.support_whatsapp }}</small></span>
         <AppIcon name="arrow" />
       </a>

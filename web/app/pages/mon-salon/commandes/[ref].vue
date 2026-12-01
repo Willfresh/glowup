@@ -89,7 +89,7 @@ async function act(action: string, body?: Record<string, unknown>) {
             <p v-if="order.fulfillment === 'delivery' && !order.delivery && order.status !== 'cancelled'" class="muted small">Adresse retirée une fois la commande terminée.</p>
             <div class="contact">
               <a v-if="order.client?.phone" class="btn btn--secondary btn--small" :href="`tel:${order.client.phone}`">Appeler</a>
-              <a v-if="wa" class="btn btn--secondary btn--small" :href="wa" target="_blank" rel="noopener">WhatsApp</a>
+              <a v-if="wa" class="btn btn--secondary btn--small" :href="wa" target="_blank" rel="noopener"><WhatsAppIcon />WhatsApp</a>
               <button type="button" class="btn btn--secondary btn--small" @click="write">Message</button>
             </div>
           </section>

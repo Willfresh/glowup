@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1228,7 +1229,7 @@ class HelpScreen extends ConsumerWidget {
             children: [
               if (whatsapp != null)
                 SettingsTile(
-                  icon: IconsaxPlusLinear.messages_2,
+                  icon: FontAwesomeIcons.whatsapp.data,
                   title: 'WhatsApp',
                   subtitle: '+$whatsapp',
                   onTap: () => launchUrl(

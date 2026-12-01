@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:intl/intl.dart';
@@ -561,8 +562,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 // Libellé explicite : une icône de téléphone ferait croire à un appel.
                 if (canWhatsapp)
                   MediaQuery.textScalerOf(context).scale(1) > 1.15 || MediaQuery.sizeOf(context).width < 380
-                      ? GlowRoundButton(icon: IconsaxPlusLinear.messages_2, semanticLabel: 'Écrire sur WhatsApp', onTap: _whatsapp)
-                      : GlowChip(label: 'WhatsApp', icon: IconsaxPlusLinear.messages_2, selected: false, onTap: _whatsapp),
+                      ? GlowRoundButton(icon: FontAwesomeIcons.whatsapp.data, semanticLabel: 'Écrire sur WhatsApp', onTap: _whatsapp)
+                      : GlowChip(label: 'WhatsApp', icon: FontAwesomeIcons.whatsapp.data, selected: false, onTap: _whatsapp),
                 if (!widget.pro && meta?.salonSlug != null) ...[
                   const SizedBox(width: AppSpacing.xs),
                   GlowRoundButton(
@@ -1077,7 +1078,7 @@ class ContactSalonRow extends ConsumerWidget {
     if (wa == null) return write;
     final whatsapp = PillButton(
       label: 'WhatsApp',
-      trailing: IconsaxPlusLinear.messages_2,
+      trailing: FontAwesomeIcons.whatsapp.data,
       style: PillButtonStyle.secondary,
       onPressed: () => launchUrl(wa, mode: LaunchMode.externalApplication),
     );
