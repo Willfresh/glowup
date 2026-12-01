@@ -1,5 +1,19 @@
 /** Session du client sur le site public (même API et mêmes comptes que l'app). */
-export interface ClientUser { id: number; name: string; email?: string | null; phone?: string | null; role: string }
+export interface ClientUser {
+  id: number
+  name: string
+  email?: string | null
+  phone?: string | null
+  role: string
+  photo?: string | null
+  photo_thumb?: string | null
+  /** Profil haut de gamme (CONCEPTION §20). */
+  notification_prefs?: Record<string, boolean>
+  beauty_profile?: Record<string, string>
+  share_beauty_profile?: boolean
+  payment_provider?: 'tmoney' | 'flooz' | null
+  payment_phone?: string | null
+}
 
 export const useSession = () => {
   const token = useClientToken()

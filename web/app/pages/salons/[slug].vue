@@ -202,6 +202,7 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
         </p>
         <p v-if="salon.description" class="desc">{{ salon.description }}</p>
         <ContactSalon :slug="salon.slug" :name="salon.name" :phone="salon.phone" class="contact-row" />
+        <p v-if="responseTimeLabel(salon.response_minutes)" class="reply-time"><AppIcon name="clock" />{{ responseTimeLabel(salon.response_minutes) }}</p>
 
         <h2>Prestations</h2>
         <ul class="services">
@@ -279,7 +280,7 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
       </article>
 
       <!-- Panneau de réservation -->
-      <aside ref="panel" class="book" aria-labelledby="book-title">
+      <aside id="reserver" ref="panel" class="book" aria-labelledby="book-title">
         <h2 id="book-title">Réserver</h2>
         <!-- Sans prestation choisie, le panneau la propose lui-même (pas de bouton grisé). -->
         <div v-if="!service" class="pick">
@@ -434,4 +435,6 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
   .mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; align-items: center; justify-content: space-between;
     padding: var(--space-3) var(--gutter); background: var(--color-surface); box-shadow: 0 -1px 0 var(--color-line); }
 }
+.reply-time { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--step--1); color: var(--color-ink-muted); }
+.reply-time :deep(.icon) { width: 16px; height: 16px; }
 </style>

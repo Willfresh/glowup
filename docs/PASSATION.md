@@ -134,42 +134,31 @@
   - **iOS** : phrases d'autorisation ajoutées pour l'appareil photo, la galerie et Face ID. Elles manquaient : choisir une photo faisait planter l'app sur iPhone.
 
 ## 5. Reste à faire (par priorité)
-### A. Appli : écrans du profil haut de gamme
-La logique et l'API sont prêtes ; il manque les écrans.
-1. **Photo de profil** : appui sur l'avatar dans `profile_screen.dart`, choisir ou prendre une photo (`ImagePicker`), retirer → `uploadPhoto` / `removePhoto`.
-2. **Écran Notifications** (`/profile/notifications`) : 4 interrupteurs (`notificationCategories`) → `patchMe({'notification_prefs': {...}})`.
-3. **Écran Mot de passe** (`/profile/password`) → `changePassword`.
-4. **Écran Mes adresses** (`/profile/addresses`), via `savedAddressesProvider` / `ProfileRepository`. Dans le panier (`shop_screens.dart`, `OrderCheckoutScreen`), proposer les adresses enregistrées pour remplir `_address` et `_position`.
-5. **Écran Profil beauté** (`/profile/beauty`) : champs `beautyFields` et interrupteur de partage, avec une explication H7 (qui voit quoi).
-6. **Écran Mobile money** (`/profile/payment`) : T-Money / Flooz et numéro. Préremplir `_method` et `_phone` dans `bookings/checkout_screen.dart` et dans `_OrderPaySheet` (`shop_screens.dart`).
-7. **Verrouillage** :
-   - un interrupteur dans le profil (`appLockProvider.set`) ;
-   - un écran de verrou dans `main.dart` (`MaterialApp.router`, propriété `builder`) ;
-   - redemande au retour du premier plan, via `shouldRelock` (60 s).
-   - À tester sur un vrai téléphone.
-8. **Écran Aide et contact** (`/profile/help`) : FAQ (`faq`) et boutons WhatsApp / e-mail si `appConfigProvider` les renvoie.
-9. **Historique beauté** : une entrée de profil qui ouvre `/bookings` (historique, avec « Reprendre ce rendez-vous » déjà en place).
-10. Ajouter des tests pour `AppUser.fromJson`, les nouveaux champs et `shouldRelock`.
-
-### B. Site web : mêmes nouveautés
-- **Messages** (`pages/messages/[id].vue`, `pages/mon-salon/messages/[id].vue`) :
-  - envoi de photo (FormData) et affichage ;
-  - ✓✓ lu, avec `meta.other_read_id` ;
-  - cartes prestation, article et créneau, avec « Réserver ce créneau » vers `/salons/[slug]?service=…&at=…`, pris en charge par le panneau de réservation ;
-  - séparateurs par jour ;
-  - archive et sourdine ;
-  - recherche dans la liste ;
-  - réponses rapides et message d'absence côté salon.
-- **Fiche salon** : afficher `response_minutes`.
-- **Profil** (`mon-compte.vue`) :
-  - photo, mot de passe ;
-  - préférences de notifications ;
-  - adresses (et leur reprise dans `commande/[slug].vue`) ;
-  - profil beauté ;
-  - mobile money prérempli au paiement ;
-  - page Aide.
-- **Agenda salon** (`mon-salon/agenda.vue`) : afficher `client.beauty_profile`.
-- **Admin, messages signalés** : afficher la photo (`photo`) dans la modération.
+### A et B. Profil et messagerie haut de gamme : faits (01/12/2026)
+- **Appli** :
+  - écran Profil en sections : compte, ma beauté, paiement et livraison, préférences, sécurité, aide ;
+  - carte « Complétez votre profil », calculée sur des éléments réels ;
+  - photo modifiable depuis l'avatar ;
+  - écrans `/profile/notifications`, `/profile/password`, `/profile/payment`, `/profile/beauty`, `/profile/addresses`, `/profile/help` ;
+  - verrou empreinte / visage : `AppLockGate` dans `main.dart`, redemandé après 60 s en arrière-plan ;
+  - mobile money prérempli aux deux paiements ;
+  - adresses enregistrées proposées dans le panier.
+- **Site** :
+  - messagerie commune `components/ChatThread.vue` et `ConversationList.vue` : photos, cartes, créneau proposé, ✓✓, jours, copier, signaler, sourdine, archives, recherche, réponses rapides ;
+  - page `/mon-salon/reponses-rapides` (réponses rapides et message d'absence) ;
+  - `/mon-compte` en espace à menu (`?onglet=`) : rendez-vous et historique beauté, commandes, favoris, informations, profil beauté, mobile money, adresses, notifications, sécurité, aide (`components/account/*`) ;
+  - fiche salon : délai de réponse, et lien de créneau `?prestation=&jour=&heure=` ;
+  - agenda du salon : profil beauté partagé ;
+  - modération : photo signalée visible ;
+  - paiements et panier préremplis.
+- **Vérifié** :
+  - 218 tests API, 137 tests appli, 51 tests site ;
+  - tous les écrans de l'appli en 320 px avec texte à 160 % ;
+  - site : 13 pages en 1440 et 390 px, sans erreur ni débordement ;
+  - parcours réel dans le navigateur : le salon propose un créneau et envoie une photo, la cliente réserve le créneau présélectionné ; profil beauté et mobile money enregistrés.
+- **Pas vérifié** :
+  - sur un vrai téléphone : verrouillage, appareil photo, envoi de photo depuis l'appli ;
+  - sur iPhone.
 
 ### C. À faire avec vous (impossible sans vos informations)
 - **Notifications push** :

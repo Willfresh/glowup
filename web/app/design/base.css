@@ -130,3 +130,25 @@ textarea.input { border-radius: var(--radius-md); padding: var(--space-3) var(--
   .marquee__track { animation: none; }
   .tilt { transform: none; }
 }
+
+/* ---------- Réglages du compte (CONCEPTION §20) ---------- */
+/* Interrupteur accessible : une vraie case à cocher, dessinée en pilule. */
+.switch { position: relative; display: inline-flex; flex: none; width: 48px; height: 28px; cursor: pointer; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch__track { width: 100%; height: 100%; border-radius: var(--radius-pill); background: var(--color-line); transition: background var(--motion-base) var(--ease-out); }
+.switch__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--color-surface);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--color-ink) 25%, transparent); transition: transform var(--motion-base) var(--ease-out); }
+.switch input:checked + .switch__track { background: var(--color-ink); }
+.switch input:checked + .switch__track::after { transform: translateX(20px); }
+.switch input:focus-visible + .switch__track { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.set-list { display: grid; background: var(--color-surface); border-radius: var(--radius-lg); overflow: hidden; }
+.set-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--color-line); }
+.set-row:last-child { border-bottom: 0; }
+.set-row__icon { width: 40px; height: 40px; flex: none; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--color-bg); color: var(--color-ink); }
+.set-row__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.set-row__text small { color: var(--color-ink-muted); font-size: var(--step--1); }
+.choice { border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4);
+  font: inherit; font-size: var(--step--1); cursor: pointer; min-height: 40px; transition: background var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out); }
+.choice:hover { border-color: var(--color-ink); }
+.choice[aria-pressed="true"] { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
+.choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }

@@ -148,6 +148,10 @@ async function addWalkIn() {
           </span>
           <span class="muted">{{ b.service?.name }} · <span class="num">{{ formatMoney(b.price) }}</span><template v-if="b.client?.phone"> · <a :href="`tel:${b.client.phone}`" class="link">{{ b.client.phone }}</a></template></span>
           <span v-if="b.note" class="note">« {{ b.note }} »</span>
+          <span v-if="b.client?.beauty_profile" class="beauty">
+            <span class="beauty__title">Profil beauté</span>
+            <template v-for="[key, label] in beautyFields" :key="key"><span v-if="b.client.beauty_profile[key]">{{ label }} : {{ b.client.beauty_profile[key] }}</span></template>
+          </span>
           <span v-if="b.cancel_reason" class="muted small">Motif : {{ b.cancel_reason }}</span>
           <span v-if="b.status === 'confirmed'" class="actions">
             <button v-if="started(b)" type="button" class="btn btn--small" @click="act(b, 'complete')">Terminé</button>
@@ -245,4 +249,6 @@ async function addWalkIn() {
 .slot.is-selected { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }
 .dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; }
 @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .bar .btn { width: 100%; } .dialog__actions .btn { flex: 1; } }
+.beauty { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg); font-size: var(--step--1); }
+.beauty__title { font-size: var(--step--2); text-transform: uppercase; letter-spacing: .12em; color: var(--color-ink-muted); }
 </style>

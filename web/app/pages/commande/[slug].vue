@@ -18,6 +18,13 @@ const payOnline = ref(false)
 const position = ref<{ lat: number; lng: number } | null>(null)
 const locating = ref(false)
 const address = ref('')
+/** Adresses enregistrées dans le profil (§20) : un clic pour les reprendre. */
+const saved = ref<any[]>([])
+onMounted(() => api<{ data: any[] }>('/me/addresses').then((r) => { saved.value = r.data }).catch(() => {}))
+function useSaved(a: any) {
+  address.value = a.address
+  if (a.lat != null) position.value = { lat: a.lat, lng: a.lng }
+}
 const note = ref('')
 const sending = ref(false)
 
@@ -99,6 +106,9 @@ async function submit() {
                 <button type="button" class="btn btn--secondary" :disabled="locating" @click="locate">
                   {{ locating ? 'Localisation…' : position ? 'Mettre à jour ma position' : 'Envoyer ma position' }}
                 </button>
+                <div v-if="saved.length" class="choices" aria-label="Mes adresses">
+                  <button v-for="a in saved" :key="a.id" type="button" class="choice" :aria-pressed="address === a.address" @click="useSaved(a)">{{ a.label }}</button>
+                </div>
                 <div class="field">
                   <label for="addr">Adresse ou repère pour le livreur</label>
                   <input id="addr" v-model="address" class="input" maxlength="255" placeholder="Quartier, repère, couleur du portail…">

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Icônes linéaires minimales (trait 1.6, comme Iconsax côté mobile). */
-const props = defineProps<{ name: 'home' | 'shop' | 'users' | 'refund' | 'journal' | 'logout' | 'search' | 'back' | 'check' | 'close' | 'pause' | 'phone' | 'mail' | 'star' | 'pin' | 'chevron' | 'menu' }>()
+const props = defineProps<{ name: 'home' | 'shop' | 'users' | 'refund' | 'journal' | 'logout' | 'search' | 'back' | 'check' | 'close' | 'pause' | 'phone' | 'mail' | 'star' | 'pin' | 'chevron' | 'menu'
+  | 'plus' | 'image' | 'camera' | 'scissor' | 'bag' | 'calendar' | 'archive' | 'bell' | 'bell-off' | 'copy' | 'lock' | 'trash' | 'help' | 'user' | 'sparkle' | 'wallet' | 'more' | 'checks' | 'flag' | 'send' | 'arrow' | 'heart' | 'clock' | 'shield' }>()
 const paths: Record<string, string> = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   shop: 'M4 9h16l-1-5H5zM5 9v11h14V9M9 20v-6h6v6',
@@ -19,6 +20,30 @@ const paths: Record<string, string> = {
   pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   chevron: 'M6 9l6 6 6-6',
   menu: 'M4 7h16M4 12h16M4 17h16',
+  plus: 'M12 5v14M5 12h14',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5a1.5 1.5 0 1 0 0-.01',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  scissor: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.1 7.9 20 18M8.1 16.1 20 6',
+  bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
+  calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
+  'bell-off': 'M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H4M10 20a2 2 0 0 0 4 0M3 3l18 18',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  sparkle: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4',
+  wallet: 'M4 7h15v13H4zM4 7l11-4v4M16 13h.01',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  checks: 'M2 12.5l4 4L15 7M9 15l1.5 1.5L22 7',
+  flag: 'M5 21V4h12l-2 4 2 4H5',
+  send: 'M4 12 20 4l-4 16-4-7zM12 13l8-9',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  heart: 'M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12l2 2 4-4',
 }
 </script>
 

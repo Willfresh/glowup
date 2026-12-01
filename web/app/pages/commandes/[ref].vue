@@ -11,8 +11,9 @@ const { error: toastError, show } = useToast()
 const order = ref<any>(null)
 const loadError = ref('')
 const payment = ref<any>(null)
-const method = ref<'tmoney' | 'flooz'>('tmoney')
-const phone = ref(user.value?.phone ?? '')
+// Mobile money par défaut du profil (§20), sinon T-Money et le numéro du compte.
+const method = ref<'tmoney' | 'flooz'>(user.value?.payment_provider ?? 'tmoney')
+const phone = ref(user.value?.payment_phone ?? user.value?.phone ?? '')
 const busy = ref(false)
 let poll: ReturnType<typeof setInterval> | undefined
 

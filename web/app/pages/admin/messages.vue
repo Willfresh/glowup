@@ -42,7 +42,8 @@ const sideLabel = (s: string) => (s === 'salon' ? 'le salon' : 'la cliente')
     <div v-else-if="!items.length" class="card empty"><p><strong>Aucun message signalé.</strong></p></div>
     <div v-else class="list">
       <article v-for="m in items" :key="m.id" class="card item">
-        <blockquote class="item__body">{{ m.body }}</blockquote>
+        <a v-if="m.photo" :href="m.photo" target="_blank" rel="noopener" class="item__photo"><img :src="m.photo" alt="Photo signalée"></a>
+        <blockquote v-if="m.body" class="item__body">{{ m.body }}</blockquote>
         <p class="small">
           Envoyé par {{ sideLabel(m.sender.side) }} <strong>{{ m.sender.name }}</strong>
           <template v-if="m.sender.phone"> · <a :href="`tel:${m.sender.phone}`">{{ m.sender.phone }}</a></template>
@@ -71,4 +72,5 @@ const sideLabel = (s: string) => (s === 'salon' ? 'le salon' : 'la cliente')
 .item__body { margin: 0; padding: var(--space-3) var(--space-4); background: var(--color-bg); border-radius: var(--radius-md); white-space: pre-wrap; overflow-wrap: anywhere; }
 .item__actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .small { font-size: var(--step--1); }
+.item__photo img { max-width: 220px; max-height: 220px; border-radius: var(--radius-md); object-fit: cover; display: block; }
 </style>
