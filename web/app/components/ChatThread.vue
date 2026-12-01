@@ -259,7 +259,7 @@ const slotWhen = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'l
 </script>
 
 <template>
-  <div class="page">
+  <div class="page" :class="{ 'page--pro': pro }">
     <header class="head">
       <NuxtLink :to="listPath" class="round" aria-label="Retour aux messages"><AppIcon name="back" /></NuxtLink>
       <img v-if="!pro && who?.cover" :src="who.cover" alt="" class="head__img">
@@ -401,6 +401,7 @@ const slotWhen = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'l
 
 <style scoped>
 .page { max-width: 820px; margin: 0 auto; padding: calc(var(--space-24) + var(--space-2)) var(--gutter) 0; display: grid; gap: var(--space-4); }
+.page--pro { max-width: 860px; margin: 0; padding: 0; }
 .head { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .head h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: var(--space-1) 0 0; line-height: 1.1; }
 .head__title { flex: 1; min-width: 160px; }
@@ -479,7 +480,7 @@ const slotWhen = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'l
 .small { font-size: var(--step--1); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 600px) {
-  .page { padding-top: calc(var(--space-16) + var(--space-4)); }
+  .page:not(.page--pro) { padding-top: calc(var(--space-16) + var(--space-4)); }
   .head__actions { width: 100%; }
   .bubble { max-width: 88%; }
   .chat { padding: var(--space-2); }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : horaires de la semaine (une plage par jour) et fermetures exceptionnelles. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Horaires · GlowUp', robots: 'noindex' })
 
 const { salon, load, set } = useProSalon()
@@ -125,7 +125,7 @@ const longDate = (d: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'lon
 </template>
 
 <style scoped>
-.page { max-width: 1040px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .skel { height: 420px; border-radius: var(--radius-lg); }
 .layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-6); align-items: start; }
 h2 { font-size: var(--step-1); margin: 0 0 var(--space-3); }
@@ -138,7 +138,9 @@ h2 { font-size: var(--step-1); margin: 0 0 var(--space-3); }
 .day__hours { display: inline-flex; align-items: center; gap: var(--space-2); }
 .time { width: 140px; }
 .is-invalid { border-color: var(--color-danger); }
-.closure { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); margin: var(--space-3) 0; }
+.closure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); margin: var(--space-3) 0; }
+.closure .input { min-width: 0; }
+.closure .btn { grid-column: 1 / -1; }
 .closures { list-style: none; margin: 0; padding: 0; display: grid; }
 .closures li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 52px; border-bottom: 1px solid var(--color-line); }
 .cap::first-letter { text-transform: uppercase; }
@@ -146,7 +148,7 @@ h2 { font-size: var(--step-1); margin: 0 0 var(--space-3); }
 .danger { color: var(--color-danger); }
 .link { color: var(--color-primary); font-weight: 500; }
 .small { font-size: var(--step--1); }
-@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 1180px) { .layout { grid-template-columns: 1fr; } }
 @media (max-width: 520px) {
   .closure { grid-template-columns: 1fr; }
   .day__hours { width: 100%; }

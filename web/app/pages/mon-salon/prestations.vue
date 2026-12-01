@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : prestations (nom, prix, durée, catégorie), masquer plutôt que supprimer si déjà réservée. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Prestations · GlowUp', robots: 'noindex' })
 
 const config = useRuntimeConfig()
@@ -140,7 +140,7 @@ const catName = (id: number | null) => categories.value.find((c) => c.id === id)
 </template>
 
 <style scoped>
-.page { max-width: 880px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); }
 .bar p { margin: 0; }
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }

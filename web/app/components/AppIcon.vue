@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Icônes linéaires minimales (trait 1.6, comme Iconsax côté mobile). */
-const props = defineProps<{ name: 'home' | 'shop' | 'users' | 'refund' | 'journal' | 'logout' | 'search' | 'back' | 'check' | 'close' | 'pause' | 'phone' | 'mail' | 'star' | 'pin' | 'chevron' | 'menu'
+const props = defineProps<{ name: 'home' | 'shop' | 'users' | 'refund' | 'journal' | 'logout' | 'search' | 'back' | 'check' | 'close' | 'pause' | 'phone' | 'mail' | 'star' | 'chart' | 'pin' | 'chevron' | 'menu'
   | 'plus' | 'image' | 'camera' | 'scissor' | 'bag' | 'calendar' | 'archive' | 'bell' | 'bell-off' | 'copy' | 'lock' | 'trash' | 'help' | 'user' | 'sparkle' | 'wallet' | 'more' | 'checks' | 'flag' | 'send' | 'arrow' | 'heart' | 'clock' | 'shield' }>()
 const paths: Record<string, string> = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
@@ -42,6 +42,7 @@ const paths: Record<string, string> = {
   send: 'M4 12 20 4l-4 16-4-7zM12 13l8-9',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   heart: 'M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z',
+  chart: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   shield: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12l2 2 4-4',
 }

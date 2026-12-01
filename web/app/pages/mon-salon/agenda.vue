@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : agenda jour par jour, suivi des RDV et ajout d'une cliente venue sans réservation. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Agenda · GlowUp', robots: 'noindex' })
 
 const { salon, load: loadSalon } = useProSalon()
@@ -211,8 +211,9 @@ async function addWalkIn() {
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
-.days { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gutter) * -1) var(--space-4); padding: 0 var(--gutter) var(--space-1); }
+.page { min-width: 0; }
+.days { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin: 0 0 var(--space-4); padding: 0 0 var(--space-1); }
+@media (max-width: 860px) { .days { margin-inline: calc(var(--space-4) * -1); padding-inline: var(--space-4); } }
 .days::-webkit-scrollbar { display: none; }
 .day { flex: none; width: 60px; display: grid; justify-items: center; gap: 2px; padding: var(--space-2) 0; cursor: pointer; border-radius: var(--radius-md);
   border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); font: inherit; transition: background var(--motion-base) var(--ease-out); }

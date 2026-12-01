@@ -55,6 +55,8 @@ async function remove() {
     </ul>
     <p>La suppression est définitive. Vous pourrez recréer un compte plus tard avec le même numéro.</p>
 
+    <!-- La session n'est connue que dans le navigateur : formulaire rendu côté client (pas d'écart à l'hydratation). -->
+    <ClientOnly>
     <section class="del card">
       <template v-if="!user">
         <p><strong>Connectez-vous pour supprimer votre compte.</strong></p>
@@ -69,6 +71,8 @@ async function remove() {
         <button class="btn btn--danger" type="submit" :disabled="busy || !confirmed || !password">{{ busy ? 'Suppression…' : 'Supprimer définitivement mon compte' }}</button>
       </form>
     </section>
+    <template #fallback><div class="del card skeleton del__skel" aria-hidden="true" /></template>
+    </ClientOnly>
   </LegalPage>
 </template>
 
@@ -79,4 +83,7 @@ async function remove() {
 .field { display: grid; gap: var(--space-1); }
 .field span { font-size: var(--step--1); font-weight: 500; }
 .check { display: flex; gap: var(--space-2); align-items: center; font-size: var(--step--1); }
+.del__skel { min-height: 240px; }
+.check { min-height: 44px; }
+.check input { width: 20px; height: 20px; flex: none; }
 </style>

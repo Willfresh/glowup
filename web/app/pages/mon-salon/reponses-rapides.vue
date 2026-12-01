@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : réponses rapides et message d'absence (CONCEPTION §20, H5). */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Réponses rapides · GlowUp', robots: 'noindex' })
 
 const { load, set } = useProSalon()
@@ -70,7 +70,7 @@ async function save() {
 </template>
 
 <style scoped>
-.page { max-width: 1040px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .skel { height: 420px; border-radius: var(--radius-lg); }
 .layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-6); align-items: start; }
 .card { display: grid; gap: var(--space-3); }
@@ -84,5 +84,6 @@ h2 { font-size: var(--step-1); margin: 0; }
 .icon-btn:hover { background: var(--color-bg); color: var(--color-danger); }
 .actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
 .small { font-size: var(--step--1); }
-@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .actions .btn { width: 100%; } }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .actions .btn { width: 100%; } }
 </style>

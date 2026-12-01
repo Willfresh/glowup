@@ -82,9 +82,13 @@ async function submit() {
 .form p { margin: 0; }
 .form .btn { margin-top: var(--space-2); }
 @media (max-width: 860px) {
-  .page { grid-template-columns: 1fr; }
-  .visual { height: 32vh; }
-  .visual__text { left: var(--space-6); bottom: var(--space-6); }
-  .visual__quote { font-size: var(--step-2); }
+  .page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .visual { height: clamp(180px, 28vh, 240px); }
+  .visual__veil { background: linear-gradient(to top, color-mix(in oklab, var(--color-primary) 92%, transparent) 15%, transparent 90%); }
+  .visual__text { left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }
+  .visual__brand { font-size: var(--step-1); }
+  .visual__brand :deep(svg) { width: 32px; height: 32px; }
+  .visual__quote { font-size: var(--step-1); max-width: 24ch; margin-top: var(--space-2); }
+  .form-side { place-items: start center; padding: var(--space-8) var(--space-4) var(--space-12); }
 }
 </style>

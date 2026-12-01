@@ -79,7 +79,7 @@ async function signOut() {
     </header>
 
     <ClientOnly>
-      <AccountIdentity @go="go" />
+      <AccountIdentity :compact="['rdv', 'commandes', 'favoris'].includes(section)" @go="go" />
       <template #fallback><div class="skeleton id-skel" /></template>
     </ClientOnly>
 

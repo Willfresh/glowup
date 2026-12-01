@@ -160,6 +160,23 @@
   - sur un vrai téléphone : verrouillage, appareil photo, envoi de photo depuis l'appli ;
   - sur iPhone.
 
+### A bis. Audit UX du site et espace salon refait (01/12/2026)
+- **Audit** : 41 pages vérifiées en 1440 et 390 px (débordement, erreurs, hydratation, cibles tactiles, libellés).
+- **Espace salon `/mon-salon`** : nouvelle mise en page `layouts/salon.vue`, sur le modèle de l'administration.
+  - Sur ordinateur : barre latérale en trois groupes (Activité, Mon salon, Suivi), avec pastilles « commandes à confirmer » et « messages non lus », puis Notifications, fiche publique, Mon compte et déconnexion.
+  - Sur téléphone : barre du haut (salon, rubrique, cloche), onglets en bas (Accueil, Agenda, Commandes, Messages, Plus) et feuille « Plus » avec les autres rubriques.
+  - Plus d'en-tête ni de pied de page publics ; largeur identique sur toutes les pages.
+  - `SalonSpaceNav` ne porte plus que le titre.
+- **Corrections** :
+  - interrupteur « Disponible » des articles (classes `stock`) ;
+  - jours de fermeture, formulaire plus large ;
+  - `/pros/bienvenue` : le salon se crée sur le site, avec les 3 étapes en liens ;
+  - erreurs d'hydratation corrigées sur `/pros/bienvenue` et `/supprimer-mon-compte` ;
+  - carte de profil resserrée sur téléphone dans Mon compte (rendez-vous, commandes, favoris) ;
+  - cartes de salon moins hautes sur téléphone ;
+  - connexion admin sur téléphone.
+- Les valeurs liées au compte dans la mise en page salon ne s'affichent qu'après le montage, pour éviter les écarts d'hydratation.
+
 ### C. À faire avec vous (impossible sans vos informations)
 - **Notifications push** :
   - créer un projet Firebase (gratuit) ;

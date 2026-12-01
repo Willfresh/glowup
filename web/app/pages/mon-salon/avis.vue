@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : avis des clientes et réponse publique du salon. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Avis · GlowUp', robots: 'noindex' })
 
 const { error: toastError, show } = useToast()
@@ -73,7 +73,7 @@ const date = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric',
 </template>
 
 <style scoped>
-.page { max-width: 820px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .skel { height: 120px; border-radius: var(--radius-md); }
 .review { display: grid; gap: var(--space-2); }

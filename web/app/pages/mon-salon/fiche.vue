@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : création (première fois) ou modification de la fiche, photos, position exacte. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Fiche du salon · GlowUp', robots: 'noindex' })
 
 const config = useRuntimeConfig()
@@ -193,7 +193,7 @@ function locate() {
 </template>
 
 <style scoped>
-.page { max-width: 1040px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .skel { height: 420px; border-radius: var(--radius-lg); }
 .layout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; }
 .col { display: grid; gap: var(--space-4); }
@@ -213,6 +213,6 @@ h2 { font-size: var(--step-1); margin: 0 0 var(--space-3); }
 .map { margin: var(--space-3) 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .small { font-size: var(--step--1); }
-@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
 </style>

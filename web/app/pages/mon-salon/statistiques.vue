@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : activité (aujourd'hui, semaine, mois) et prestations les plus demandées. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Statistiques · GlowUp', robots: 'noindex' })
 
 const stats = ref<any>(null)
@@ -54,7 +54,7 @@ const maxCount = computed(() => Math.max(1, ...(stats.value?.top_services ?? [])
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .skel { height: 300px; border-radius: var(--radius-lg); }
 .periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
 .period { display: grid; gap: var(--space-1); }

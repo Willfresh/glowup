@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : articles de la boutique (ajout, photo, prix, disponible / en vente). CONCEPTION §18. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Mes articles · GlowUp', robots: 'noindex' })
 
 const { error: toastError, show } = useToast()
@@ -188,7 +188,7 @@ async function toggleStock(p: any) {
 </template>
 
 <style scoped>
-.page { max-width: 880px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); }
 .bar p { margin: 0; }
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : commandes reçues, en cours ou terminées (CONCEPTION §18). */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Commandes · GlowUp', robots: 'noindex' })
 
 const route = useRoute()
@@ -65,7 +65,7 @@ const setView = (v: 'en-cours' | 'terminees') => router.replace({ query: v === '
 </template>
 
 <style scoped>
-.page { max-width: 880px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .tabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
 .tab { min-height: 44px; border: 1px solid var(--color-line); background: var(--color-surface); border-radius: var(--radius-pill); padding: 0 var(--space-4); cursor: pointer; font: inherit; color: var(--color-ink); }
 .tab.is-active { background: var(--color-ink); color: var(--color-on-ink); border-color: var(--color-ink); }

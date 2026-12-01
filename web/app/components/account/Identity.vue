@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Carte d'identité du compte : photo (ajout, changement, retrait), nom, contacts, complétion (§20). */
+defineProps<{ compact?: boolean }>()
 const emit = defineEmits<{ go: [tab: string] }>()
 const { user } = useSession()
 const toast = useToast()
@@ -41,7 +42,7 @@ async function remove() {
 </script>
 
 <template>
-  <section class="id card">
+  <section class="id card" :class="{ 'id--compact': compact }">
     <div class="id__photo">
       <button type="button" class="avatar" :disabled="busy" aria-label="Changer la photo de profil" @click="file?.click()">
         <img v-if="user?.photo_thumb || user?.photo" :src="user?.photo_thumb ?? user?.photo ?? ''" alt="">
@@ -94,5 +95,17 @@ async function remove() {
   .id { grid-template-columns: auto 1fr; gap: var(--space-4); }
   .avatar { width: 76px; height: 76px; }
   .progress { grid-column: 1 / -1; max-width: none; }
+  /* Sections de listes (rendez-vous, commandes, favoris) : carte resserrée, le contenu remonte. */
+  .id--compact { gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); }
+  .id--compact .avatar { width: 52px; height: 52px; font-size: var(--step-2); }
+  .id--compact .avatar__badge { width: 24px; height: 24px; border-width: 2px; }
+  .id--compact .avatar__badge :deep(.icon) { width: 12px; height: 12px; }
+  .id--compact .link-btn, .id--compact .pill { display: none; }
+  .id--compact .id__who h2 { font-size: var(--step-1); }
+  .id--compact .id__who p { font-size: var(--step--1); }
+  .id--compact .progress { padding: var(--space-2) var(--space-3); gap: var(--space-3); border-radius: var(--radius-md); }
+  .id--compact .progress small { display: none; }
+  .id--compact .ring { width: 36px; height: 36px; }
+  .id--compact .ring span { width: 30px; height: 30px; font-size: var(--step--2); }
 }
 </style>

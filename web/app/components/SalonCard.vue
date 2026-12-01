@@ -47,4 +47,10 @@ const distance = computed(() => {
 .card-salon__meta { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-size: var(--step--1); margin-top: var(--space-1); }
 .star { color: var(--color-decor); }
 .price { color: var(--color-primary); font-weight: 500; }
+/* Téléphone : cartes moins hautes, on voit plus de salons sans faire défiler longtemps. */
+@media (max-width: 600px) {
+  .card-salon, .card-salon--large { aspect-ratio: 5 / 4; }
+  .card-salon__panel { padding: var(--space-3) var(--space-4); }
+  .card-salon__name { font-size: var(--step-1); }
+}
 </style>

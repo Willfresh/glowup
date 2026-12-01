@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : accueil (état du salon, aujourd'hui, à traiter). Même contenu que l'appli. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Mon salon · GlowUp', robots: 'noindex' })
 
 const { salon, load } = useProSalon()
@@ -111,7 +111,7 @@ const todo = computed(() => {
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .skel { height: 240px; border-radius: var(--radius-lg); }
 .welcome { display: grid; gap: var(--space-3); justify-items: start; }
 .welcome h2, .welcome p { margin: 0; }
@@ -136,6 +136,6 @@ const todo = computed(() => {
 .line { height: 120px; border-radius: var(--radius-md); }
 .link { color: var(--color-primary); font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .small { font-size: var(--step--1); }
-@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) and (min-width: 861px), (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Espace salon : une commande, l'action suivante et le contact de la cliente. */
-definePageMeta({ middleware: 'salon' })
+definePageMeta({ layout: 'salon', middleware: 'salon' })
 useSeoMeta({ title: 'Commande · GlowUp', robots: 'noindex' })
 
 const route = useRoute()
@@ -109,7 +109,7 @@ async function act(action: string, body?: Record<string, unknown>) {
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: calc(var(--space-16) + var(--space-8)) var(--gutter) var(--space-16); }
+.page { min-width: 0; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-primary); text-decoration: none; font-weight: 500; }
 .skel { height: 320px; border-radius: var(--radius-lg); }
 .head { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-6); }
