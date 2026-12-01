@@ -3,6 +3,14 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 /// Échelle d'espacement sur grille de 4.
+/// Couleurs de marques tierces, réservées à leur logo.
+class AppBrandColors {
+  AppBrandColors._();
+
+  /// Vert WhatsApp : logo des liens « Écrire sur WhatsApp ».
+  static const whatsapp = Color(0xFF25D366);
+}
+
 class AppSpacing {
   const AppSpacing._();
 

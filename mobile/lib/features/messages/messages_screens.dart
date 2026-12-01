@@ -562,8 +562,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 // Libellé explicite : une icône de téléphone ferait croire à un appel.
                 if (canWhatsapp)
                   MediaQuery.textScalerOf(context).scale(1) > 1.15 || MediaQuery.sizeOf(context).width < 380
-                      ? GlowRoundButton(icon: FontAwesomeIcons.whatsapp.data, semanticLabel: 'Écrire sur WhatsApp', onTap: _whatsapp)
-                      : GlowChip(label: 'WhatsApp', icon: FontAwesomeIcons.whatsapp.data, selected: false, onTap: _whatsapp),
+                      ? GlowRoundButton(icon: FontAwesomeIcons.whatsapp.data, iconColor: AppBrandColors.whatsapp, semanticLabel: 'Écrire sur WhatsApp', onTap: _whatsapp)
+                      : GlowChip(label: 'WhatsApp', icon: FontAwesomeIcons.whatsapp.data, iconColor: AppBrandColors.whatsapp, selected: false, onTap: _whatsapp),
                 if (!widget.pro && meta?.salonSlug != null) ...[
                   const SizedBox(width: AppSpacing.xs),
                   GlowRoundButton(
@@ -1079,6 +1079,7 @@ class ContactSalonRow extends ConsumerWidget {
     final whatsapp = PillButton(
       label: 'WhatsApp',
       trailing: FontAwesomeIcons.whatsapp.data,
+      trailingColor: AppBrandColors.whatsapp,
       style: PillButtonStyle.secondary,
       onPressed: () => launchUrl(wa, mode: LaunchMode.externalApplication),
     );

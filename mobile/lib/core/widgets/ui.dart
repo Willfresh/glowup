@@ -305,13 +305,16 @@ class GlowSearchField extends StatelessWidget {
 /// Pastille de filtre (kit) : active = `ink`/`onInk`, inactive =
 /// `surface` + bordure `line`. [accent] conservé pour compatibilité (ignoré).
 class GlowChip extends StatelessWidget {
-  const GlowChip({super.key, required this.label, required this.selected, required this.onTap, this.accent, this.icon});
+  const GlowChip({super.key, required this.label, required this.selected, required this.onTap, this.accent, this.icon, this.iconColor});
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final Color? accent;
   final IconData? icon;
+
+  /// Couleur de l'icône hors sélection (logo de marque, par ex. WhatsApp).
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -344,7 +347,7 @@ class GlowChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: AppSpacing.xs - 2)],
+                  if (icon != null) ...[Icon(icon, size: 16, color: selected ? fg : iconColor ?? fg), const SizedBox(width: AppSpacing.xs - 2)],
                   Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg)),
                 ],
               ),

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Logo WhatsApp (glyphe plein, couleur du texte) : signale qu'un lien ouvre WhatsApp, à côté de son libellé. */
+/** Logo WhatsApp (glyphe plein, vert WhatsApp) : signale qu'un lien ouvre WhatsApp, à côté de son libellé. */
 </script>
 
 <template>
@@ -9,5 +9,5 @@
 </template>
 
 <style scoped>
-.wa-icon { width: 18px; height: 18px; flex: none; }
+.wa-icon { width: 18px; height: 18px; flex: none; color: var(--color-whatsapp); }
 </style>

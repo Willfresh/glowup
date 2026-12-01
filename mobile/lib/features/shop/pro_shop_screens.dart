@@ -577,6 +577,7 @@ class _ProOrderDetailScreenState extends ConsumerState<ProOrderDetailScreen> {
                                 GlowChip(
                                   label: 'WhatsApp',
                                   icon: FontAwesomeIcons.whatsapp.data,
+                                  iconColor: AppBrandColors.whatsapp,
                                   selected: false,
                                   onTap: () => launchUrl(wa, mode: LaunchMode.externalApplication),
                                 ),

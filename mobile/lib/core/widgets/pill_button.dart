@@ -13,12 +13,16 @@ class PillButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.trailing,
+    this.trailingColor,
     this.style = PillButtonStyle.primary,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? trailing;
+
+  /// Couleur de l'icône (logo de marque, par ex. WhatsApp) ; sinon celle du texte.
+  final Color? trailingColor;
   final PillButtonStyle style;
 
   @override
@@ -77,7 +81,7 @@ class _PillButtonState extends State<PillButton> {
                   ),
                   if (widget.trailing != null) ...[
                     const SizedBox(width: AppSpacing.xs),
-                    Icon(widget.trailing, size: 18, color: fg),
+                    Icon(widget.trailing, size: 18, color: enabled ? widget.trailingColor ?? fg : fg),
                   ],
                 ],
               ),

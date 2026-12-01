@@ -86,6 +86,7 @@ class SettingsTile extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.danger = false,
+    this.iconColor,
   });
 
   final IconData icon;
@@ -94,6 +95,9 @@ class SettingsTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
   final bool danger;
+
+  /// Couleur de l'icône (logo de marque, par ex. WhatsApp).
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +109,7 @@ class SettingsTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         child: Row(
           children: [
-            SettingsIcon(icon: icon, color: danger ? c.danger : null),
+            SettingsIcon(icon: icon, color: danger ? c.danger : iconColor),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
@@ -1230,6 +1234,7 @@ class HelpScreen extends ConsumerWidget {
               if (whatsapp != null)
                 SettingsTile(
                   icon: FontAwesomeIcons.whatsapp.data,
+                  iconColor: AppBrandColors.whatsapp,
                   title: 'WhatsApp',
                   subtitle: '+$whatsapp',
                   onTap: () => launchUrl(
