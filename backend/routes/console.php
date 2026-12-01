@@ -22,6 +22,9 @@ Artisan::command('bookings:remind', function (BookingService $bookings) {
 
 Schedule::command('bookings:remind')->everyFiveMinutes()->withoutOverlapping();
 
+// Audit du 01/12/2026 (X1) : les jetons de connexion expirés sont effacés de la base.
+Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
 Artisan::command('media:thumbs', function () {
     $paths = Salon::whereNotNull('cover')->pluck('cover')->merge(SalonPhoto::pluck('path'))->unique();
     $made = $paths->filter(fn ($p) => Thumbs::make($p) !== null)->count();

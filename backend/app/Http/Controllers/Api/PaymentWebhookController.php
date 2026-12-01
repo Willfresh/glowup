@@ -15,7 +15,7 @@ class PaymentWebhookController extends Controller
     public function __invoke(Request $request, string $provider, PaymentManager $payments): JsonResponse
     {
         abort_unless(in_array($provider, ['fake', 'paygate'], true), 404);
-        abort_if($provider === 'fake' && config('glowup.payment_driver') !== 'fake', 404);
+        abort_if($provider === 'fake' && ! PaymentManager::fakeAllowed(), 404);
 
         $result = $payments->gateway($provider)->verifyWebhook($request);
         if ($result === null) {

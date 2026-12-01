@@ -4,10 +4,7 @@ const route = useRoute()
 const { login: signIn, user } = useSession()
 
 /** Retour après connexion : seulement vers une page du site (pas d'URL externe). */
-const retour = computed(() => {
-  const r = String(route.query.retour ?? '')
-  return r.startsWith('/') && !r.startsWith('//') ? r : '/mon-compte'
-})
+const retour = computed(() => safeReturn(route.query.retour))
 if (import.meta.client && user.value) await navigateTo(retour.value)
 
 const login = ref('')

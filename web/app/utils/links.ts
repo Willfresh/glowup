@@ -20,3 +20,18 @@ export function webLink(link: string | null | undefined, role: string | undefine
     default: return link
   }
 }
+
+/**
+ * Page de retour après connexion (`?retour=`) : un chemin du site, jamais une autre adresse (audit X8).
+ * Refuse « //x », « /\x » (que les navigateurs lisent comme « //x »), les schémas, les caractères de contrôle.
+ */
+export function safeReturn(value: unknown, fallback = '/mon-compte'): string {
+  if (typeof value !== 'string') return fallback
+  let decoded = value
+  try { decoded = decodeURIComponent(value) } catch { return fallback }
+  const backslash = String.fromCharCode(92)
+  const second = value.charAt(1)
+  const hasControl = [...decoded].some((ch) => ch === backslash || ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127)
+  const ok = value.startsWith('/') && second !== '/' && second !== backslash && !hasControl
+  return ok ? value : fallback
+}

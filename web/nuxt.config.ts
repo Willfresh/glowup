@@ -27,6 +27,17 @@ export default defineNuxtConfig({
   },
   // L'admin est une application privée : rendu côté navigateur, jamais indexée.
   routeRules: {
+    // Audit de sécurité du 01/12/2026 (X9) : le site ne s'affiche jamais dans le cadre d'un autre site
+    // (vol de clics), ne laisse pas deviner les types de fichiers, et limite ce que les pages peuvent utiliser.
+    '/**': {
+      headers: {
+        'X-Frame-Options': 'DENY',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Permissions-Policy': 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)',
+        'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      },
+    },
     '/admin/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex' } },
   },
 })

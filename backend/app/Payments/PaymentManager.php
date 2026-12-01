@@ -23,14 +23,25 @@ class PaymentManager
     public function providerFor(string $method): string
     {
         if (config('glowup.payment_driver') === 'fake') {
+            // X3 : en production, la démo (secret public par défaut) ne doit jamais encaisser.
+            abort_unless(self::fakeAllowed(), 503, 'Le paiement est momentanément indisponible.');
+
             return 'fake';
         }
 
         return $method === 'card' ? 'flutterwave' : 'paygate';
     }
 
+    /** Passerelle de démonstration : choisie dans la config et hors production (X3). */
+    public static function fakeAllowed(): bool
+    {
+        return config('glowup.payment_driver') === 'fake' && ! app()->isProduction();
+    }
+
     public function gateway(string $provider): PaymentGateway
     {
+        abort_if($provider === 'fake' && ! self::fakeAllowed(), 404);
+
         return match ($provider) {
             'fake' => app(FakeGateway::class),
             'paygate' => app(PayGateGateway::class),

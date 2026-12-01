@@ -10,11 +10,21 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    private const LOGIN_MAX_ATTEMPTS = 5;
+
+    private const LOGIN_LOCK_SECONDS = 15 * 60;
+
+    private const ADMIN_TOKEN_HOURS = 12;
+
+    /** Empreinte bcrypt quelconque, comparée quand le compte n'existe pas. */
+    private const DUMMY_HASH = '$2y$12$YCC3862iht4MaXqOkvqSYetk823z6jBe.D9DgGEdxJH65a3UTLpnK';
+
     public function register(Request $request): JsonResponse
     {
         $request->merge(['phone' => $this->normalizePhone($request->input('phone'))]);
@@ -50,13 +60,25 @@ class AuthController extends Controller
         ]);
 
         $login = trim($data['login']);
-        $user = str_contains($login, '@')
-            ? User::where('email', $login)->first()
-            : User::where('phone', $this->normalizePhone($login))->first();
+        $normalized = str_contains($login, '@') ? $login : (string) $this->normalizePhone($login);
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+        // X2 : 5 essais par compte et par quart d'heure, quelle que soit l'adresse IP.
+        $attemptsKey = 'login:'.mb_strtolower($normalized);
+        if (RateLimiter::tooManyAttempts($attemptsKey, self::LOGIN_MAX_ATTEMPTS)) {
+            abort(429, 'Trop d\'essais. Réessayez dans '.max(1, (int) ceil(RateLimiter::availableIn($attemptsKey) / 60)).' min.');
+        }
+
+        $user = str_contains($login, '@')
+            ? User::where('email', $normalized)->first()
+            : User::where('phone', $normalized)->first();
+
+        // X2 : même durée de calcul que le compte existe ou non (pas de tri des numéros inscrits au chronomètre).
+        $passwordOk = Hash::check($data['password'], $user?->password ?? self::DUMMY_HASH);
+        if (! $user || ! $passwordOk) {
+            RateLimiter::hit($attemptsKey, self::LOGIN_LOCK_SECONDS);
             throw ValidationException::withMessages(['login' => 'Identifiants incorrects.']);
         }
+        RateLimiter::clear($attemptsKey);
 
         abort_unless($user->isActive(), 403, 'Ce compte est suspendu.');
 
@@ -148,7 +170,8 @@ class AuthController extends Controller
     {
         return response()->json([
             'data' => [
-                'token' => $user->createToken($device)->plainTextToken,
+                // X1 : un jeton administrateur ne vit que 12 h (comme le cookie de l'espace admin).
+                'token' => $user->createToken($device, ['*'], $user->isAdmin() ? now()->addHours(self::ADMIN_TOKEN_HOURS) : null)->plainTextToken,
                 'user' => new UserResource($user),
             ],
         ], $status);

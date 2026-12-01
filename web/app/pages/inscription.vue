@@ -4,10 +4,7 @@ const route = useRoute()
 const { register } = useSession()
 
 const pro = computed(() => route.query.pro === '1')
-const retour = computed(() => {
-  const r = String(route.query.retour ?? '')
-  return r.startsWith('/') && !r.startsWith('//') ? r : '/mon-compte'
-})
+const retour = computed(() => safeReturn(route.query.retour))
 
 const form = reactive({ name: '', phone: '', email: '', password: '' })
 const errors = ref<Record<string, string>>({})

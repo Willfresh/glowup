@@ -83,6 +83,18 @@ class PaymentTest extends TestCase
         $this->pay()->assertStatus(409);
     }
 
+    /** X3 (audit 01/12/2026) : la passerelle de démonstration ne sert jamais en production. */
+    public function test_fake_gateway_is_disabled_in_production(): void
+    {
+        $providerRef = $this->pay()->json('data.provider_ref');
+        $this->app['env'] = 'production';
+
+        $this->webhook(['provider_ref' => $providerRef, 'status' => 'succeeded', 'amount' => 7500])->assertNotFound();
+        $this->assertSame('pending_payment', Booking::where('reference', $this->ref)->value('status'));
+        Payment::query()->delete();
+        $this->pay()->assertStatus(503);
+    }
+
     public function test_valid_webhook_confirms_booking(): void
     {
         $providerRef = $this->pay()->json('data.provider_ref');

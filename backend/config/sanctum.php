@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Audit du 01/12/2026 (X1) : une session dure 180 jours au plus (jeton admin : 12 h, voir AuthController).
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 60 * 24 * 180) ?: null,
 
     /*
     |--------------------------------------------------------------------------
