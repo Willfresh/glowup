@@ -36,7 +36,7 @@ const maxCount = computed(() => Math.max(1, ...(stats.value?.top_services ?? [])
           <p v-if="!stats.top_services.length" class="muted">Pas encore de rendez-vous ce mois-ci.</p>
           <ul v-else class="bars">
             <li v-for="s in stats.top_services" :key="s.id">
-              <span class="bars__head"><span>{{ s.name }}</span><span class="num muted small">{{ s.count }} · {{ formatMoney(s.revenue) }}</span></span>
+              <span class="bars__head"><span>{{ s.name }}</span><span class="num muted small nowrap">{{ s.count }} · {{ formatMoney(s.revenue) }}</span></span>
               <span class="bars__track"><span class="bars__fill" :style="{ width: `${(s.count / maxCount) * 100}%` }" /></span>
             </li>
           </ul>

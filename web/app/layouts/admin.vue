@@ -209,7 +209,7 @@ async function logout() {
   .main :deep(h1) { font-size: clamp(1.8rem, 7vw, 2.4rem); }
 
   .tabbar {
-    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
     padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
     background: var(--color-surface); border-top: 1px solid var(--color-line); box-shadow: var(--shadow-soft);
   }

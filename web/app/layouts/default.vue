@@ -110,6 +110,8 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
 </template>
 
 <style scoped>
+/* Rien ne dépasse sur les côtés (halos, décors) : sur téléphone la page garde la largeur de l'écran. */
+.site { overflow-x: clip; }
 .skip { position: absolute; left: -999px; top: 0; }
 .skip:focus { left: var(--space-4); top: var(--space-4); z-index: 100; background: var(--color-surface); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); }
 
@@ -149,7 +151,8 @@ const footerCities = computed(() => (cities.value?.data ?? []).filter((c) => c.s
   .nav--open { display: flex; }
   .nav a { padding: var(--space-4) 0; font-size: var(--step-1); border-bottom: 1px solid var(--color-line); }
   .nav a::after { display: none; }
-  .footer__inner { grid-template-columns: 1fr 1fr; }
+  .footer { margin-top: var(--space-16); }
+  .footer__inner { grid-template-columns: 1fr 1fr; gap: var(--space-8) var(--space-6); padding-top: var(--space-12); }
   .footer__brand { grid-column: 1 / -1; }
 }
 </style>

@@ -291,7 +291,7 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
           </div>
           <p class="muted small">Quelle prestation ?</p>
           <button v-for="s in salon.services" :key="s.id" type="button" class="pick__item" @click="choose(s.id)">
-            <span>{{ s.name }} <span class="muted small">· {{ durationLabel(s.duration_min) }}</span></span>
+            <span>{{ s.name }} <span class="muted small nowrap">· {{ durationLabel(s.duration_min) }}</span></span>
             <span class="num">{{ formatMoney(s.price) }}</span>
           </button>
         </div>

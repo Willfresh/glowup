@@ -128,5 +128,5 @@ const today = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Africa/Lome', weekda
 .logs li:last-child { border-bottom: 0; }
 .logs .muted { font-size: var(--step--1); }
 @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } .queue__date { display: none; } }
 </style>

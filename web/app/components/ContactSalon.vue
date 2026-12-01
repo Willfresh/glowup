@@ -33,4 +33,5 @@ async function write() {
 
 <style scoped>
 .contact { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+@media (max-width: 600px) { .contact > * { flex: 1 1 0; } }
 </style>

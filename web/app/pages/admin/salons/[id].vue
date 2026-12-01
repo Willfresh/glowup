@@ -138,7 +138,7 @@ async function act(action: string, body?: Record<string, string>, dialog?: any) 
               <tbody>
                 <tr v-for="s in salon.services" :key="s.id">
                   <td>{{ s.name }} <span v-if="!s.is_active" class="pill pill--neutral">masquée</span></td>
-                  <td class="muted num">{{ s.duration_min }} min</td>
+                  <td class="muted num nowrap">{{ s.duration_min }} min</td>
                   <td class="num price">{{ formatMoney(s.price) }}</td>
                 </tr>
               </tbody>
@@ -195,5 +195,7 @@ async function act(action: string, body?: Record<string, string>, dialog?: any) 
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); }
 @media (max-width: 960px) { .hero, .grid { grid-template-columns: minmax(0, 1fr); } }
+.grid > * { min-width: 0; }
+@media (max-width: 720px) { .table td { padding: var(--space-3) var(--space-2); } .table td:first-child { padding-left: 0; } .table td:last-child { padding-right: 0; } }
 @media (max-width: 720px) { .hero { gap: var(--space-4); } .actions { width: 100%; } .actions .btn { flex: 1 1 100%; } .gallery { grid-template-columns: repeat(3, 1fr); } }
 </style>

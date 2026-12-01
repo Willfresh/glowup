@@ -135,7 +135,7 @@ async function toggleStock(p: any) {
         <label class="switch">
           <input type="checkbox" :checked="p.in_stock" @change="toggleStock(p)">
           <span class="switch__track" aria-hidden="true" />
-          <span class="small">{{ p.in_stock ? 'Disponible' : 'Épuisé' }}</span>
+          <span class="small switch__label">{{ p.in_stock ? 'Disponible' : 'Épuisé' }}</span>
         </label>
       </li>
     </ul>
@@ -204,6 +204,7 @@ async function toggleStock(p: any) {
 .row__text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .warn { color: var(--color-danger); }
 .small { font-size: var(--step--1); }
+@media (max-width: 480px) { .switch__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .switch { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .switch__track { width: 44px; height: 26px; border-radius: var(--radius-pill); background: var(--color-line); position: relative; transition: background var(--motion-base) var(--ease-out); }
