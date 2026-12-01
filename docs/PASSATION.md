@@ -190,6 +190,16 @@
   - compiler l'appli publiée avec `--obfuscate --split-debug-info=build/symbols`.
 - **Correctif annexe** : la permission Internet manquait à la version publiée Android (seules debug et profile l'avaient).
 
+### A quater. Carte des salons avec photos dans l'appli (01/12/2026)
+- **Onglet Explorer, vue Carte** : bulles de regroupement, pastilles photo, noms au zoom de la rue, fiches qui défilent en bas.
+- **Détail** : `CONCEPTION.md` §14 bis.
+- **Code** :
+  - `lib/features/map/map_support.dart` : `clusterSalons`, `MapTiles.showsNames` / `pinSpacing` ;
+  - `lib/features/map/salon_map.dart` : `SalonsMapView`, `SalonPhotoPin`, `SalonClusterBubble`.
+- **Tests** : `test/map_cluster_test.dart`.
+- **Vérifié sur l'émulateur** (Pixel 8 Pro) : bulles, zoom en touchant une bulle, photos, nom du salon choisi, fiches qui défilent et recentrage, mode économiseur.
+- **Correctif annexe** : le splash ne lève plus d'erreur de taille négative à la première image.
+
 ### C. À faire avec vous (impossible sans vos informations)
 - **Notifications push** :
   - créer un projet Firebase (gratuit) ;

@@ -65,6 +65,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     Widget mosaic = LayoutBuilder(
       builder: (context, box) {
         const gap = AppSpacing.xs;
+        // Première image : la zone peut mesurer 0 px (pas encore placée) → pas de taille négative.
+        if (box.maxWidth <= gap * 2 || box.maxHeight <= gap * 2) return const SizedBox.shrink();
         final w = (box.maxWidth - gap * 2) / 3;
         final h = (box.maxHeight - gap * 2) / 3;
         return Wrap(

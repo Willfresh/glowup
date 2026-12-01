@@ -350,6 +350,20 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 | M5 | Leaflet (navigateur seulement) au rendu serveur | Composant dans `<ClientOnly>`, Leaflet importé dans `onMounted` |
 | M6 | La carte capture le défilement de la page | Molette désactivée sur le site ; plan de la fiche figé (aucun geste) |
 
+### 14 bis. Carte des salons avec photos (01/12)
+- **Vue large** : les salons voisins sont regroupés en bulles (« 3 »). Toucher une bulle zoome sur ses salons.
+- **Vue du quartier** : chaque salon est une pastille avec sa photo, la vignette déjà téléchargée pour la liste.
+- **Vue de la rue** : à partir du zoom 15, le nom s'affiche sous chaque pastille.
+- **Fiches en bas** : elles défilent. La fiche affichée et la pastille agrandie, avec son nom, vont ensemble. Toucher une pastille fait venir sa fiche. Glisser une fiche recentre la carte sur le salon s'il est caché, au-dessus des fiches.
+- **Économiseur de données** : épingles-icônes, sans aucune photo.
+
+| # | Risque | Parade (testée) |
+|---|---|---|
+| M6 | Carte illisible : pastilles qui se chevauchent dans un quartier dense | Regroupement en bulles sous 56 px d'écart (100 px quand les noms s'affichent). Le calcul se fait en pixels absolus, donc rien ne change quand on fait glisser la carte. Même adresse : groupés à tout zoom, et la bulle ouvre le premier salon. |
+| M7 | Noms qui se recouvrent | Noms seulement à l'échelle de la rue (zoom 15 et plus), sauf pour le salon choisi |
+| M8 | Salon choisi caché sous les fiches | Recentrage dans la partie visible ; marges de cadrage qui tiennent compte des fiches |
+| M9 | Données mobiles | Mêmes vignettes que la liste, décodées à la taille de la pastille ; aucune photo en économiseur de données |
+
 ## 15. Module « Expérience » (29/11) — issu d'un parcours complet
 
 ### Ce qui a changé

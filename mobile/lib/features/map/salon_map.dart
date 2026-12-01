@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/models.dart';
+import '../../core/data_saver.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../salons/salon_widgets.dart';
@@ -121,8 +123,14 @@ class _HerePin extends StatelessWidget {
   }
 }
 
-/// Carte des résultats (onglet Explorer). Toucher une épingle montre le salon.
-class SalonsMapView extends StatefulWidget {
+/// Carte des résultats (onglet Explorer, CONCEPTION §14 bis).
+///
+/// - Vue large : salons voisins regroupés en bulles « 12 » (M6) ; toucher une bulle zoome dessus.
+/// - Quartier : chaque salon est une pastille avec sa photo (vignette déjà vue dans la liste).
+/// - Rue : le nom s'affiche sous chaque pastille (M7).
+/// - En bas, les fiches défilent ; la fiche affichée et l'épingle grossie vont ensemble (M8).
+/// - Économiseur de données : épingles-icônes, sans photo (M9).
+class SalonsMapView extends ConsumerStatefulWidget {
   const SalonsMapView({super.key, required this.salons, required this.onOpen, this.here, this.bottomInset = 0});
 
   final List<SalonSummary> salons;
@@ -133,21 +141,115 @@ class SalonsMapView extends StatefulWidget {
   final double bottomInset;
 
   @override
-  State<SalonsMapView> createState() => _SalonsMapViewState();
+  ConsumerState<SalonsMapView> createState() => _SalonsMapViewState();
 }
 
-class _SalonsMapViewState extends State<SalonsMapView> {
-  SalonSummary? _selected;
+class _SalonsMapViewState extends ConsumerState<SalonsMapView> {
+  final _map = MapController();
+  final _pages = PageController(viewportFraction: .9);
+
+  /// Zoom entier courant : les bulles ne se recalculent qu'en changeant de palier.
+  double _zoom = MapTiles.cityZoom;
+  int _index = 0;
+
+  @override
+  void didUpdateWidget(SalonsMapView old) {
+    super.didUpdateWidget(old);
+    // Nouvelle recherche : on repart de la première fiche.
+    if (old.salons != widget.salons) {
+      _index = 0;
+      if (_pages.hasClients) _pages.jumpToPage(0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    _map.dispose();
+    super.dispose();
+  }
+
+  void _onCamera(MapCamera camera) {
+    final z = camera.zoom.floorToDouble();
+    if (z != _zoom) setState(() => _zoom = z);
+  }
+
+  /// Fiche choisie depuis la carte : la liste du bas suit.
+  void _select(int i) {
+    setState(() => _index = i);
+    if (_pages.hasClients) {
+      _pages.animateToPage(i, duration: AppDurations.nav, curve: AppCurves.standard);
+    }
+  }
+
+  /// Fiche choisie en faisant glisser la liste : la carte montre le salon s'il est hors champ.
+  void _onPage(int i, List<SalonSummary> onMap) {
+    setState(() => _index = i);
+    final s = onMap[i];
+    final point = LatLng(s.latitude!, s.longitude!);
+    final camera = _map.camera;
+    // Partie de la carte vraiment visible : au-dessus des fiches (la carte passe dessous).
+    final hidden = _carouselTop(context);
+    // Marges : la photo entière et son nom (sous la photo) doivent être visibles.
+    const side = SalonPhotoPin.boxWidth / 4;
+    final visible = Rect.fromLTRB(side, side * 3, camera.size.width - side, camera.size.height - hidden - SalonPhotoPin.boxHeight / 2);
+    if (visible.contains(camera.latLngToScreenOffset(point))) return;
+    // Salon centré dans cette partie visible, pas derrière les fiches.
+    _map.move(point, camera.zoom, offset: Offset(0, -hidden / 2));
+  }
+
+  /// Hauteur cachée en bas de la carte : fiches, crédit et barre de navigation.
+  double _carouselTop(BuildContext context) =>
+      widget.bottomInset - AppSpacing.xxl - AppSpacing.md + SalonMapCarousel.creditClearance + SalonMapCarousel.heightFor(context);
+
+  void _openCluster(MapCluster cluster, List<SalonSummary> onMap) {
+    final points = [for (final s in cluster.salons) LatLng(s.latitude!, s.longitude!)];
+    final bounds = LatLngBounds.fromPoints(points);
+    // Même adresse (ou zoom maximal) : impossible de les séparer, on montre le premier.
+    final samePlace = const Distance().as(LengthUnit.Meter, bounds.southWest, bounds.northEast) < 15;
+    if (samePlace || _zoom >= 18) {
+      _select(onMap.indexOf(cluster.salons.first));
+      return;
+    }
+    _map.fitCamera(
+      CameraFit.bounds(
+        bounds: bounds,
+        padding: EdgeInsets.fromLTRB(72, 120, 72, widget.bottomInset + SalonMapCarousel.heightFor(context) + SalonPhotoPin.boxHeight / 2 + AppSpacing.md),
+        maxZoom: 18,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final split = MapSplit.of(widget.salons);
-    final points = [for (final s in split.onMap) LatLng(s.latitude!, s.longitude!)];
+    final onMap = split.onMap;
+    final points = [for (final s in onMap) LatLng(s.latitude!, s.longitude!)];
     final fit = [...points, ?widget.here];
+    final photos = !ref.watch(dataSaverProvider);
+    final index = onMap.isEmpty ? 0 : _index.clamp(0, onMap.length - 1);
+    final selected = onMap.isEmpty ? null : onMap[index];
+    // La fiche affichée garde toujours sa propre épingle, hors des bulles.
+    final clusters = clusterSalons([for (final s in onMap) if (s.id != selected?.id) s], _zoom);
+    final names = MapTiles.showsNames(_zoom);
+
+    Marker pinFor(SalonSummary s, {required bool isSelected}) => Marker(
+      point: LatLng(s.latitude!, s.longitude!),
+      width: SalonPhotoPin.boxWidth,
+      height: SalonPhotoPin.boxHeight,
+      child: SalonPhotoPin(
+        salon: s,
+        selected: isSelected,
+        showName: isSelected || names,
+        photo: photos,
+        onTap: () => _select(onMap.indexOf(s)),
+      ),
+    );
 
     return Stack(
       children: [
         GlowMap(
+          controller: _map,
           // Juste au-dessus de la barre flottante (bottomInset garde une marge pour les listes).
           attributionInset: widget.bottomInset - AppSpacing.xxl - AppSpacing.md,
           options: MapOptions(
@@ -156,32 +258,31 @@ class _SalonsMapViewState extends State<SalonsMapView> {
             initialCameraFit: fit.length > 1
                 ? CameraFit.coordinates(
                     coordinates: fit,
-                    // Bas : place pour la fiche du salon choisi, au-dessus de la barre.
-                    padding: EdgeInsets.fromLTRB(56, 96, 56, widget.bottomInset + 140),
+                    // Bas : place pour les fiches, au-dessus de la barre.
+                    padding: EdgeInsets.fromLTRB(56, 96, 56, widget.bottomInset + SalonMapCarousel.heightFor(context) + SalonPhotoPin.boxHeight / 2 + AppSpacing.md),
                     maxZoom: MapTiles.streetZoom,
                   )
                 : null,
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-            onTap: (_, _) => setState(() => _selected = null),
+            onMapReady: () => _onCamera(_map.camera),
+            onPositionChanged: (camera, _) => _onCamera(camera),
           ),
           children: [
             MarkerLayer(
               markers: [
                 if (widget.here != null) Marker(point: widget.here!, width: 24, height: 24, child: const _HerePin()),
-                for (final s in split.onMap)
-                  Marker(
-                    point: LatLng(s.latitude!, s.longitude!),
-                    width: SalonPin.size,
-                    height: SalonPin.size,
-                    child: Semantics(
-                      button: true,
-                      label: s.name,
-                      child: GestureDetector(
-                        onTap: () => setState(() => _selected = s),
-                        child: SalonPin(selected: _selected?.id == s.id),
-                      ),
+                for (final cl in clusters)
+                  if (cl.single)
+                    pinFor(cl.salons.first, isSelected: false)
+                  else
+                    Marker(
+                      point: cl.center,
+                      width: SalonClusterBubble.size,
+                      height: SalonClusterBubble.size,
+                      child: SalonClusterBubble(count: cl.salons.length, onTap: () => _openCluster(cl, onMap)),
                     ),
-                  ),
+                // Dessinée en dernier : au-dessus des autres.
+                if (selected != null) pinFor(selected, isSelected: true),
               ],
             ),
           ],
@@ -193,20 +294,180 @@ class _SalonsMapViewState extends State<SalonsMapView> {
           top: AppSpacing.sm,
           child: Center(
             child: _Notice(
-              split.onMap.isEmpty
+              onMap.isEmpty
                   ? "Aucun salon de cette zone n'a encore placé sa position exacte. Passez en liste pour les voir."
-                  : [?split.hiddenText, 'Touchez une épingle pour voir le salon.'].join('\n'),
+                  : [
+                      ?split.hiddenText,
+                      onMap.length > 1 ? 'Touchez un salon ou faites glisser les fiches.' : 'Touchez la fiche pour voir le salon.',
+                    ].join('\n'),
             ),
           ),
         ),
-        if (_selected != null)
+        if (onMap.isNotEmpty)
           Positioned(
-            left: AppSpacing.screen,
-            right: AppSpacing.screen,
-            bottom: widget.bottomInset + AppSpacing.sm,
-            child: SalonTile(salon: _selected!, onTap: () => widget.onOpen(_selected!)),
+            left: 0,
+            right: 0,
+            // Juste au-dessus du crédit de la carte, lui-même au ras de la barre de navigation.
+            bottom: widget.bottomInset - AppSpacing.xxl - AppSpacing.md + SalonMapCarousel.creditClearance,
+            height: SalonMapCarousel.heightFor(context),
+            child: PageView.builder(
+              controller: _pages,
+              itemCount: onMap.length,
+              onPageChanged: (i) => _onPage(i, onMap),
+              itemBuilder: (context, i) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+                child: Semantics(
+                  label: 'Salon ${i + 1} sur ${onMap.length}',
+                  child: SalonTile(salon: onMap[i], onTap: () => widget.onOpen(onMap[i])),
+                ),
+              ),
+            ),
           ),
       ],
+    );
+  }
+}
+
+/// Hauteur des fiches qui défilent en bas de la carte (une [SalonTile]).
+abstract final class SalonMapCarousel {
+  /// Hauteur d'une fiche (photo 84 px + marges), agrandie avec la taille du texte choisie.
+  static double heightFor(BuildContext context) => MediaQuery.textScalerOf(context).scale(120);
+
+  /// Place laissée sous les fiches pour le crédit « © contributeurs OpenStreetMap ».
+  static const double creditClearance = 34;
+}
+
+/// Pastille d'un salon sur la carte : sa photo dans un rond, son nom dessous quand il y a la place.
+/// La boîte du marqueur est centrée sur le rond : la photo est pile sur la position du salon.
+class SalonPhotoPin extends StatelessWidget {
+  const SalonPhotoPin({
+    super.key,
+    required this.salon,
+    required this.onTap,
+    this.selected = false,
+    this.showName = false,
+    this.photo = true,
+  });
+
+  static const double _small = 44;
+  static const double _large = 58;
+  static const double boxWidth = 140;
+  static const double boxHeight = _large * 2 + 8;
+
+  final SalonSummary salon;
+  final VoidCallback onTap;
+  final bool selected;
+  final bool showName;
+
+  /// Faux : économiseur de données, épingle-icône sans téléchargement.
+  final bool photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final side = selected ? _large : _small;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: salon.name,
+      child: SizedBox(
+        width: boxWidth,
+        height: boxHeight,
+        child: Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            GestureDetector(
+              onTap: onTap,
+              child: AnimatedContainer(
+                duration: AppDurations.micro,
+                curve: AppCurves.standard,
+                width: side,
+                height: side,
+                decoration: BoxDecoration(
+                  color: c.ink,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: selected ? c.decor : c.surface, width: selected ? 3 : 2),
+                  boxShadow: AppShadows.soft(c),
+                ),
+                child: ClipOval(
+                  child: photo
+                      ? SalonImage(name: salon.name, url: salon.listImage, monogramStyle: t.titleMedium)
+                      : Icon(IconsaxPlusBold.shop, size: selected ? 22 : 16, color: c.onInk),
+                ),
+              ),
+            ),
+            if (showName)
+              Positioned(
+                top: boxHeight / 2 + side / 2 + 3,
+                child: GestureDetector(
+                  onTap: onTap,
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: boxWidth - 8),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: selected ? c.ink : c.surface,
+                      borderRadius: AppRadius.pill,
+                      boxShadow: AppShadows.soft(c),
+                    ),
+                    child: Text(
+                      salon.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      // Sans l'espacement large des surtitres : un nom de salon se lit d'un coup d'œil.
+                      style: t.labelMedium?.copyWith(
+                        color: selected ? c.onInk : c.ink,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bulle « 12 » : plusieurs salons trop proches pour ce zoom (M6).
+class SalonClusterBubble extends StatelessWidget {
+  const SalonClusterBubble({super.key, required this.count, required this.onTap});
+
+  static const double size = 52;
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      label: '$count salons ici, zoomer',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Center(
+          child: Container(
+            width: size - 4,
+            height: size - 4,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: c.ink,
+              shape: BoxShape.circle,
+              // Anneau « plusieurs » : distingue la bulle d'une épingle simple.
+              border: Border.all(color: c.surface, width: 3),
+              boxShadow: [...AppShadows.soft(c), BoxShadow(color: c.ink.withValues(alpha: .25), spreadRadius: 4)],
+            ),
+            child: Text(
+              '$count',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(color: c.onInk, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
