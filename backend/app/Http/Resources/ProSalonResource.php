@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Salon;
 use App\Support\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -17,6 +18,8 @@ class ProSalonResource extends JsonResource
             'name' => $this->name,
             'type' => $this->type,
             'description' => $this->description,
+            'away_message' => $this->away_message,
+            'default_away_message' => Salon::DEFAULT_AWAY_MESSAGE,
             'phone' => $this->phone,
             'city' => $this->city,
             'district' => $this->district,

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Models\Message;
+use App\Services\MessagingService;
+use App\Support\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,6 +27,7 @@ class MessageModerationController extends Controller
     public function hide(Request $request, Message $message): JsonResponse
     {
         $message->forceFill(['hidden_at' => now()])->save();
+        MessagingService::deletePhoto($message); // H2 : la photo retirée disparaît aussi
         AdminLog::record($request->user(), 'message.hide', 'message', $message->id, array_filter(['reason' => $message->report_reason]));
 
         return response()->json(['data' => $this->row($message->fresh(['sender', 'conversation.salon', 'conversation.client']))]);
@@ -47,6 +50,7 @@ class MessageModerationController extends Controller
         return [
             'id' => $m->id,
             'body' => $m->body,
+            'photo' => Media::url($m->photo),
             'created_at' => $m->created_at?->toIso8601ZuluString(),
             'reported_at' => $m->reported_at?->toIso8601ZuluString(),
             'report_reason' => $m->report_reason,

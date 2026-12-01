@@ -7,6 +7,11 @@ use App\Models\Booking;
 /** Notification qui porte sur un rendez-vous (lien vers sa fiche). */
 abstract class BookingNotification extends GlowNotification
 {
+    public function category(): ?string
+    {
+        return 'bookings';
+    }
+
     public function __construct(public Booking $booking)
     {
         $this->sendAfterCommit();

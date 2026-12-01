@@ -5,6 +5,11 @@ namespace App\Notifications;
 /** Client : l'équipe GlowUp a effectué le remboursement. */
 class RefundIssued extends BookingNotification
 {
+    public function category(): ?string
+    {
+        return null;
+    }
+
     public function type(): string
     {
         return 'booking.refunded';

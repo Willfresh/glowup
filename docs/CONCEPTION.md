@@ -475,3 +475,50 @@ Le site peut sortir avant l'appli : il couvre les mêmes fonctions, sur la même
 - **Admin** : inchangé, plus les remboursements de commandes.
 - Les notifications portent un lien d'appli (`/booking/…`) : `utils/links.ts` l'ouvre sur la page équivalente du site (testé).
 - Hébergement retenu : Laravel garde l'API (hébergement PHP), le site Nuxt peut aller sur Vercel, base et photos sur Supabase — préparation du déploiement à faire.
+
+## 20. Module « Messagerie et profil haut de gamme » (01/12)
+
+### Besoins
+**Messagerie**
+- Photos dans la conversation (modèle de coiffure, état des cheveux), affichées en grand au toucher.
+- Statut « lu » sur ses propres messages (✓ envoyé, ✓✓ lu).
+- Réponses rapides pour le salon (liste modifiable, une liste par défaut).
+- Cartes dans la conversation : une **prestation** ou un **article** du salon (photo, prix, bouton) ; le salon peut **proposer un créneau** (prestation + date/heure) que la cliente réserve en un geste (le parcours de réservation revérifie la disponibilité).
+- « Répond en général en … » sur la fiche salon (calculé sur les vrais délais des 60 derniers jours, affiché seulement à partir de 3 réponses).
+- Message d'absence automatique quand la cliente écrit alors que le salon est fermé (texte modifiable par le salon, au plus une fois toutes les 12 h par conversation).
+- Séparateurs par jour, copier un message, recherche dans les conversations, archiver, mettre en sourdine.
+
+**Profil**
+- Photo de profil (ajout, changement, retrait).
+- Réglages des notifications par catégorie : rendez-vous, messages, commandes, avis. La liste dans l'app garde tout ; seuls push, e-mail et SMS sont coupés.
+- Changer son mot de passe (mot de passe actuel exigé ; les autres appareils sont déconnectés).
+- Adresses de livraison enregistrées (maison, bureau…), proposées dans le panier.
+- Profil beauté : type et longueur de cheveux, sensibilités/allergies, préférences. Partagé avec un salon seulement si la cliente l'accepte, et seulement pour ses rendez-vous.
+- Historique beauté : rendez-vous passés avec « Refaire la même » (même salon, même prestation).
+- Numéro de mobile money par défaut (T-Money ou Flooz), prérempli au paiement.
+- Verrouillage par empreinte ou visage à l'ouverture de l'appli (réglage sur l'appareil).
+- Aide et contact : questions fréquentes (règles réelles de GlowUp), contact de l'équipe si configuré.
+
+### Choix techniques
+- `messages` : `kind` (`text`, `photo`, `service`, `product`, `slot`, `auto`), `photo`, `service_id`, `product_id`, `slot_at` ; `body` facultatif pour une photo ou une carte.
+- `conversations` : `client_archived_at` / `salon_archived_at`, `client_muted` / `salon_muted`, `auto_replied_at`. Un nouveau message reçu désarchive la conversation pour la personne qui le reçoit.
+- Statut lu : calculé avec `client_read_id` / `salon_read_id` déjà en base ; la liste des messages renvoie `meta.other_read_id` pour rafraîchir les ✓✓ à chaque actualisation.
+- `salons` : `quick_replies` (JSON, 10 au plus) et `away_message`. Délai de réponse : médiane des délais entre un message de la cliente et la réponse suivante du salon (hors absence automatique), mis en cache 6 h.
+- `users` : `notification_prefs` (JSON), `beauty_profile` (JSON), `share_beauty_profile`, `payment_provider`, `payment_phone` ; table `user_addresses`.
+- Photo de profil et photos de messages sur le disque public, noms aléatoires de 32 caractères, vignette générée.
+- Appli : `image_picker` (déjà présent), `local_auth` pour le verrouillage. Les notifications push côté appli attendent le projet Firebase (voir PASSATION.md).
+
+### Risques
+| # | Risque | Parade (testée) |
+|---|---|---|
+| H1 | Photo lourde ou fichier piégé | Images jpg/png/webp seulement, 5 Mo max, réencodées en vignette |
+| H2 | Photo d'une conversation vue par un tiers | Nom de fichier aléatoire non devinable ; jamais listée ; retirée avec le message par la modération |
+| H3 | Carte qui pointe vers la prestation ou l'article d'un autre salon | Prestation / article / créneau vérifiés : du salon de la conversation, actifs |
+| H4 | Créneau proposé déjà pris ou passé | Proposition : dans le futur et à moins de 60 jours ; la réservation revérifie la disponibilité |
+| H5 | Absence automatique en boucle ou envahissante | Seulement quand la cliente écrit, salon fermé, une fois par 12 h par conversation ; pas de notification |
+| H6 | Sourdine qui fait rater un message | Les non-lus et la pastille restent ; seuls push et e-mail sont coupés |
+| H7 | Données de santé (allergies) exposées | Partage désactivé par défaut ; visible du seul salon d'un rendez-vous de la cliente ; jamais dans une notification |
+| H8 | Changement de mot de passe par quelqu'un qui tient le téléphone déverrouillé | Mot de passe actuel exigé ; autres sessions déconnectées |
+| H9 | Préférences qui coupent une info indispensable | Remboursements et messages de sécurité toujours envoyés ; la liste dans l'appli garde tout |
+| H10 | Adresses : trop nombreuses ou d'un autre compte | 10 au plus ; seulement les siennes (404 sinon) |
+| H11 | Verrouillage qui bloque l'accès | Repli sur le code de l'appareil ; désactivable ; jamais de mot de passe GlowUp stocké |

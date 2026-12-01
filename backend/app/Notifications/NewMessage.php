@@ -8,6 +8,11 @@ use App\Services\ReviewService;
 /** Nouveau message (cliente → salon ou salon → cliente). */
 class NewMessage extends GlowNotification
 {
+    public function category(): ?string
+    {
+        return 'messages';
+    }
+
     public function __construct(public Message $message)
     {
         $this->sendAfterCommit();

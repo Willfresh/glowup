@@ -5,6 +5,11 @@ namespace App\Notifications;
 /** Client : le salon a marqué le RDV terminé, on lui demande son avis. */
 class ReviewRequest extends BookingNotification
 {
+    public function category(): ?string
+    {
+        return 'reviews';
+    }
+
     public function type(): string
     {
         return 'review.request';

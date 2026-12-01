@@ -14,7 +14,10 @@ class Conversation extends Model
 
     protected function casts(): array
     {
-        return ['last_message_at' => 'datetime'];
+        return [
+            'last_message_at' => 'datetime', 'client_archived_at' => 'datetime', 'salon_archived_at' => 'datetime',
+            'client_muted' => 'boolean', 'salon_muted' => 'boolean', 'auto_replied_at' => 'datetime',
+        ];
     }
 
     public function client(): BelongsTo
@@ -42,6 +45,7 @@ class Conversation extends Model
     {
         $readId = (int) ($side === 'client' ? $this->client_read_id : $this->salon_read_id);
 
-        return $this->messages()->where('side', '!=', $side)->where('id', '>', $readId)->count();
+        // Le message d'absence automatique ne compte pas comme un message à lire.
+        return $this->messages()->where('side', '!=', $side)->where('kind', '!=', 'auto')->where('id', '>', $readId)->count();
     }
 }

@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -80,6 +81,11 @@ class AuthController extends Controller
         if ($request->has('phone')) {
             $request->merge(['phone' => $this->normalizePhone($request->input('phone'))]);
         }
+        if ($request->filled('payment_phone')) {
+            // Numéro togolais à 8 chiffres → indicatif +228 (T-Money et Flooz sont des numéros du Togo).
+            $phone = (string) $this->normalizePhone($request->input('payment_phone'));
+            $request->merge(['payment_phone' => preg_match('/^[0-9]{8}$/', $phone) ? '+228'.$phone : $phone]);
+        }
         if ($request->filled('name')) {
             $request->merge(['name' => trim((string) $request->input('name'))]);
         }
@@ -89,6 +95,14 @@ class AuthController extends Controller
             'email' => ['sometimes', 'nullable', 'email', 'max:190', 'unique:users,email,'.$user->id],
             'phone' => ['sometimes', 'nullable', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users,phone,'.$user->id],
             'current_password' => ['nullable', 'string'],
+            // Profil haut de gamme (§20)
+            'notification_prefs' => ['sometimes', 'array'],
+            'notification_prefs.*' => ['boolean'],
+            'beauty_profile' => ['sometimes', 'array'],
+            'beauty_profile.*' => ['nullable', 'string', 'max:280'],
+            'share_beauty_profile' => ['sometimes', 'boolean'],
+            'payment_provider' => ['sometimes', 'nullable', Rule::in(['tmoney', 'flooz'])],
+            'payment_phone' => ['sometimes', 'nullable', 'regex:/^\+?[0-9]{8,15}$/'],
         ], ['phone.unique' => 'Ce numéro est déjà utilisé par un autre compte.', 'email.unique' => 'Cette adresse est déjà utilisée par un autre compte.']);
 
         // P1 : changer un identifiant de connexion demande le mot de passe actuel.
@@ -105,6 +119,17 @@ class AuthController extends Controller
         }
 
         unset($data['current_password']);
+        // Seules les catégories connues sont gardées, fusionnées avec l'existant.
+        if (isset($data['notification_prefs'])) {
+            $data['notification_prefs'] = array_merge(
+                $user->notificationPrefs(),
+                array_intersect_key($data['notification_prefs'], array_flip(User::NOTIFICATION_CATEGORIES)),
+            );
+        }
+        if (isset($data['beauty_profile'])) {
+            $merged = array_merge((array) ($user->beauty_profile ?? []), array_intersect_key($data['beauty_profile'], array_flip(User::BEAUTY_FIELDS)));
+            $data['beauty_profile'] = array_filter(array_map(fn ($v) => is_string($v) ? trim($v) : $v, $merged), fn ($v) => $v !== null && $v !== '');
+        }
         $user->update($data);
 
         return new UserResource($user);

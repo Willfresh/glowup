@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentWebhookController;
 use App\Http\Controllers\Api\Pro;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SalonController;
 use App\Http\Middleware\EnsureAdmin;
@@ -30,6 +31,7 @@ Route::prefix('v1')->group(function () {
     // Public
     Route::get('categories', [CategoryController::class, 'index']);
     Route::get('cities', [CityController::class, 'index']);
+    Route::get('app-config', [ProfileController::class, 'appConfig']);
     Route::get('salons', [SalonController::class, 'index']);
     Route::get('salons/{salon:slug}', [SalonController::class, 'show']);
     Route::get('salons/{salon:slug}/slots', [SalonController::class, 'slots'])->middleware('throttle:60,1');
@@ -49,6 +51,13 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::patch('me', [AuthController::class, 'updateMe']);
+        Route::post('me/photo', [ProfileController::class, 'photo'])->middleware('throttle:20,1');
+        Route::delete('me/photo', [ProfileController::class, 'removePhoto']);
+        Route::post('me/password', [ProfileController::class, 'password'])->middleware('throttle:5,1,password');
+        Route::get('me/addresses', [ProfileController::class, 'addresses']);
+        Route::post('me/addresses', [ProfileController::class, 'storeAddress']);
+        Route::patch('me/addresses/{address}', [ProfileController::class, 'updateAddress'])->whereNumber('address');
+        Route::delete('me/addresses/{address}', [ProfileController::class, 'destroyAddress'])->whereNumber('address');
         Route::delete('me', [AuthController::class, 'destroyMe'])->middleware('throttle:5,1,delete-me');
 
         Route::post('bookings/{reference}/review', [ReviewController::class, 'store'])->middleware('throttle:10,1');
@@ -70,6 +79,8 @@ Route::prefix('v1')->group(function () {
         Route::get('conversations/{conversation}/messages', [ConversationController::class, 'messages'])->whereNumber('conversation');
         Route::post('conversations/{conversation}/messages', [ConversationController::class, 'send'])->whereNumber('conversation')->middleware('throttle:30,1,messages');
         Route::post('conversations/{conversation}/read', [ConversationController::class, 'read'])->whereNumber('conversation');
+        Route::post('conversations/{conversation}/archive', [ConversationController::class, 'archive'])->whereNumber('conversation');
+        Route::post('conversations/{conversation}/mute', [ConversationController::class, 'mute'])->whereNumber('conversation');
         Route::post('conversations/{conversation}/messages/{message}/report', [ConversationController::class, 'report'])
             ->whereNumber(['conversation', 'message'])->middleware('throttle:10,1,reports');
 
@@ -98,6 +109,10 @@ Route::prefix('v1')->group(function () {
             Route::get('conversations/{conversation}/messages', [Pro\ConversationController::class, 'messages'])->whereNumber('conversation');
             Route::post('conversations/{conversation}/messages', [Pro\ConversationController::class, 'send'])->whereNumber('conversation')->middleware('throttle:30,1,messages');
             Route::post('conversations/{conversation}/read', [Pro\ConversationController::class, 'read'])->whereNumber('conversation');
+            Route::post('conversations/{conversation}/archive', [Pro\ConversationController::class, 'archive'])->whereNumber('conversation');
+            Route::post('conversations/{conversation}/mute', [Pro\ConversationController::class, 'mute'])->whereNumber('conversation');
+            Route::get('quick-replies', [Pro\ConversationController::class, 'quickReplies']);
+            Route::put('quick-replies', [Pro\ConversationController::class, 'saveQuickReplies']);
             Route::post('conversations/{conversation}/messages/{message}/report', [Pro\ConversationController::class, 'report'])
                 ->whereNumber(['conversation', 'message'])->middleware('throttle:10,1,reports');
             Route::post('salon', [Pro\SalonController::class, 'store']);

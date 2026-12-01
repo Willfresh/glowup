@@ -14,12 +14,24 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * seuls l'admin (validation) et le recalcul des avis les modifient.
  */
 #[Fillable(['name', 'slug', 'type', 'description', 'phone', 'city', 'district', 'address',
-    'latitude', 'longitude', 'cover', 'seats'])]
+    'latitude', 'longitude', 'cover', 'seats', 'away_message'])]
 class Salon extends Model
 {
     use HasFactory;
 
     public const TYPES = ['coiffure', 'institut', 'barbier', 'independant'];
+
+    /** Réponses rapides proposées tant que le salon n'a pas écrit les siennes (CONCEPTION §20). */
+    public const DEFAULT_QUICK_REPLIES = [
+        "Bonjour ! Oui, c'est disponible.",
+        "Vous pouvez réserver directement dans l'appli, le créneau est garanti.",
+        'Pensez à apporter vos mèches.',
+        'À quelle heure souhaitez-vous venir ?',
+        'Merci, à bientôt au salon !',
+    ];
+
+    /** Message d'absence par défaut, quand le salon n'a pas écrit le sien. */
+    public const DEFAULT_AWAY_MESSAGE = 'Merci pour votre message ! Le salon est fermé pour le moment : nous vous répondons dès la réouverture.';
 
     protected function casts(): array
     {
@@ -30,6 +42,7 @@ class Salon extends Model
             'rating_avg' => 'float',
             'approved_at' => 'datetime',
             'seats' => 'integer',
+            'quick_replies' => 'array',
         ];
     }
 

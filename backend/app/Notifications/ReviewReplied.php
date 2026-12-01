@@ -7,6 +7,11 @@ use App\Models\Review;
 /** Client : le salon a répondu à son avis. */
 class ReviewReplied extends GlowNotification
 {
+    public function category(): ?string
+    {
+        return 'reviews';
+    }
+
     public function __construct(public Review $review)
     {
         $this->sendAfterCommit();

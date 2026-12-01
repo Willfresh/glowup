@@ -35,6 +35,15 @@ abstract class GlowNotification extends Notification implements ShouldQueue
 
     abstract public function title(object $notifiable): string;
 
+    /**
+     * Catégorie réglable dans le profil (CONCEPTION §20) : `bookings`, `messages`,
+     * `orders`, `reviews`. Null = toujours envoyée (remboursement, validation du salon : H9).
+     */
+    public function category(): ?string
+    {
+        return null;
+    }
+
     abstract public function body(object $notifiable): string;
 
     /** Route de l'app à ouvrir (ex. « /booking/GUAB12CD »). */
@@ -83,6 +92,10 @@ abstract class GlowNotification extends Notification implements ShouldQueue
             return $this->smsOn($notifiable) ? [SmsChannel::class] : [];
         }
         $channels = ['database'];
+        // H9 : catégorie coupée par la personne → seulement la liste dans l'appli.
+        if (method_exists($notifiable, 'wantsNotification') && ! $notifiable->wantsNotification($this->category())) {
+            return $channels;
+        }
         if ($this->smsOn($notifiable)) {
             $channels[] = SmsChannel::class;
         }

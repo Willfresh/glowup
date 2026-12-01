@@ -13,7 +13,7 @@ class Message extends Model
 
     protected function casts(): array
     {
-        return ['reported_at' => 'datetime', 'hidden_at' => 'datetime'];
+        return ['reported_at' => 'datetime', 'hidden_at' => 'datetime', 'slot_at' => 'datetime'];
     }
 
     public function conversation(): BelongsTo
@@ -29,5 +29,15 @@ class Message extends Model
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
     }
 }

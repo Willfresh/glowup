@@ -10,6 +10,11 @@ use App\Models\Order;
  */
 class OrderUpdated extends GlowNotification
 {
+    public function category(): ?string
+    {
+        return 'orders';
+    }
+
     /**
      * @param  'confirmed'|'ready'|'cancelled'|'paid'  $event
      */

@@ -62,4 +62,11 @@ return [
     'sms_driver' => env('SMS_DRIVER', 'log'),
 
     'web_url' => env('GLOWUP_WEB_URL', 'http://localhost:3010'),
+
+    /*
+    | Contacts de l'équipe GlowUp montrés dans « Aide et contact » (§20).
+    | Vides tant que l'équipe ne les a pas fournis : l'appli masque alors les boutons.
+    */
+    'support_whatsapp' => env('SUPPORT_WHATSAPP'),
+    'support_email' => env('SUPPORT_EMAIL'),
 ];

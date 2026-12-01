@@ -61,7 +61,7 @@ class SalonController extends ProController
         $salon->fill($data);
 
         // Un salon refusé repasse en revue après correction.
-        if ($salon->status === 'rejected' && $salon->isDirty()) {
+        if ($salon->status === 'rejected' && $salon->isDirty(array_diff(array_keys($data), ['away_message']))) {
             $salon->status = 'pending';
         }
         $salon->save();
@@ -131,6 +131,8 @@ class SalonController extends ProController
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:'.self::TOGO['lat'][0].','.self::TOGO['lat'][1]],
             'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:'.self::TOGO['lng'][0].','.self::TOGO['lng'][1]],
             'seats' => ['sometimes', 'integer', 'min:1', 'max:30'],
+            // Message d'absence automatique (§20, H5) ; vide = texte par défaut.
+            'away_message' => ['sometimes', 'nullable', 'string', 'max:280'],
         ]);
     }
 

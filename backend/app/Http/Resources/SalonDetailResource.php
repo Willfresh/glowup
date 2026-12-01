@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\MessagingService;
 use App\Services\ReviewService;
 use App\Support\Media;
 use App\Support\Thumbs;
@@ -17,6 +18,8 @@ class SalonDetailResource extends SalonResource
             'phone' => $this->phone,
             'address' => $this->address,
             'seats' => $this->seats,
+            // « Répond en général en … » (§20) : médiane des 60 derniers jours, null avant 3 réponses.
+            'response_minutes' => MessagingService::responseMinutes($this->resource),
             // Route publique : on lit le jeton s'il est fourni, sans l'exiger.
             'is_favorite' => ($user = auth('sanctum')->user())
                 ? $user->favorites()->whereKey($this->id)->exists()

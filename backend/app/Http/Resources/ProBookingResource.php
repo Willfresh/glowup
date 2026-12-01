@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Booking;
+use App\Support\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -32,6 +33,9 @@ class ProBookingResource extends JsonResource
             'client' => [
                 'name' => $this->user?->name ?? $this->client_name,
                 'phone' => $this->user?->phone ?? $this->client_phone,
+                'photo' => Media::url($this->user?->photo),
+                // H7 : profil beauté seulement si la cliente l'a accepté.
+                'beauty_profile' => $this->user?->share_beauty_profile && $this->user->beauty_profile ? $this->user->beauty_profile : null,
             ],
             'service' => $this->whenLoaded('service', fn () => [
                 'id' => $this->service->id,

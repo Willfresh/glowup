@@ -7,6 +7,11 @@ use App\Models\Order;
 /** Salon : une cliente vient de commander des articles (à confirmer). */
 class NewOrder extends GlowNotification
 {
+    public function category(): ?string
+    {
+        return 'orders';
+    }
+
     public function __construct(public Order $order)
     {
         $this->sendAfterCommit();
