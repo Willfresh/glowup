@@ -96,4 +96,20 @@ void main() {
     expect(s.month.noShow, 1);
     expect(s.topServices.first.name, 'Tresses');
   });
+
+  test('profil beauté partagé : lignes lisibles, champs vides ignorés (§20, H7)', () {
+    final b = ProBooking.fromJson({
+      'reference': 'GU1', 'status': 'confirmed', 'payment_status': 'paid', 'price': 5000,
+      'starts_at': '2026-12-08T10:00:00Z', 'ends_at': '2026-12-08T11:00:00Z',
+      'client': {'name': 'Ama Mensah', 'beauty_profile': {'hair_type': 'crépus', 'sensitivities': 'Allergie au henné', 'preferences': ' '}},
+      'service': {'name': 'Tresses'},
+    });
+    expect(b.beautyLines, ['Type de cheveux : crépus', 'Sensibilités, allergies : Allergie au henné']);
+    final none = ProBooking.fromJson({
+      'reference': 'GU2', 'status': 'confirmed', 'payment_status': 'paid', 'price': 5000,
+      'starts_at': '2026-12-08T10:00:00Z', 'ends_at': '2026-12-08T11:00:00Z',
+      'client': {'name': 'Ama', 'beauty_profile': null}, 'service': {'name': 'Tresses'},
+    });
+    expect(none.beautyLines, isEmpty);
+  });
 }

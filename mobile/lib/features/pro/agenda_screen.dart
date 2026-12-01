@@ -182,6 +182,24 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.sm),
                 child: Text('Note : « ${b.note} »', style: Theme.of(ctx).textTheme.bodyMedium),
               ),
+            // Profil beauté partagé par la cliente (H7).
+            if (b.beautyLines.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.sm),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(color: ctx.colors.bg, borderRadius: AppRadius.small),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('PROFIL BEAUTÉ', style: Theme.of(ctx).textTheme.labelSmall?.copyWith(letterSpacing: 1)),
+                      const SizedBox(height: AppSpacing.xxs),
+                      for (final line in b.beautyLines) Text(line, style: Theme.of(ctx).textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+              ),
             // Cliente avec un compte : on peut lui écrire dans GlowUp.
             if (!b.addedBySalon)
               GlowSheetOption(

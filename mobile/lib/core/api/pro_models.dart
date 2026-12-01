@@ -191,7 +191,14 @@ class ProBooking {
     this.cancelledBy,
     this.source = 'app',
     this.note,
+    this.beautyProfile = const {},
   });
+
+  /// Profil beauté de la cliente, seulement si elle a accepté de le partager (§20, H7).
+  final Map<String, String> beautyProfile;
+
+  /// Lignes lisibles du profil beauté (« Cheveux : crépus, mi-longs »…).
+  List<String> get beautyLines => beautyProfileLines(beautyProfile);
 
   final String reference;
   final String status;
@@ -255,6 +262,10 @@ class ProBooking {
       cancelledBy: _str(j['cancelled_by']),
       source: '${j['source'] ?? 'app'}',
       note: _str(j['note']),
+      beautyProfile: {
+        for (final e in ((client['beauty_profile'] as Map?) ?? const {}).entries)
+          if (e.value != null && '${e.value}'.trim().isNotEmpty) '${e.key}': '${e.value}',
+      },
     );
   }
 }
@@ -314,3 +325,16 @@ class ProStats {
     ratingCount: _int(j['rating_count']),
   );
 }
+
+/// Profil beauté (§20) : libellés des champs, dans l'ordre d'affichage.
+const beautyFieldLabels = {
+  'hair_type': 'Type de cheveux',
+  'hair_length': 'Longueur',
+  'sensitivities': 'Sensibilités, allergies',
+  'preferences': 'Préférences',
+};
+
+List<String> beautyProfileLines(Map<String, String> profile) => [
+  for (final e in beautyFieldLabels.entries)
+    if ((profile[e.key] ?? '').trim().isNotEmpty) '${e.value} : ${profile[e.key]!.trim()}',
+];

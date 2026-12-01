@@ -13,6 +13,7 @@ import '../auth/auth_controller.dart';
 import '../bookings/booking_repository.dart';
 import '../reviews/review_widgets.dart';
 import '../map/salon_map.dart';
+import '../messages/messages.dart';
 import '../messages/messages_screens.dart';
 import '../shop/shop_widgets.dart';
 import 'salon_repository.dart';
@@ -21,12 +22,15 @@ import 'salon_widgets.dart';
 /// Fiche salon : photo héros plein écran, panneau qui remonte, barre basse
 /// « prix + Réserver » (même grammaire que la fiche produit de référence).
 class SalonDetailScreen extends ConsumerStatefulWidget {
-  const SalonDetailScreen({super.key, required this.slug, this.serviceId});
+  const SalonDetailScreen({super.key, required this.slug, this.serviceId, this.at});
 
   final String slug;
 
   /// Prestation déjà choisie (« Reprendre ce rendez-vous », créneau proposé).
   final int? serviceId;
+
+  /// Créneau proposé par le salon dans la messagerie (§20) : la réservation s'ouvre dessus.
+  final DateTime? at;
 
   @override
   ConsumerState<SalonDetailScreen> createState() => _SalonDetailScreenState();
@@ -34,6 +38,25 @@ class SalonDetailScreen extends ConsumerStatefulWidget {
 
 class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
   late int? _serviceId = widget.serviceId;
+
+  /// Le créneau proposé n'ouvre la réservation qu'une fois.
+  bool _proposedOpened = false;
+
+  void _openProposedSlot(SalonDetail salon) {
+    final at = widget.at;
+    if (_proposedOpened || at == null || _serviceId == null) return;
+    if (!salon.services.any((s) => s.id == _serviceId)) return;
+    _proposedOpened = true;
+    final local = at.toLocal();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _book(
+        salon,
+        date: DateTime(local.year, local.month, local.day),
+        slot: Slot(time: DateFormat('HH:mm').format(local), startsAt: at),
+      );
+    });
+  }
 
   /// État local du cœur (optimiste) ; `null` = valeur venue de l'API.
   bool? _favorite;
@@ -105,7 +128,10 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
     return Scaffold(
       backgroundColor: c.surface,
       body: async.when(
-        data: (salon) => _content(context, salon),
+        data: (salon) {
+          _openProposedSlot(salon);
+          return _content(context, salon);
+        },
         loading: () => const GlowLoaderCentered(),
         error: (e, _) => SafeArea(
           child: GlowErrorState(message: '$e', onRetry: () => ref.invalidate(salonDetailProvider(widget.slug))),
@@ -198,6 +224,16 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
                       ],
                       const SizedBox(height: AppSpacing.md),
                       ContactSalonRow(slug: widget.slug, salonName: s.name, phone: salon.phone),
+                      if (responseTimeLabel(salon.responseMinutes) case final label?) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Row(
+                          children: [
+                            Icon(IconsaxPlusLinear.message_text, size: 16, color: c.inkMuted),
+                            const SizedBox(width: AppSpacing.xxs),
+                            Expanded(child: Text(label, style: t.bodySmall?.copyWith(color: c.inkMuted))),
+                          ],
+                        ),
+                      ],
                       _NextSlotsCard(
                         slug: widget.slug,
                         serviceId: _serviceId,

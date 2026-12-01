@@ -17,6 +17,7 @@ import 'features/home/home_screen.dart';
 import 'features/notifications/notifications.dart';
 import 'features/location/area_chooser.dart';
 import 'features/messages/messages.dart';
+import 'features/messages/chat_attachments.dart';
 import 'features/messages/messages_screens.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/pro/agenda_screen.dart';
@@ -56,6 +57,8 @@ final appRouter = GoRouter(
       builder: (_, s) => SalonDetailScreen(
         slug: s.pathParameters['slug']!,
         serviceId: int.tryParse(s.uri.queryParameters['service'] ?? ''),
+        // Créneau proposé dans la messagerie (§20) : la réservation s'ouvre dessus.
+        at: DateTime.tryParse(s.uri.queryParameters['at'] ?? ''),
       ),
     ),
     // Boutique des salons (CONCEPTION §18).
@@ -103,6 +106,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
     GoRoute(path: '/profile/delete', builder: (_, _) => const DeleteAccountScreen()),
     GoRoute(path: '/pro/reviews', builder: (_, _) => const ProReviewsScreen()),
+    GoRoute(path: '/pro/quick-replies', builder: (_, _) => const QuickRepliesScreen()),
     GoRoute(path: '/pro/setup', builder: (_, _) => const SalonFormScreen()),
     GoRoute(
       path: '/pro/salon/edit',

@@ -221,9 +221,13 @@ class SalonDetail {
     required this.reviews,
     this.isFavorite = false,
     this.productsCount = 0,
+    this.responseMinutes,
   });
 
   final bool isFavorite;
+
+  /// Délai de réponse habituel du salon dans la messagerie (§20) ; null avant 3 réponses.
+  final int? responseMinutes;
 
   /// Articles en vente dans la boutique du salon (CONCEPTION §18).
   final int productsCount;
@@ -243,6 +247,7 @@ class SalonDetail {
     summary: SalonSummary.fromJson(j),
     isFavorite: j['is_favorite'] == true,
     productsCount: _int(j['products_count']),
+    responseMinutes: (j['response_minutes'] as num?)?.toInt(),
     description: j['description'] as String?,
     phone: j['phone'] as String?,
     address: j['address'] as String?,
