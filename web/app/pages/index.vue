@@ -103,17 +103,17 @@ onMounted(() => {
       })
     }
 
-    // Le moment spectaculaire : le peigne se lève pendant que la section arrive à l'écran
-    // (pas d'épinglage, pas d'écran café vide) : dents-photos du centre vers les bords,
-    // tête du peigne, soleil. Tout est en place quand le haut de la section atteint ~20 % de l'écran.
-    const tl = gsap.timeline({
-      scrollTrigger: { trigger: lever.value, start: 'top 85%', end: 'top 20%', scrub: 0.4 },
-    })
-    tl.from('.tooth', { scaleY: 0, transformOrigin: 'bottom', duration: duration.scene, ease: ease.out, stagger: { each: stagger * 2, from: 'center' } })
-      .from('.comb-head', { scaleX: 0, duration: duration.enter, ease: ease.out }, '<0.2')
-      .from('.comb-glow', { opacity: 0, scale: 0.6, duration: duration.scene, ease: ease.out }, '>-0.4')
-      .from('.lever__text .rv-line > span', { yPercent: 110, duration: duration.enter, stagger: stagger * 3 }, '<')
-      .from('.lever__text p', { y: 30, opacity: 0, duration: duration.enter }, '>-0.3')
+    // Le moment spectaculaire, sans épinglage ni écran café vide :
+    // 1. le titre de la section apparaît dès qu'elle arrive (animation courte, non liée au défilement) ;
+    // 2. quand le pied du peigne entre à l'écran, sa tête s'étire puis les dents-photos montent
+    //    du centre vers les bords et le soleil s'allume, au rythme du défilement (~45 % d'écran).
+    gsap.timeline({ scrollTrigger: { trigger: lever.value, start: 'top 75%' }, defaults: { ease: ease.expo } })
+      .from('.lever__text .rv-line > span', { yPercent: 110, duration: duration.scene, stagger: stagger * 3 })
+      .from('.lever__text p', { y: 30, opacity: 0, duration: duration.page }, '-=0.8')
+    gsap.timeline({ scrollTrigger: { trigger: '.comb', start: 'bottom bottom', end: 'bottom 55%', scrub: 0.4 } })
+      .from('.comb-head', { scaleX: 0, duration: duration.enter, ease: ease.out })
+      .from('.tooth', { scaleY: 0, transformOrigin: 'bottom', duration: duration.scene, ease: ease.out, stagger: { each: stagger * 2, from: 'center' } }, '-=0.3')
+      .from('.comb-glow', { opacity: 0, scale: 0.6, duration: duration.scene, ease: ease.out }, '>-0.6')
 
     // Comment ça marche : le fil se remplit au fil de la lecture.
     gsap.from('.how__fill', { scaleY: 0, transformOrigin: 'top', ease: 'none', scrollTrigger: { trigger: '.how__steps', start: 'top 60%', end: 'bottom 60%', scrub: true } })
