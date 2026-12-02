@@ -285,7 +285,9 @@ const slotWhen = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'l
 
     <section class="chat card">
       <div ref="list" class="chat__list" aria-live="polite">
-        <p v-if="loading" class="muted center">Chargement…</p>
+        <div v-if="loading" class="chat__skel" role="status" aria-label="Chargement de la conversation">
+          <span v-for="(w, i) in [62, 48, 72, 40, 56]" :key="i" class="skeleton" :class="{ 'is-mine': i % 2 }" :style="{ width: `${w}%` }" />
+        </div>
         <p v-else-if="loadError" class="error center">{{ loadError }}</p>
         <p v-else-if="!messages.length" class="muted center">
           {{ pro ? 'Écrivez votre message : la cliente est prévenue.' : 'Posez votre question, joignez une photo du modèle voulu : le salon vous répond ici, et vous êtes prévenue dès qu\'il répond.' }}
@@ -367,7 +369,9 @@ const slotWhen = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'l
     <dialog ref="picker" class="dialog" @click.self="picker?.close()">
       <div class="dialog__body">
         <h2>{{ pickerMode === 'product' ? 'Quel article ?' : pickerMode === 'slot' ? 'Proposer un créneau' : 'Quelle prestation ?' }}</h2>
-        <p v-if="pickerItems === null" class="muted">Chargement…</p>
+        <div v-if="pickerItems === null" class="picklist" role="status" aria-label="Chargement">
+          <span v-for="i in 4" :key="i" class="skeleton pick__skel" />
+        </div>
         <p v-else-if="!pickerItems.length" class="muted">{{ pickerMode === 'product' ? 'Pas encore d\'article en vente.' : 'Aucune prestation.' }}</p>
         <template v-else-if="pickerMode !== 'slot' || !slotService">
           <p v-if="pickerMode === 'slot'" class="muted small">Pour quelle prestation ?</p>
@@ -424,6 +428,10 @@ const slotWhen = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'l
 .day span { font-size: var(--step--2); color: var(--color-ink-muted); background: var(--color-bg); border-radius: var(--radius-pill); padding: 4px var(--space-3); }
 .auto { align-self: center; text-align: center; max-width: 80%; }
 .auto p { margin: 2px 0 0; font-style: italic; color: var(--color-ink-muted); font-size: var(--step--1); }
+.chat__skel { display: flex; flex-direction: column; gap: var(--space-3); }
+.chat__skel .skeleton { height: 44px; align-self: flex-start; }
+.chat__skel .skeleton.is-mine { align-self: flex-end; }
+.pick__skel { height: 64px; }
 .bubble { align-self: flex-start; max-width: 78%; background: var(--color-bg); border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); display: grid; gap: var(--space-2); }
 .bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble .is-hidden { font-style: italic; }

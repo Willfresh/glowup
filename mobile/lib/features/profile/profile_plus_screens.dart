@@ -13,6 +13,7 @@ import '../auth/auth_controller.dart';
 import '../location/search_area.dart';
 import '../shop/shop.dart';
 import 'profile_plus.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Écrans du profil haut de gamme (CONCEPTION §20) et composants de réglages.
 
@@ -956,7 +957,7 @@ class AddressesScreen extends ConsumerWidget {
       children: [
         const SizedBox(height: AppSpacing.md),
         list.when(
-          loading: () => const Padding(padding: EdgeInsets.all(AppSpacing.xl), child: GlowLoaderCentered()),
+          loading: () => const SkeletonList(count: 3, leading: SkeletonLeading.square, padding: EdgeInsets.zero, shrinkWrap: true),
           error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(savedAddressesProvider)),
           data: (items) => items.isEmpty
               ? const GlowEmptyState(

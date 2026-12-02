@@ -23,6 +23,7 @@ import '../profile/legal_links.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
 import 'salon_position.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Les images sont réduites sur le téléphone avant l'envoi (réseau mobile, S8).
 const _maxImageSide = 1600.0;
@@ -102,7 +103,12 @@ class _MySalonScreenState extends ConsumerState<MySalonScreen> {
       body: SafeArea(
         bottom: false,
         child: salon.when(
-          loading: () => const GlowLoaderCentered(),
+          loading: () => SkeletonPage(
+            back: false,
+            count: 4,
+            leading: SkeletonLeading.square,
+            top: [GlowSkeleton(height: 180, radius: AppRadius.card), const SizedBox(height: AppSpacing.gap)],
+          ),
           error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proSalonProvider)),
           data: (s) {
             if (s == null) return const NoSalonYet();

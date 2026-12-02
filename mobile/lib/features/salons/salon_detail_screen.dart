@@ -18,6 +18,7 @@ import '../messages/messages_screens.dart';
 import '../shop/shop_widgets.dart';
 import 'salon_repository.dart';
 import 'salon_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Fiche salon : photo héros plein écran, panneau qui remonte, barre basse
 /// « prix + Réserver » (même grammaire que la fiche produit de référence).
@@ -132,7 +133,7 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
           _openProposedSlot(salon);
           return _content(context, salon);
         },
-        loading: () => const GlowLoaderCentered(),
+        loading: () => const SkeletonDetail(),
         error: (e, _) => SafeArea(
           child: GlowErrorState(message: '$e', onRetry: () => ref.invalidate(salonDetailProvider(widget.slug))),
         ),
@@ -691,7 +692,7 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
                         ],
                       ),
                     ),
-              loading: () => const GlowLoaderCentered(),
+              loading: () => const SkeletonChips(),
               error: (e, _) => Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
                 child: Text('$e', style: t.bodyMedium?.copyWith(color: c.danger)),

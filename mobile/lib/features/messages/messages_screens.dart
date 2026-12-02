@@ -18,6 +18,7 @@ import '../profile/profile_screen.dart';
 import '../salons/salon_widgets.dart';
 import 'chat_attachments.dart';
 import 'messages.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// « 09:14 » aujourd'hui, « hier », sinon « 3 déc. ».
 String _when(DateTime? d) {
@@ -158,7 +159,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
               child: RefreshIndicator(
                 onRefresh: () => ref.refresh(provider.future),
                 child: list.when(
-                  loading: () => const GlowLoaderCentered(),
+                  loading: () => const SkeletonList(count: 7),
                   error: (e, _) => ListView(
                     children: [GlowErrorState(message: '$e', onRetry: () => ref.invalidate(provider))],
                   ),
@@ -580,7 +581,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             Expanded(
               child: _loading
-                  ? const GlowLoaderCentered()
+                  ? const SkeletonChat()
                   : _error != null
                   ? GlowErrorState(message: _error!, onRetry: _load)
                   : _messages.isEmpty

@@ -74,7 +74,9 @@ defineExpose({ open })
       </label>
 
       <div class="list">
-        <p v-if="pending" class="muted">Chargement des villes…</p>
+        <div v-if="pending" class="list__skel" role="status" aria-label="Chargement des villes">
+          <span v-for="i in 5" :key="i" class="skeleton" />
+        </div>
         <button v-if="!filter" type="button" class="city" :class="{ 'is-active': !area }" @click="pick(null)">
           <span><strong>Tout le Togo</strong><span class="muted small">Les mieux notés, toutes villes</span></span>
           <AppIcon v-if="!area" name="check" />
@@ -113,6 +115,9 @@ defineExpose({ open })
 .search :deep(.icon) { position: absolute; left: var(--space-4); top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); }
 .search .input { padding-left: calc(var(--space-4) * 2 + 20px); width: 100%; }
 .list { display: grid; gap: var(--space-1); overflow: auto; max-height: 36dvh; }
+.list__skel { display: grid; gap: var(--space-2); padding: var(--space-2); }
+.list__skel .skeleton { height: 44px; }
+.list__skel .skeleton:nth-child(odd) { width: 70%; }
 .list__sep { margin: var(--space-3) 0 var(--space-1); }
 .city { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-2); border: 0;
   border-radius: var(--radius-md); background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }

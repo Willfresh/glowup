@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import 'search_area.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Libellé court de la zone : « Autour de moi », « Kpalimé »…
 String areaLabel(SearchArea? area) => switch (area) {
@@ -88,7 +89,7 @@ class _AreaChooserState extends ConsumerState<AreaChooser> {
       GlowSearchField(controller: _filter, hint: 'Rechercher une ville', onChanged: (_) => setState(() {})),
       const SizedBox(height: AppSpacing.sm),
       ...cities.when(
-        loading: () => [const Padding(padding: EdgeInsets.all(AppSpacing.xl), child: GlowLoaderCentered())],
+        loading: () => [const SkeletonList(count: 5, leading: SkeletonLeading.none, lines: 1, padding: EdgeInsets.zero, shrinkWrap: true)],
         error: (e, _) => [GlowErrorState(message: '$e', onRetry: () => ref.invalidate(citiesProvider(true)))],
         data: (all) {
           final shown = [
@@ -387,7 +388,7 @@ class _CityPickerState extends ConsumerState<_CityPicker> {
         ),
         Expanded(
           child: cities.when(
-            loading: () => const GlowLoaderCentered(),
+            loading: () => const SkeletonList(count: 8, leading: SkeletonLeading.none, lines: 1),
             error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(citiesProvider(true))),
             data: (all) => ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xl),

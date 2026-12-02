@@ -12,6 +12,7 @@ import '../pro/pro_repository.dart';
 import '../salons/salon_repository.dart';
 import '../shop/shop.dart';
 import 'messages.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Pièces jointes de la messagerie (CONCEPTION §20) : photo, prestation, article,
 /// créneau proposé (salon), réponses rapides (salon).
@@ -189,7 +190,7 @@ class _SlotChooser extends ConsumerWidget {
           const GlowSheetTitle('Quelle heure ?', subtitle: 'Seuls les créneaux libres sont proposés.', padding: EdgeInsets.zero),
           const SizedBox(height: AppSpacing.md),
           slots.when(
-            loading: () => const Padding(padding: EdgeInsets.all(AppSpacing.lg), child: GlowLoaderCentered()),
+            loading: () => const SkeletonChips(),
             error: (e, _) => Text('$e', style: t.bodyMedium),
             data: (list) => list.isEmpty
                 ? Text('Aucun créneau libre ce jour-là.', style: t.bodyMedium)
@@ -289,7 +290,7 @@ class _QuickRepliesScreenState extends ConsumerState<QuickRepliesScreen> {
             const GlowScreenHeader(eyebrow: 'Messages', title: 'Réponses rapides', showBack: true),
             Expanded(
               child: _loading
-                  ? const GlowLoaderCentered()
+                  ? const SkeletonList(count: 5, leading: SkeletonLeading.none, lines: 1)
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xl),
                       children: [

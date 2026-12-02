@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../reviews/review_widgets.dart';
 import 'pro_repository.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Avis reçus par le salon. Le salon répond publiquement ; il ne peut pas supprimer un avis.
 class ProReviewsScreen extends ConsumerWidget {
@@ -86,7 +87,7 @@ class ProReviewsScreen extends ConsumerWidget {
               child: RefreshIndicator(
                 onRefresh: () => ref.refresh(proReviewsProvider.future),
                 child: reviews.when(
-                  loading: () => const GlowLoaderCentered(),
+                  loading: () => const SkeletonList(lines: 3),
                   error: (e, _) => ListView(
                     children: [GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proReviewsProvider))],
                   ),

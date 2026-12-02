@@ -14,6 +14,7 @@ import '../notifications/notifications.dart';
 import '../messages/messages_screens.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 const _agendaDays = 14;
 
@@ -60,7 +61,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       body: SafeArea(
         bottom: false,
         child: salon.when(
-          loading: () => const GlowLoaderCentered(),
+          loading: () => SkeletonPage(
+            back: false,
+            leading: SkeletonLeading.square,
+            top: [GlowSkeleton(height: 72, radius: AppRadius.card), const SizedBox(height: AppSpacing.gap)],
+          ),
           error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proSalonProvider)),
           data: (s) {
             if (s == null) return const NoSalonYet();
@@ -105,7 +110,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   child: RefreshIndicator(
                     onRefresh: () => ref.refresh(proAgendaProvider(day).future),
                     child: bookings.when(
-                      loading: () => const GlowLoaderCentered(),
+                      loading: () => const SkeletonList(count: 5, leading: SkeletonLeading.square),
                       error: (e, _) => ListView(
                         children: [
                           GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proAgendaProvider(day))),
@@ -556,7 +561,7 @@ class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
           const SizedBox(height: AppSpacing.md),
           const GlowFieldLabel('Heure'),
           slots.when(
-            loading: () => const GlowLoaderCentered(padding: EdgeInsets.all(AppSpacing.md)),
+            loading: () => const SkeletonChips(),
             error: (e, _) => Text('$e', style: t.bodySmall),
             data: (list) => list.isEmpty
                 ? Text('Plus de place ce jour-là pour cette prestation.', style: t.bodySmall)

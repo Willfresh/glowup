@@ -15,6 +15,7 @@ import '../pro/salon_screens.dart';
 import 'shop.dart';
 import 'shop_screens.dart';
 import 'shop_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Espace salon : articles de la boutique (ajout, photo, prix, disponible / épuisé).
 class ProProductsScreen extends ConsumerWidget {
@@ -29,7 +30,7 @@ class ProProductsScreen extends ConsumerWidget {
       backgroundColor: c.bg,
       body: SafeArea(
         child: async.when(
-          loading: () => const GlowLoaderCentered(),
+          loading: () => const SkeletonPage(leading: SkeletonLeading.square, trailing: true),
           error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proProductsProvider)),
           data: (products) => RefreshIndicator(
             onRefresh: () => ref.refresh(proProductsProvider.future),
@@ -387,7 +388,7 @@ class _ProOrdersScreenState extends ConsumerState<ProOrdersScreen> {
             ),
             Expanded(
               child: async.when(
-                loading: () => const GlowLoaderCentered(),
+                loading: () => const SkeletonList(leading: SkeletonLeading.square, trailing: true),
                 error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proOrdersProvider(_open))),
                 data: (orders) => orders.isEmpty
                     ? GlowEmptyState(
@@ -496,7 +497,7 @@ class _ProOrderDetailScreenState extends ConsumerState<ProOrderDetailScreen> {
       return Scaffold(
         backgroundColor: c.bg,
         body: SafeArea(
-          child: _error != null ? GlowErrorState(message: '$_error', onRetry: _load) : const GlowLoaderCentered(),
+          child: _error != null ? GlowErrorState(message: '$_error', onRetry: _load) : const SkeletonPage(count: 3, leading: SkeletonLeading.square, trailing: true),
         ),
       );
     }

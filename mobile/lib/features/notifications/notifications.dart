@@ -9,6 +9,7 @@ import '../../core/api/api_client.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Notification du centre de notifications (API `/me/notifications`).
 class AppNotification {
@@ -199,7 +200,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               child: RefreshIndicator(
                 onRefresh: () => ref.read(notificationsProvider.notifier).refresh(),
                 child: state.when(
-                  loading: () => const GlowLoaderCentered(),
+                  loading: () => const SkeletonList(count: 7),
                   error: (e, _) => ListView(
                     children: [GlowErrorState(message: '$e', onRetry: () => ref.invalidate(notificationsProvider))],
                   ),

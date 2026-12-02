@@ -20,6 +20,7 @@ import '../profile/profile_plus.dart';
 import '../salons/salon_repository.dart';
 import 'shop.dart';
 import 'shop_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Boutique d'un salon : tous ses articles, filtre par catégorie, panier en bas.
 class SalonShopScreen extends ConsumerStatefulWidget {
@@ -46,7 +47,7 @@ class _SalonShopScreenState extends ConsumerState<SalonShopScreen> {
       body: SafeArea(
         bottom: false,
         child: async.when(
-          loading: () => const GlowLoaderCentered(),
+          loading: () => const SkeletonGrid(header: true),
           error: (e, _) =>
               GlowErrorState(message: '$e', onRetry: () => ref.invalidate(salonProductsProvider(widget.slug))),
           data: (all) {
@@ -137,7 +138,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return Scaffold(
       backgroundColor: c.surface,
       body: async.when(
-        loading: () => const GlowLoaderCentered(),
+        loading: () => const SkeletonDetail(photoHeight: 360, rows: 2),
         error: (e, _) => SafeArea(
           child: GlowErrorState(message: '$e', onRetry: () => ref.invalidate(productProvider(widget.id))),
         ),
@@ -734,7 +735,7 @@ class OrdersScreen extends ConsumerWidget {
             const GlowScreenHeader(title: 'Mes commandes', showBack: true),
             Expanded(
               child: async.when(
-                loading: () => const GlowLoaderCentered(),
+                loading: () => const SkeletonList(leading: SkeletonLeading.square, trailing: true),
                 error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(myOrdersProvider)),
                 data: (orders) => orders.isEmpty
                     ? GlowEmptyState(
@@ -934,7 +935,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       backgroundColor: c.bg,
       body: SafeArea(
         child: o == null
-            ? (_error != null ? GlowErrorState(message: '$_error', onRetry: _load) : const GlowLoaderCentered())
+            ? (_error != null ? GlowErrorState(message: '$_error', onRetry: _load) : const SkeletonPage(count: 3, leading: SkeletonLeading.square, trailing: true))
             : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(

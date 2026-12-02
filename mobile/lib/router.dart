@@ -34,6 +34,7 @@ import 'features/salons/salon_detail_screen.dart';
 import 'features/shop/pro_shop_screens.dart';
 import 'features/shop/shop_screens.dart';
 import 'features/splash/splash_screen.dart';
+import 'core/widgets/skeletons.dart';
 
 /// Navigation : visiteurs autorisés partout (découverte), la connexion est
 /// demandée au moment de réserver ou dans les onglets personnels.
@@ -254,7 +255,7 @@ class _WithSalon extends ConsumerWidget {
         .watch(proSalonProvider)
         .when(
           data: (s) => s == null ? const SalonFormScreen() : builder(s),
-          loading: () => const Scaffold(body: GlowLoaderCentered()),
+          loading: () => const Scaffold(body: SafeArea(child: SkeletonPage(leading: SkeletonLeading.none))),
           error: (e, _) => Scaffold(
             body: GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proSalonProvider)),
           ),

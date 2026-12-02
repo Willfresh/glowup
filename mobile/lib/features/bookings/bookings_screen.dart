@@ -13,6 +13,7 @@ import '../salons/salon_widgets.dart';
 import 'booking_repository.dart';
 import 'booking_widgets.dart';
 import '../reviews/review_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Mes rendez-vous : à venir / passés.
 class BookingsScreen extends ConsumerStatefulWidget {
@@ -89,7 +90,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                         ).entrance(context, i),
                       );
                     },
-                    loading: () => const GlowLoaderCentered(),
+                    loading: () => const SkeletonList(leading: SkeletonLeading.square, lines: 3),
                     error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(myBookingsProvider)),
                   ),
                 ),
@@ -247,7 +248,14 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
               return GlowErrorState(message: '${snap.error}', onRetry: _reload);
             }
             final b = snap.data;
-            if (b == null) return const GlowLoaderCentered();
+            if (b == null) {
+              return SkeletonPage(
+                count: 3,
+                leading: SkeletonLeading.none,
+                trailing: true,
+                top: [GlowSkeleton(height: 150, radius: AppRadius.card), const SizedBox(height: AppSpacing.gap)],
+              );
+            }
             return ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.xxl),
               children: [

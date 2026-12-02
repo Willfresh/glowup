@@ -14,6 +14,7 @@ import '../salons/salon_repository.dart';
 import '../salons/salon_widgets.dart';
 import '../shop/shop.dart';
 import '../shop/shop_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Filtres courants de l'onglet Explorer (partagés avec l'accueil).
 final exploreQueryProvider = StateProvider<SalonQuery>((_) => const SalonQuery());
@@ -132,7 +133,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         const SizedBox(height: AppSpacing.sm),
         Expanded(
           child: results.when(
-            loading: () => const GlowLoaderCentered(),
+            loading: () => const SkeletonGrid(),
             error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(productSearchProvider(query))),
             data: (items) => items.isEmpty
                 ? ListView(

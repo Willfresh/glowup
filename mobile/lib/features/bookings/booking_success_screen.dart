@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/ui.dart';
 import 'booking_repository.dart';
 import 'booking_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Confirmation après paiement : le seul « moment fort » animé du parcours.
 class BookingSuccessScreen extends ConsumerWidget {
@@ -63,7 +64,7 @@ class BookingSuccessScreen extends ConsumerWidget {
               ),
             ],
           ),
-          loading: () => const GlowLoaderCentered(),
+          loading: () => const SkeletonPage(back: false, count: 3, leading: SkeletonLeading.none),
           error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(_bookingProvider(reference))),
         ),
       ),

@@ -10,6 +10,7 @@ import '../../core/widgets/ui.dart';
 import '../salons/salon_repository.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 const _durations = [15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360];
 
@@ -30,7 +31,7 @@ class ServicesScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: salon.when(
-          loading: () => const GlowLoaderCentered(),
+          loading: () => const SkeletonPage(leading: SkeletonLeading.none, trailing: true),
           error: (e, _) => GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proSalonProvider)),
           data: (s) {
             if (s == null) return const NoSalonYet();

@@ -12,6 +12,7 @@ import '../../core/widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import 'booking_repository.dart';
 import 'booking_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Paiement d'une réservation : récapitulatif, moyen de paiement, attente de
 /// validation sur le téléphone (statut vérifié auprès de l'API), puis succès.
@@ -158,7 +159,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       backgroundColor: c.bg,
       body: SafeArea(
         child: booking == null
-            ? (_loadError != null ? GlowErrorState(message: '$_loadError', onRetry: _load) : const GlowLoaderCentered())
+            ? (_loadError != null ? GlowErrorState(message: '$_loadError', onRetry: _load) : const SkeletonPage(count: 3, leading: SkeletonLeading.none, trailing: true))
             : ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.xxl),
                 children: [

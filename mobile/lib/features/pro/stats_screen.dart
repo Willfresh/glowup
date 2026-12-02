@@ -8,6 +8,7 @@ import '../../core/widgets/ui.dart';
 import '../salons/salon_widgets.dart';
 import 'pro_repository.dart';
 import 'pro_widgets.dart';
+import '../../core/widgets/skeletons.dart';
 
 /// Revenus : RDV payés confirmés ou honorés (annulés et absents exclus).
 class StatsScreen extends ConsumerWidget {
@@ -26,13 +27,13 @@ class StatsScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ref.watch(proSalonProvider).isLoading
-            ? const GlowLoaderCentered()
+            ? const SkeletonStats(header: true)
             : salon == null
             ? const NoSalonYet()
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(proStatsProvider.future),
                 child: stats.when(
-                  loading: () => const GlowLoaderCentered(),
+                  loading: () => const SkeletonStats(),
                   error: (e, _) => ListView(
                     children: [GlowErrorState(message: '$e', onRetry: () => ref.invalidate(proStatsProvider))],
                   ),
