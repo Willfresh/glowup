@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
- * T-Money / Flooz via PayGate Global (Togo).
+ * Mixx / Flooz via PayGate Global (Togo).
  *
  * ⚠ À valider avec la documentation officielle et un compte marchand avant la
  * mise en production (noms de champs, codes de statut) : non testé en réel.
@@ -38,7 +38,7 @@ class PayGateGateway implements PaymentGateway
 
         return [
             'provider_ref' => $this->identifier($payment),
-            'instructions' => 'Validez le paiement sur votre téléphone ('.($method === 'flooz' ? 'Flooz' : 'T-Money').').',
+            'instructions' => 'Validez le paiement sur votre téléphone ('.($method === 'flooz' ? 'Flooz' : 'Mixx').').',
             'redirect_url' => null,
         ];
     }

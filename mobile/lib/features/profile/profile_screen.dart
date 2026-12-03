@@ -136,7 +136,7 @@ class ProfileScreen extends ConsumerWidget {
                     title: 'Mobile money',
                     subtitle: user.paymentPhone == null
                         ? 'Numéro prérempli au paiement'
-                        : '${user.paymentProvider == 'flooz' ? 'Flooz' : 'T-Money'} · ${user.paymentPhone}',
+                        : '${user.paymentProvider == 'flooz' ? 'Flooz' : 'Mixx'} · ${user.paymentPhone}',
                     onTap: () => context.push('/profile/payment'),
                   ),
                   SettingsTile(

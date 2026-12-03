@@ -20,7 +20,7 @@ const gallery = computed(() => [salon.value.cover, ...salon.value.photos].filter
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 useSeoMeta({
   title: () => `${salon.value.name} · ${salonTypes[salon.value.type] ?? 'Salon'} à ${place.value} · GlowUp`,
-  description: () => `${salon.value.description ?? ''} Réservez en ligne${salon.value.price_from ? `, dès ${formatMoney(salon.value.price_from)}` : ''}. Paiement T-Money ou Flooz.`.trim(),
+  description: () => `${salon.value.description ?? ''} Réservez en ligne${salon.value.price_from ? `, dès ${formatMoney(salon.value.price_from)}` : ''}. Paiement Mixx ou Flooz.`.trim(),
   ogTitle: () => salon.value.name,
   ogImage: () => salon.value.cover,
   ogType: 'website',
@@ -321,7 +321,7 @@ const durationLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60
           {{ booking ? 'Réservation…' : slot ? `Réserver à ${slots?.find((s) => s.starts_at === slot)?.time ?? ''}` : 'Choisissez un horaire' }}
         </button>
         <button v-if="service" type="button" class="link book__change" @click="serviceId = null">Changer de prestation</button>
-        <p class="muted small">Paiement T-Money ou Flooz à l'étape suivante. {{ slot ? cancellationNote(slot) : "Annulation gratuite jusqu'à 24 h avant." }}</p>
+        <p class="muted small">Paiement Mixx ou Flooz à l'étape suivante. {{ slot ? cancellationNote(slot) : "Annulation gratuite jusqu'à 24 h avant." }}</p>
       </aside>
     </div>
 

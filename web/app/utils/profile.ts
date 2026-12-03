@@ -59,7 +59,7 @@ export function passwordStrength(p: string): number {
 
 /** Questions fréquentes : uniquement les règles réelles de GlowUp (CONCEPTION). */
 export const faq: [string, string][] = [
-  ['Comment réserver ?', 'Choisissez un salon, une prestation puis un créneau libre. Le créneau vous est gardé 15 minutes le temps de payer en T-Money ou Flooz.'],
+  ['Comment réserver ?', 'Choisissez un salon, une prestation puis un créneau libre. Le créneau vous est gardé 15 minutes le temps de payer en Mixx ou Flooz.'],
   ['Puis-je annuler un rendez-vous ?', "Oui, gratuitement jusqu'à 24 h avant. Si vous aviez payé, GlowUp vous rembourse. Moins de 24 h avant, appelez directement le salon."],
   ['Et si le salon annule ?', 'Vous êtes prévenue tout de suite et, si vous aviez payé, GlowUp vous rembourse.'],
   ['Les salons sont-ils vérifiés ?', "Oui : l'équipe GlowUp valide chaque salon (photos, prestations, prix, horaires) avant qu'il soit visible."],

@@ -67,6 +67,15 @@ class PaymentTest extends TestCase
         $this->assertNotEmpty($res->json('data.instructions'));
     }
 
+    public function test_card_is_not_open_yet_and_points_to_the_current_mobile_money_names(): void
+    {
+        config(['glowup.payment_driver' => 'live']);
+
+        $this->pay(['method' => 'card', 'phone' => '+22890000001'])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Le paiement par carte arrive bientôt. Utilisez Mixx ou Flooz.');
+    }
+
     public function test_pay_validates_method_and_phone(): void
     {
         $this->pay(['method' => 'bitcoin'])->assertUnprocessable()->assertJsonValidationErrors(['method']);

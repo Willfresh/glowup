@@ -43,7 +43,7 @@ const _slides = [
   _Slide(
     'Paiement',
     'Payez simplement\nen mobile money',
-    'T-Money ou Flooz, confirmation immédiate et rappel avant votre rendez-vous.',
+    'Mixx ou Flooz, confirmation immédiate et rappel avant votre rendez-vous.',
   ),
 ];
 

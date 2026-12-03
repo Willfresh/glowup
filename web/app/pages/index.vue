@@ -8,9 +8,9 @@ const router = useRouter()
 
 useSeoMeta({
   title: 'GlowUp · Réservez coiffure, tresses, barbier et soins au Togo',
-  description: 'Trouvez un salon vérifié près de chez vous au Togo, choisissez votre créneau et payez en T-Money ou Flooz. Tresses, coupe, barbier, ongles, soins du visage.',
+  description: 'Trouvez un salon vérifié près de chez vous au Togo, choisissez votre créneau et payez en Mixx ou Flooz. Tresses, coupe, barbier, ongles, soins du visage.',
   ogTitle: 'GlowUp · Votre prochain glow-up, réservé en 2 minutes',
-  ogDescription: 'Salons de coiffure, barbiers et instituts vérifiés partout au Togo. Paiement T-Money et Flooz.',
+  ogDescription: 'Salons de coiffure, barbiers et instituts vérifiés partout au Togo. Paiement Mixx et Flooz.',
   ogImage: '/images/inspiration/01.webp',
 })
 
@@ -60,7 +60,7 @@ const ticker = computed(() => [...categories.map((c) => c.name), ...served.value
 // Comment ça marche : l'écran du téléphone suit l'étape lue.
 const steps = [
   { title: 'Choisissez votre créneau', text: 'Prestation, jour, heure : seuls les créneaux vraiment libres sont proposés. Le salon ne peut pas être réservé deux fois.', img: '/images/app/creneaux-clair.webp' },
-  { title: 'Payez en mobile money', text: 'T-Money ou Flooz, validés sur votre téléphone. Le créneau est gardé 15 minutes le temps de payer.', img: '/images/app/paiement-clair.webp' },
+  { title: 'Payez en mobile money', text: 'Mixx ou Flooz, validés sur votre téléphone. Le créneau est gardé 15 minutes le temps de payer.', img: '/images/app/paiement-clair.webp' },
   { title: 'Venez, on vous attend', text: 'Confirmation immédiate avec votre référence. Empêchement ? Annulation gratuite jusqu\'à 24 h avant.', img: '/images/app/reservation-confirmee.webp' },
 ]
 const activeStep = ref(0)
@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
           <span class="rv-line"><span>en 2&nbsp;minutes.</span></span>
         </h1>
         <div class="hero__after">
-          <p class="hero__lead">Tresses, coupe, barbier, ongles, soins : trouvez un salon près de chez vous, choisissez l'heure, payez en T-Money ou Flooz.</p>
+          <p class="hero__lead">Tresses, coupe, barbier, ongles, soins : trouvez un salon près de chez vous, choisissez l'heure, payez en Mixx ou Flooz.</p>
         </div>
         <form class="search hero__after" role="search" @submit.prevent="search">
           <label class="search__field">
@@ -275,7 +275,7 @@ onBeforeUnmount(() => {
     <section class="section facts">
       <div v-reveal class="fact" style="--rv-i: 0"><strong class="fact__big num"><span data-count="15">15</span> min</strong><p>Votre créneau est gardé le temps de payer. Personne ne peut le prendre.</p></div>
       <div v-reveal class="fact" style="--rv-i: 1"><strong class="fact__big num"><span data-count="24">24</span> h</strong><p>Annulation gratuite jusqu'à 24 heures avant le rendez-vous.</p></div>
-      <div v-reveal class="fact" style="--rv-i: 2"><strong class="fact__big">T-Money · Flooz</strong><p>Le paiement se valide sur votre téléphone, comme d'habitude.</p></div>
+      <div v-reveal class="fact" style="--rv-i: 2"><strong class="fact__big">Mixx · Flooz</strong><p>Le paiement se valide sur votre téléphone, comme d'habitude.</p></div>
     </section>
 
     <!-- 7. Pros -->

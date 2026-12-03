@@ -124,7 +124,7 @@ async function submit() {
                 <strong>{{ delivery ? 'À la livraison' : 'Au retrait' }}</strong><span class="muted small">{{ delivery ? 'En espèces ou mobile money, au livreur.' : 'En espèces ou mobile money, directement au salon.' }}</span>
               </button>
               <button type="button" role="radio" class="choice" :class="{ 'is-on': payOnline }" :aria-checked="payOnline" @click="payOnline = true">
-                <strong>En ligne</strong><span class="muted small">T-Money ou Flooz, une fois que le salon a confirmé avoir vos articles.</span>
+                <strong>En ligne</strong><span class="muted small">Mixx ou Flooz, une fois que le salon a confirmé avoir vos articles.</span>
               </button>
             </div>
             <div class="field">

@@ -20,7 +20,7 @@ useSeoMeta({ title: "Conditions d'utilisation · GlowUp", description: "Les règ
     <h2>3. Réservation et paiement</h2>
     <ul>
       <li>Le créneau choisi est gardé 15 minutes pendant le paiement. Sans paiement dans ce délai, il est libéré.</li>
-      <li>Le paiement se fait en T-Money ou Flooz. Le prix affiché au moment de la réservation est celui que vous payez.</li>
+      <li>Le paiement se fait en Mixx ou Flooz. Le prix affiché au moment de la réservation est celui que vous payez.</li>
       <li>Un rendez-vous ajouté directement par un salon (appel, cliente de passage) se règle au salon.</li>
       <li>Une même personne ne peut pas avoir deux rendez-vous qui se chevauchent.</li>
     </ul>

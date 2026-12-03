@@ -73,7 +73,7 @@ const heading = computed(() => {
 })
 useSeoMeta({
   title: () => `${heading.value} · GlowUp`,
-  description: () => `${salons.value.length} salons vérifiés. Réservez en ligne et payez en T-Money ou Flooz.`,
+  description: () => `${salons.value.length} salons vérifiés. Réservez en ligne et payez en Mixx ou Flooz.`,
 })
 </script>
 

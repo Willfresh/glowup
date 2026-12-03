@@ -30,7 +30,7 @@ enum _Step { choose, waiting }
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Booking? _booking;
   Object? _loadError;
-  // Mobile money par défaut du profil (§20), sinon T-Money et le numéro du compte.
+  // Mobile money par défaut du profil (§20), sinon Mixx et le numéro du compte.
   late String _method = ref.read(authProvider).valueOrNull?.paymentProvider ?? 'tmoney';
   late final _phone = TextEditingController(
     text: ref.read(authProvider).valueOrNull?.paymentPhone ?? ref.read(authProvider).valueOrNull?.phone ?? '',
@@ -199,8 +199,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       Text('MOYEN DE PAIEMENT', style: t.labelSmall),
       const SizedBox(height: AppSpacing.sm),
       _MethodTile(
-        label: 'T-Money',
-        subtitle: 'Mobile money Togocom',
+        label: 'Mixx',
+        subtitle: 'Mobile money Yas',
         icon: IconsaxPlusLinear.mobile,
         selected: _method == 'tmoney',
         onTap: () => setState(() => _method = 'tmoney'),
@@ -224,7 +224,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         controller: _phone,
         keyboardType: TextInputType.phone,
         decoration: InputDecoration(
-          hintText: 'Numéro ${_method == 'flooz' ? 'Flooz' : 'T-Money'} (+228…)',
+          hintText: 'Numéro ${_method == 'flooz' ? 'Flooz' : 'Mixx'} (+228…)',
           prefixIcon: const Icon(IconsaxPlusLinear.call),
           errorText: _phoneError,
         ),

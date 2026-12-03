@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Paiement d'une réservation : T-Money ou Flooz, attente de validation, démo simulable. */
+/** Paiement d'une réservation : Mixx ou Flooz, attente de validation, démo simulable. */
 definePageMeta({ middleware: 'client' })
 useSeoMeta({ title: 'Paiement · GlowUp', robots: 'noindex' })
 
@@ -10,7 +10,7 @@ const { error: toastError } = useToast()
 
 const booking = ref<any>(null)
 const loadError = ref('')
-// Mobile money par défaut du profil (§20), sinon T-Money et le numéro du compte.
+// Mobile money par défaut du profil (§20), sinon Mixx et le numéro du compte.
 const method = ref<'tmoney' | 'flooz'>(user.value?.payment_provider ?? 'tmoney')
 const phone = ref(user.value?.payment_phone ?? user.value?.phone ?? '')
 const busy = ref(false)
@@ -69,7 +69,7 @@ async function simulate(ok: boolean) {
     toastError(e.message)
   }
 }
-const methods = [{ v: 'tmoney', l: 'T-Money' }, { v: 'flooz', l: 'Flooz' }] as const
+const methods = [{ v: 'tmoney', l: 'Mixx' }, { v: 'flooz', l: 'Flooz' }] as const
 </script>
 
 <template>
@@ -100,7 +100,7 @@ const methods = [{ v: 'tmoney', l: 'T-Money' }, { v: 'flooz', l: 'Flooz' }] as c
               <button class="method" disabled>Carte · bientôt</button>
             </div>
             <div class="field">
-              <label for="phone">Numéro {{ method === 'tmoney' ? 'T-Money' : 'Flooz' }}</label>
+              <label for="phone">Numéro {{ method === 'tmoney' ? 'Mixx' : 'Flooz' }}</label>
               <input id="phone" v-model="phone" class="input" type="tel" placeholder="+228 90 00 00 00" autocomplete="tel">
             </div>
             <p class="muted small">{{ cancellationNote(booking.starts_at) }}</p>

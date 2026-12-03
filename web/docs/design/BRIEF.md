@@ -23,7 +23,7 @@ Chaleureux · fier · précis. On parle comme une amie qui connaît les bons sal
 2. **Catégories** : bande horizontale de grandes photos verticales (tresses, barbier, ongles…), une par catégorie.
 3. **Salons à la une** : vrais salons, vraies notes, prix « dès », tirés de l'API.
 4. **Comment ça marche** : un téléphone fixe à droite qui montre les vrais écrans de l'app, et trois étapes à gauche qui défilent (choisir, payer, venir).
-5. **Ce qui rassure (faits réels)** : chaque salon est vérifié par l'équipe, paiement T-Money ou Flooz, créneau gardé 15 min, annulation gratuite jusqu'à 24 h avant.
+5. **Ce qui rassure (faits réels)** : chaque salon est vérifié par l'équipe, paiement Mixx ou Flooz, créneau gardé 15 min, annulation gratuite jusqu'à 24 h avant.
 6. **Vous avez un salon ?** : section pleine largeur sur fond café, avec un appel « Créer mon espace pro ».
 7. **Pied de page** : villes et catégories (liens utiles au référencement), contact.
 
@@ -31,7 +31,7 @@ Chaleureux · fier · précis. On parle comme une amie qui connaît les bons sal
 - `/salons` : recherche et filtres.
 - `/salons/[slug]` : fiche salon rendue côté serveur pour Google, avec données structurées « BeautySalon » et image de partage = couverture.
 - `/tresses-lome`, `/barbier-lome`… : pages catégorie × ville pour le référencement.
-- **Réservation sur le web** : créneau → connexion ou inscription → paiement T-Money/Flooz → confirmation, avec la même API que l'app.
+- **Réservation sur le web** : créneau → connexion ou inscription → paiement Mixx/Flooz → confirmation, avec la même API que l'app.
 - `/pros` : page pour convaincre les salons de s'inscrire.
 
 ## Le moment spectaculaire (un seul)

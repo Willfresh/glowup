@@ -99,7 +99,7 @@ async function confirm(note: string) {
     dialog.value.busy = false
   }
 }
-const methodLabel = (m?: string) => ({ tmoney: 'T-Money', flooz: 'Flooz', card: 'Carte' } as Record<string, string>)[m ?? ''] ?? '—'
+const methodLabel = (m?: string) => ({ tmoney: 'Mixx', flooz: 'Flooz', card: 'Carte' } as Record<string, string>)[m ?? ''] ?? '—'
 </script>
 
 <template>
@@ -183,7 +183,7 @@ const methodLabel = (m?: string) => ({ tmoney: 'T-Money', flooz: 'Flooz', card: 
     </section>
     <ReasonDialog ref="orderDialog" title="Confirmer le remboursement de la commande ?"
                   :text="orderTarget ? `${formatMoney(orderTarget.amount)} à ${orderTarget.client.name} (${orderTarget.client.phone}).` : ''"
-                  label="Référence de l'opération (facultatif)" placeholder="Ex. : T-Money réf. 8841…"
+                  label="Référence de l'opération (facultatif)" placeholder="Ex. : Mixx réf. 8841…"
                   confirm="C'est remboursé" optional @confirm="confirmOrder" />
 
     <ReasonDialog ref="dupDialog" title="Confirmer le remboursement du doublon ?"
@@ -193,7 +193,7 @@ const methodLabel = (m?: string) => ({ tmoney: 'T-Money', flooz: 'Flooz', card: 
 
     <ReasonDialog ref="dialog" title="Confirmer le remboursement ?"
                   :text="target ? `${formatMoney(target.price)} à ${target.client.name} (${target.client.phone}).` : ''"
-                  label="Référence de l'opération (facultatif)" placeholder="Ex. : T-Money réf. 8841…"
+                  label="Référence de l'opération (facultatif)" placeholder="Ex. : Mixx réf. 8841…"
                   confirm="C'est remboursé" optional @confirm="confirm" />
   </div>
 </template>

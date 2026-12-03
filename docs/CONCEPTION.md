@@ -22,7 +22,7 @@ Ordre de travail suivi pour chaque module :
 2. Chercher : par ville, par proximité (GPS), par catégorie (coiffure femme, barbier, ongles, soins visage…).
 3. Fiche salon : photos, prestations (prix, durée), horaires, adresse sur carte, note moyenne, avis.
 4. Réserver : choisir prestation → jour → créneau libre → récapitulatif.
-5. Payer : mobile money (T-Money, Flooz via PayGate) ou carte (Flutterwave). Option « payer sur place » à confirmer (Q3).
+5. Payer : mobile money (Mixx, Flooz via PayGate) ou carte (Flutterwave). Option « payer sur place » à confirmer (Q3).
 6. Recevoir confirmation (push + e-mail), rappel la veille et 2 h avant.
 7. Historique, annulation selon la politique du salon, avis après la prestation.
 
@@ -43,7 +43,7 @@ Chat client ↔ salon, abonnements premium salons, marketplace cosmétiques, fid
 - **Q1 Modèle économique** : commission par réservation (%), abonnement salon, ou les deux ? Impacte le flux de paiement.
 - **Q2 Reversement aux salons** : la plateforme encaisse puis reverse (qui, quand, comment) ou paiement direct au salon ?
 - **Q3 Paiement sur place** autorisé ? (fréquent au Togo, réduit la friction, mais augmente les absences)
-  → *Défaut appliqué (28/11) : paiement en ligne obligatoire (T-Money / Flooz ; carte plus tard).*
+  → *Défaut appliqué (28/11) : paiement en ligne obligatoire (Mixx / Flooz ; carte plus tard).*
 - **Q4 Politique d'annulation** : délai gratuit (ex. 24 h) ? remboursement ? acompte ?
   → *Défaut appliqué (28/11) : annulation gratuite jusqu'à 24 h avant (`glowup.free_cancellation_hours`), paiement marqué « à rembourser » ; remboursement manuel au MVP (dépend de Q2).*
 - **Q5 Employés** : un salon gère-t-il plusieurs coiffeurs nommés (choix du coiffeur par le client) ? MVP proposé : non, seulement un nombre de postes.
@@ -456,7 +456,7 @@ Le choix se change à tout moment depuis l'accueil et la recherche.
 - **Recherche d'articles** sur tous les salons : « mèches », « beurre de karité »… → liste d'articles ; en touchant un article on voit **à quel salon** il appartient.
 - **Commande** : la cliente choisit
   - **Retrait au salon** (paiement au retrait), ou **Livraison** : elle envoie sa position (GPS) et une indication d'adresse au salon ;
-  - **Paiement** : dans l'appli (T-Money / Flooz, comme les RDV) ou **en dehors** (au retrait / à la livraison).
+  - **Paiement** : dans l'appli (Mixx / Flooz, comme les RDV) ou **en dehors** (au retrait / à la livraison).
 - Le salon gère ses articles et ses commandes depuis son espace, dans l'appli et sur le site (/mon-salon/commandes, /mon-salon/articles) : confirmer, « prête » / « en livraison », remise, annulation.
 
 ### Choix
@@ -509,7 +509,7 @@ Le site peut sortir avant l'appli : il couvre les mêmes fonctions, sur la même
 - Adresses de livraison enregistrées (maison, bureau…), proposées dans le panier.
 - Profil beauté : type et longueur de cheveux, sensibilités/allergies, préférences. Partagé avec un salon seulement si la cliente l'accepte, et seulement pour ses rendez-vous.
 - Historique beauté : rendez-vous passés avec « Refaire la même » (même salon, même prestation).
-- Numéro de mobile money par défaut (T-Money ou Flooz), prérempli au paiement.
+- Numéro de mobile money par défaut (Mixx ou Flooz), prérempli au paiement.
 - Verrouillage par empreinte ou visage à l'ouverture de l'appli (réglage sur l'appareil).
 - Aide et contact : questions fréquentes (règles réelles de GlowUp), contact de l'équipe si configuré.
 

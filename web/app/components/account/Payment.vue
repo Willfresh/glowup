@@ -37,7 +37,7 @@ async function save(clear = false) {
     </header>
     <form class="card form" @submit.prevent="save()">
       <div class="ops" role="radiogroup" aria-label="Opérateur">
-        <button v-for="[key, label, op] in [['tmoney', 'T-Money', 'Togocom'], ['flooz', 'Flooz', 'Moov Africa']]" :key="key" type="button" role="radio"
+        <button v-for="[key, label, op] in [['tmoney', 'Mixx', 'Yas'], ['flooz', 'Flooz', 'Moov Africa']]" :key="key" type="button" role="radio"
                 class="op" :aria-checked="provider === key" @click="provider = key as any">
           <span class="op__top"><AppIcon name="wallet" /><span class="op__dot" aria-hidden="true"><AppIcon v-if="provider === key" name="check" /></span></span>
           <strong>{{ label }}</strong>

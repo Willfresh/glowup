@@ -56,7 +56,7 @@ class PaymentManager
     public function start(Booking|Order $booking, string $method, ?string $phone): Payment
     {
         $provider = $this->providerFor($method);
-        abort_if($provider === 'flutterwave', 422, 'Le paiement par carte arrive bientôt. Utilisez T-Money ou Flooz.');
+        abort_if($provider === 'flutterwave', 422, 'Le paiement par carte arrive bientôt. Utilisez Mixx ou Flooz.');
 
         // U4 : réponse perdue (réseau faible) puis nouvel appui sur « Payer » : on renvoie
         // la demande en cours au lieu d'en créer une 2e (deux invites, risque de payer deux fois).

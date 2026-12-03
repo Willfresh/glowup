@@ -104,7 +104,7 @@ class AuthController extends Controller
             $request->merge(['phone' => $this->normalizePhone($request->input('phone'))]);
         }
         if ($request->filled('payment_phone')) {
-            // Numéro togolais à 8 chiffres → indicatif +228 (T-Money et Flooz sont des numéros du Togo).
+            // Numéro togolais à 8 chiffres → indicatif +228 (Mixx et Flooz sont des numéros du Togo).
             $phone = (string) $this->normalizePhone($request->input('payment_phone'));
             $request->merge(['payment_phone' => preg_match('/^[0-9]{8}$/', $phone) ? '+228'.$phone : $phone]);
         }

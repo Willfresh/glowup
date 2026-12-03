@@ -537,7 +537,7 @@ class _OrderCheckoutScreenState extends ConsumerState<OrderCheckoutScreen> {
                     _Choice(
                       icon: IconsaxPlusLinear.mobile,
                       title: 'Dans l\'appli',
-                      subtitle: 'T-Money ou Flooz, une fois que le salon a confirmé avoir vos articles.',
+                      subtitle: 'Mixx ou Flooz, une fois que le salon a confirmé avoir vos articles.',
                       selected: _payOnline,
                       onTap: () => setState(() => _payOnline = true),
                     ),
@@ -1182,7 +1182,7 @@ class _OrderPaySheet extends ConsumerStatefulWidget {
 }
 
 class _OrderPaySheetState extends ConsumerState<_OrderPaySheet> {
-  // Mobile money par défaut du profil (§20), sinon T-Money et le numéro du compte.
+  // Mobile money par défaut du profil (§20), sinon Mixx et le numéro du compte.
   late String _method = ref.read(authProvider).valueOrNull?.paymentProvider ?? 'tmoney';
   late final _phone = TextEditingController(
     text: ref.read(authProvider).valueOrNull?.paymentPhone ?? ref.read(authProvider).valueOrNull?.phone ?? '',
@@ -1273,8 +1273,8 @@ class _OrderPaySheetState extends ConsumerState<_OrderPaySheet> {
             if (p == null) ...[
               _Choice(
                 icon: IconsaxPlusLinear.mobile,
-                title: 'T-Money',
-                subtitle: 'Togocom',
+                title: 'Mixx',
+                subtitle: 'Yas',
                 selected: _method == 'tmoney',
                 onTap: () => setState(() => _method = 'tmoney'),
               ),

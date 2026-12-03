@@ -2,7 +2,7 @@
 /** Page pour convaincre les salons : ce que l'espace pro fait vraiment, écrans réels à l'appui. */
 useSeoMeta({
   title: 'GlowUp pour les salons · Agenda, réservations payées, revenus',
-  description: 'Inscrivez votre salon de coiffure, barbier ou institut à Lomé : réservations payées d\'avance en T-Money ou Flooz, agenda, prestations et revenus dans une seule app.',
+  description: 'Inscrivez votre salon de coiffure, barbier ou institut à Lomé : réservations payées d\'avance en Mixx ou Flooz, agenda, prestations et revenus dans une seule app.',
   ogImage: '/images/admin-cover.jpg',
 })
 

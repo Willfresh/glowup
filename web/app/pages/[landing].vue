@@ -21,7 +21,7 @@ const salons = computed(() => data.value?.data ?? [])
 const title = `${category.name} à ${city.name}`
 useSeoMeta({
   title: `${title} : salons vérifiés, réservation en ligne · GlowUp`,
-  description: `${salons.value.length} salon${salons.value.length > 1 ? 's' : ''} pour ${category.name.toLowerCase()} à ${city.name}. Choisissez votre créneau et payez en T-Money ou Flooz.`,
+  description: `${salons.value.length} salon${salons.value.length > 1 ? 's' : ''} pour ${category.name.toLowerCase()} à ${city.name}. Choisissez votre créneau et payez en Mixx ou Flooz.`,
   ogImage: categoryImage(category.slug),
 })
 const others = categories.filter((c) => c.slug !== category.slug)

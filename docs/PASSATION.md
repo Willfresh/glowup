@@ -3,7 +3,7 @@
 > État au 01/12/2026. À lire en premier pour reprendre le projet, avec `docs/CONCEPTION.md` (besoins, choix et risques de chaque module, §1 à §20).
 
 ## 1. Le projet
-- **GlowUp** : réservation de salons de beauté au Togo (coiffure, tresses, barbier, ongles, soins), paiement T-Money / Flooz, boutique des salons, messagerie cliente ↔ salon.
+- **GlowUp** : réservation de salons de beauté au Togo (coiffure, tresses, barbier, ongles, soins), paiement Mixx / Flooz, boutique des salons, messagerie cliente ↔ salon.
 - **Dépôt git** : `C:\Users\Fresh\ZCodeProject\glowup`
   - `backend/` : API Laravel 13 (PHP 8.3), SQLite en local.
   - `mobile/` : application Flutter (cliente, et espace salon pour les gérantes).
@@ -46,7 +46,7 @@
   - fiche du salon et créneaux libres.
 - **Réservation et paiement** :
   - créneau gardé 15 minutes le temps de payer ;
-  - paiement T-Money / Flooz via un gestionnaire de paiement, avec webhook ;
+  - paiement Mixx / Flooz via un gestionnaire de paiement, avec webhook ;
   - annulation gratuite jusqu'à 24 h avant ;
   - remboursements.
 - **Notifications** : dans l'appli, par e-mail, en SMS et en push. Côté serveur, le push passe par FCM, mais le pilote reste `log` tant que le projet Firebase n'existe pas.
@@ -208,7 +208,7 @@
   - enregistrer le téléphone avec `POST /me/devices` (déjà dans l'API) ;
   - côté serveur, mettre `PUSH_DRIVER=fcm` et la clé de service.
 - **Contacts du support** : `SUPPORT_WHATSAPP` et `SUPPORT_EMAIL` dans `backend/.env` (numéro et e-mail réels de l'équipe).
-- **Paiement réel** : identifiants marchands T-Money / Flooz, ou d'un agrégateur.
+- **Paiement réel** : identifiants marchands Mixx / Flooz, ou d'un agrégateur.
 - **SMS réels** : fournisseur et identifiants (`SMS_DRIVER`).
 - **Hébergement** : voir la section D.
 - **Contenu réel** : vrais salons, photos et textes légaux relus.

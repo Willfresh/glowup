@@ -99,7 +99,7 @@ final appConfigProvider = FutureProvider<({String? whatsapp, String? email})>(
 const faq = <(String, String)>[
   (
     'Comment réserver ?',
-    'Choisissez un salon, une prestation puis un créneau libre. Le créneau vous est gardé 15 minutes le temps de payer en T-Money ou Flooz.',
+    'Choisissez un salon, une prestation puis un créneau libre. Le créneau vous est gardé 15 minutes le temps de payer en Mixx ou Flooz.',
   ),
   (
     'Puis-je annuler un rendez-vous ?',

@@ -761,7 +761,7 @@ class _PaymentPrefsScreenState extends ConsumerState<PaymentPrefsScreen> {
             children: [
               Row(
                 children: [
-                  option('tmoney', 'T-Money', 'Togocom'),
+                  option('tmoney', 'Mixx', 'Yas'),
                   const SizedBox(width: AppSpacing.sm),
                   option('flooz', 'Flooz', 'Moov Africa'),
                 ],

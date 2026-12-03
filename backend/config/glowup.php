@@ -27,7 +27,7 @@ return [
     /*
     | Paiement. `fake` en développement et en test : même cycle de vie que les
     | vraies passerelles (paiement en attente → webhook signé → confirmation).
-    | En production : `live` → T-Money/Flooz via PayGate, carte via Flutterwave.
+    | En production : `live` → Mixx/Flooz via PayGate, carte via Flutterwave.
     */
     'payment_driver' => env('PAYMENT_DRIVER', 'fake'),
     'fake_gateway_secret' => env('FAKE_GATEWAY_SECRET', 'glowup-dev-secret'),

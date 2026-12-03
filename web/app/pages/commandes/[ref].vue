@@ -11,7 +11,7 @@ const { error: toastError, show } = useToast()
 const order = ref<any>(null)
 const loadError = ref('')
 const payment = ref<any>(null)
-// Mobile money par défaut du profil (§20), sinon T-Money et le numéro du compte.
+// Mobile money par défaut du profil (§20), sinon Mixx et le numéro du compte.
 const method = ref<'tmoney' | 'flooz'>(user.value?.payment_provider ?? 'tmoney')
 const phone = ref(user.value?.payment_phone ?? user.value?.phone ?? '')
 const busy = ref(false)
@@ -82,7 +82,7 @@ async function cancel() {
     busy.value = false
   }
 }
-const methods = [{ v: 'tmoney', l: 'T-Money' }, { v: 'flooz', l: 'Flooz' }] as const
+const methods = [{ v: 'tmoney', l: 'Mixx' }, { v: 'flooz', l: 'Flooz' }] as const
 </script>
 
 <template>
@@ -117,7 +117,7 @@ const methods = [{ v: 'tmoney', l: 'T-Money' }, { v: 'flooz', l: 'Flooz' }] as c
                 <button v-for="m in methods" :key="m.v" role="radio" class="method" :class="{ 'is-selected': method === m.v }" :aria-checked="method === m.v" @click="method = m.v">{{ m.l }}</button>
               </div>
               <div class="field">
-                <label for="phone">Numéro {{ method === 'tmoney' ? 'T-Money' : 'Flooz' }}</label>
+                <label for="phone">Numéro {{ method === 'tmoney' ? 'Mixx' : 'Flooz' }}</label>
                 <input id="phone" v-model="phone" class="input" type="tel" placeholder="+228 90 00 00 00" autocomplete="tel">
               </div>
               <button class="btn" :disabled="busy || !phone" @click="pay">{{ busy ? 'Envoi…' : `Payer ${formatMoney(order.total)}` }}</button>

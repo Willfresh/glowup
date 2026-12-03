@@ -242,7 +242,7 @@ class AdminTest extends TestCase
             ->assertJsonPath('data.0.reference', $due->reference)
             ->assertJsonStructure(['data' => [['client' => ['name', 'phone'], 'salon' => ['name']]]]);
 
-        $this->postJson("/api/v1/admin/bookings/{$due->reference}/refunded", ['note' => 'T-Money réf. 8841'])
+        $this->postJson("/api/v1/admin/bookings/{$due->reference}/refunded", ['note' => 'Mixx réf. 8841'])
             ->assertOk()->assertJsonPath('data.payment_status', 'refunded');
         $this->postJson("/api/v1/admin/bookings/{$due->reference}/refunded")->assertStatus(409);
         $this->postJson("/api/v1/admin/bookings/{$paid->reference}/refunded")->assertStatus(409);
@@ -250,7 +250,7 @@ class AdminTest extends TestCase
         $this->getJson('/api/v1/admin/refunds')->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/admin/logs')->assertOk()
             ->assertJsonPath('data.0.action', 'booking.refunded')
-            ->assertJsonPath('data.0.details.note', 'T-Money réf. 8841')
+            ->assertJsonPath('data.0.details.note', 'Mixx réf. 8841')
             ->assertJsonPath('data.0.admin.name', $this->admin->name);
     }
 
