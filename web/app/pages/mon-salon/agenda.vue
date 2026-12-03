@@ -33,10 +33,6 @@ const closedDates = computed(() => new Set((salon.value?.closures ?? []).map((c:
 const isOff = (d: typeof days[number]) => !openDays.value.has(d.weekday) || closedDates.value.has(d.iso)
 const time = (iso: string) => lome(new Date(iso), { hour: '2-digit', minute: '2-digit' })
 const revenue = computed(() => (bookings.value ?? []).filter((b) => ['confirmed', 'completed'].includes(b.status)).reduce((n, b) => n + b.price, 0))
-const statusLabels: Record<string, { label: string; tone: string }> = {
-  confirmed: { label: 'Confirmé', tone: 'success' }, completed: { label: 'Terminé', tone: 'neutral' },
-  no_show: { label: 'Absente', tone: 'danger' }, cancelled: { label: 'Annulé', tone: 'danger' },
-}
 const started = (b: any) => new Date(b.starts_at).getTime() <= Date.now()
 
 async function act(b: any, action: 'complete' | 'no-show') {
@@ -143,7 +139,7 @@ async function addWalkIn() {
         <span class="rdv__body">
           <span class="rdv__top">
             <strong>{{ b.client?.name ?? 'Cliente' }}</strong>
-            <StatusPill :tone="statusLabels[b.status]?.tone ?? 'neutral'" :label="statusLabels[b.status]?.label ?? b.status" />
+            <StatusPill :tone="proBookingStatus(b.status).tone" :label="proBookingStatus(b.status).label" />
             <span v-if="b.source === 'salon'" class="muted small">Au salon</span>
           </span>
           <span class="muted">{{ b.service?.name }} · <span class="num">{{ formatMoney(b.price) }}</span><template v-if="b.client?.phone"> · <a :href="`tel:${b.client.phone}`" class="link">{{ b.client.phone }}</a></template></span>
